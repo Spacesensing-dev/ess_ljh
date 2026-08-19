@@ -1,0 +1,64 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '4.1.0'
+	id 'io.spring.dependency-management' version '1.1.7'
+	id 'com.github.node-gradle.node' version '7.1.0'
+}
+
+group = 'com.spacesensing'
+version = '0.0.1-SNAPSHOT'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(17)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation 'org.springframework.boot:spring-boot-starter-web'
+	implementation 'org.springframework.boot:spring-boot-starter-security'
+	implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
+	implementation 'org.thymeleaf.extras:thymeleaf-extras-springsecurity6'
+	compileOnly 'org.projectlombok:lombok'
+	developmentOnly 'org.springframework.boot:spring-boot-devtools'
+	annotationProcessor 'org.projectlombok:lombok'
+	testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
+	testImplementation 'org.springframework.boot:spring-boot-starter-thymeleaf-test'
+	testCompileOnly 'org.projectlombok:lombok'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	testAnnotationProcessor 'org.projectlombok:lombok'
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}
+
+node {
+	version = '22.16.0'
+	npmVersion = '10.9.2'
+	download = true
+	nodeProjectDir = file("$projectDir/frontend")
+}
+
+tasks.register('tailwindBuild', com.github.gradle.node.npm.task.NpxTask) {
+	dependsOn tasks.npmInstall
+	workingDir = file("$projectDir/frontend")
+	command = '@tailwindcss/cli'
+	args = [
+		'-i', 'styles/input.css',
+		'-o', '../src/main/resources/static/css/app.css',
+		'--minify'
+	]
+	inputs.files(fileTree('src/main/resources/templates'), fileTree('src/main/resources/static/js'))
+	inputs.file('frontend/styles/input.css')
+	inputs.file('frontend/package.json')
+	outputs.file('src/main/resources/static/css/app.css')
+}
+
+tasks.named('processResources') {
+	dependsOn tasks.named('tailwindBuild')
+}

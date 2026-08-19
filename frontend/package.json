@@ -1,0 +1,8 @@
+{
+  "name": "ess-monitoring-frontend",
+  "private": true,
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.12",
+    "tailwindcss": "^4.1.12"
+  }
+}
