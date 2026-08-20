@@ -2,6 +2,8 @@ HELP.md
 .gradle
 frontend/node_modules/
 .env
+.env.*
+!.env.example
 build/
 !gradle/wrapper/gradle-wrapper.jar
 !**/src/main/**/build/
