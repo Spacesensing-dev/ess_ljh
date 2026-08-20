@@ -1,8 +1,15 @@
 {
   "name": "ess-monitoring-frontend",
   "private": true,
+  "scripts": {
+    "build": "tailwindcss -i styles/input.css -o ../src/main/resources/static/assets/css/app.css --minify",
+    "watch": "tailwindcss -i styles/input.css -o ../src/main/resources/static/assets/css/app.css --watch=always"
+  },
   "devDependencies": {
     "@tailwindcss/cli": "^4.1.12",
     "tailwindcss": "^4.1.12"
+  },
+  "dependencies": {
+    "@fortawesome/fontawesome-free": "^7.3.1"
   }
 }

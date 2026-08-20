@@ -1,4 +1,194 @@
 @import "tailwindcss";
 
 @source "../../src/main/resources/templates";
-@source "../../src/main/resources/static/js";
+@source "../../src/main/resources/static/assets/js";
+
+@font-face {
+    font-family: "Google Sans Flex";
+    src: url("/assets/font/GoogleSansFlex_24pt-Light.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 300;
+    font-display: swap;
+}
+
+@theme {
+    --font-sans: "Google Sans Flex", Arial, sans-serif;
+    --font-mono: "Google Sans Flex", Arial, sans-serif;
+    --color-brand: #346FB2;
+    --color-brand-hover: #2A5A91;
+    --color-brand-soft: #7FB0E3;
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+@layer components {
+    .sidebar-link {
+        display: flex;
+        min-height: 3rem;
+        align-items: center;
+        gap: 0.875rem;
+        border-radius: 0.75rem;
+        padding: 0.75rem 1rem;
+        color: rgb(255 255 255 / 0.95);
+        font-size: 0.9375rem;
+        font-weight: 700;
+        transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .sidebar-link:hover {
+        background-color: rgb(255 255 255 / 0.12);
+        color: white;
+    }
+
+    .sidebar-link > i:first-child {
+        width: 1.25rem;
+        flex-shrink: 0;
+        text-align: center;
+        font-size: 1.125rem;
+    }
+
+    .sidebar-link-active,
+    .sidebar-link-active:hover,
+    .sidebar-link-open,
+    .sidebar-link-open:hover {
+        background-color: white;
+        color: #347FA5;
+        box-shadow: 0 8px 20px rgb(15 23 42 / 0.14);
+    }
+
+    .sidebar-selector {
+        display: flex;
+        min-height: 3.5rem;
+        width: 100%;
+        align-items: center;
+        justify-content: space-between;
+        border: 2px solid rgb(255 255 255 / 0.9);
+        border-radius: 0.75rem;
+        padding: 0.75rem 1rem;
+        color: white;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .sidebar-selector:hover {
+        background-color: rgb(255 255 255 / 0.1);
+    }
+
+    .sidebar-selector-mini {
+        min-height: 2.75rem;
+        width: 2.75rem;
+        justify-content: center;
+        border-radius: 9999px;
+        padding: 0;
+        margin-inline: auto;
+    }
+
+    .sidebar-submenu {
+        margin-top: 0.25rem;
+        display: grid;
+        gap: 0.125rem;
+        border-radius: 0.75rem;
+        background-color: rgb(255 255 255 / 0.96);
+        padding: 0.5rem;
+        color: rgb(51 65 85);
+        box-shadow: inset 0 1px 2px rgb(15 23 42 / 0.08);
+    }
+
+    .sidebar-submenu-link {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        border-radius: 0.5rem;
+        padding: 0.55rem 0.75rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        transition: background-color 150ms ease, color 150ms ease;
+    }
+
+    .sidebar-submenu-link > span {
+        width: 0.5rem;
+        height: 0.5rem;
+        flex-shrink: 0;
+        border-radius: 9999px;
+        background-color: #347FA5;
+    }
+
+    .sidebar-submenu-link:hover,
+    .sidebar-submenu-link:focus-visible {
+        background-color: #347FA5;
+        color: white;
+        outline: none;
+    }
+
+    .sidebar-submenu-link:hover > span,
+    .sidebar-submenu-link:focus-visible > span {
+        background-color: white;
+    }
+}
+
+/*
+ * 노트북의 디스플레이 배율로 브라우저의 실제 CSS 높이가 줄어드는 경우에도
+ * 데스크톱 로그인 화면을 한 뷰포트 안에 유지한다. 700px 미만의 낮은 화면과
+ * 태블릿/모바일은 콘텐츠 손실을 막기 위해 기존의 자연스러운 스크롤을 사용한다.
+ */
+@media (min-width: 1024px) and (min-height: 700px) and (max-height: 950px) {
+    html,
+    .login-body {
+        height: 100%;
+        overflow: hidden;
+    }
+
+    .login-page {
+        height: 100dvh;
+        min-height: 0;
+    }
+
+    .site-header {
+        height: 64px;
+    }
+
+    .site-footer {
+        min-height: 48px;
+    }
+
+    .login-main {
+        min-height: 0;
+        padding-top: 1rem;
+        padding-bottom: 1rem;
+    }
+
+    .login-panel {
+        min-height: 600px;
+        padding: 1rem;
+    }
+
+    .login-intro,
+    .login-card {
+        padding: 1.5rem;
+    }
+
+    .login-features,
+    .login-highlights {
+        margin-top: 2.25rem;
+    }
+
+    .login-features {
+        row-gap: 0.75rem;
+    }
+
+    .login-highlight {
+        padding-top: 0.75rem;
+        padding-bottom: 0.75rem;
+    }
+
+    .login-form {
+        margin-top: 2rem;
+    }
+
+    .login-card-copyright {
+        padding-top: 2rem;
+    }
+}
