@@ -19,18 +19,37 @@ repositories {
 }
 
 dependencies {
+	// SpringBoot Starter
 	implementation 'org.springframework.boot:spring-boot-starter-web'
+
+	// Spring Security
 	implementation 'org.springframework.boot:spring-boot-starter-security'
+
+	// Thymeleaf Starter
 	implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
+
+	// Thymeleaf - Spring Security 확장
 	implementation 'org.thymeleaf.extras:thymeleaf-extras-springsecurity6'
+
+	// Lombok
 	compileOnly 'org.projectlombok:lombok'
-	developmentOnly 'org.springframework.boot:spring-boot-devtools'
 	annotationProcessor 'org.projectlombok:lombok'
+
+	// Spring Dev Tools
+	developmentOnly 'org.springframework.boot:spring-boot-devtools'
+
+	// Spring Security Test
 	testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
+
+	// Thymeleaf Test
 	testImplementation 'org.springframework.boot:spring-boot-starter-thymeleaf-test'
+
+	// Lombok Test Source
 	testCompileOnly 'org.projectlombok:lombok'
-	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 	testAnnotationProcessor 'org.projectlombok:lombok'
+
+	// JUnit
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 tasks.named('test') {
@@ -50,15 +69,43 @@ tasks.register('tailwindBuild', com.github.gradle.node.npm.task.NpxTask) {
 	command = '@tailwindcss/cli'
 	args = [
 		'-i', 'styles/input.css',
-		'-o', '../src/main/resources/static/css/app.css',
+		'-o', '../src/main/resources/static/assets/css/app.css',
 		'--minify'
 	]
-	inputs.files(fileTree('src/main/resources/templates'), fileTree('src/main/resources/static/js'))
+	inputs.files(fileTree('src/main/resources/templates'), fileTree('src/main/resources/static/assets/js'))
 	inputs.file('frontend/styles/input.css')
 	inputs.file('frontend/package.json')
-	outputs.file('src/main/resources/static/css/app.css')
+	outputs.file('src/main/resources/static/assets/css/app.css')
+}
+
+tasks.register('tailwindWatch', com.github.gradle.node.npm.task.NpxTask) {
+	group = 'application'
+	description = '개발 중 템플릿과 CSS 변경을 감시하여 Tailwind CSS를 즉시 다시 생성합니다.'
+	dependsOn tasks.npmInstall
+	workingDir = file("$projectDir/frontend")
+	command = '@tailwindcss/cli'
+	args = [
+		'-i', 'styles/input.css',
+		'-o', '../src/main/resources/static/assets/css/app.css',
+		'--watch=always'
+	]
+}
+
+tasks.register('fontAwesomeResources', Copy) {
+	dependsOn tasks.npmInstall
+	from("$projectDir/frontend/node_modules/@fortawesome/fontawesome-free") {
+		include 'css/fontawesome.min.css'
+		include 'css/solid.min.css'
+		include 'webfonts/fa-solid-900.woff2'
+	}
+	into 'src/main/resources/static/assets/vendor/fontawesome'
+}
+
+tasks.named('bootRun') {
+	// 개발 실행 시 src/main/resources를 클래스패스에서 직접 읽어 HTML/CSS 변경을 즉시 감지
+	sourceResources sourceSets.main
 }
 
 tasks.named('processResources') {
-	dependsOn tasks.named('tailwindBuild')
+	dependsOn tasks.named('tailwindBuild'), tasks.named('fontAwesomeResources')
 }
