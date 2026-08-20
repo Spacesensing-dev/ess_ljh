@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Spacesensing 태양광 관제 대시보드">
+    <title>Dashboard | SPACESENSING</title>
+    <link rel="stylesheet" th:href="@{/assets/css/app.css}" href="/assets/css/app.css">
+    <link rel="stylesheet" th:href="@{/assets/vendor/fontawesome/css/fontawesome.min.css}" href="/assets/vendor/fontawesome/css/fontawesome.min.css">
+    <link rel="stylesheet" th:href="@{/assets/vendor/fontawesome/css/solid.min.css}" href="/assets/vendor/fontawesome/css/solid.min.css">
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script defer th:src="@{/assets/js/stores/ui-store.js}" src="/assets/js/stores/ui-store.js"></script>
+</head>
+<body class="min-h-dvh bg-slate-100 font-sans text-slate-900 antialiased">
+<div class="flex min-h-dvh flex-col">
+    <div th:replace="~{components/common/header :: header}"></div>
+
+    <div class="flex flex-1 items-stretch">
+        <div th:replace="~{components/common/sidebar :: sidebar(activeMenu='dashboard')}"></div>
+
+        <main class="min-w-0 flex-1 px-5 pb-5 pt-20 sm:px-8 sm:pb-8 sm:pt-20 lg:p-10">
+            <header class="mb-8">
+                <p class="text-sm font-semibold text-brand">Solar Monitoring System</p>
+                <h1 class="mt-1 text-3xl font-black tracking-tight">통합 모니터링</h1>
+                <p class="mt-2 text-sm text-slate-500">공통 사이드바를 확인하기 위한 대시보드 기본 화면입니다.</p>
+            </header>
+
+            <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="주요 운영 지표">
+                <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <div class="flex items-center justify-between"><p class="text-sm text-slate-500">현재 출력</p><i class="fa-solid fa-bolt text-amber-400" aria-hidden="true"></i></div>
+                    <p class="mt-3 text-3xl font-black">3.2 <span class="text-base font-semibold text-slate-500">MW</span></p>
+                </article>
+                <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <div class="flex items-center justify-between"><p class="text-sm text-slate-500">금일 발전량</p><i class="fa-solid fa-battery-three-quarters text-emerald-500" aria-hidden="true"></i></div>
+                    <p class="mt-3 text-3xl font-black">450.5 <span class="text-base font-semibold text-slate-500">kWh</span></p>
+                </article>
+                <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <div class="flex items-center justify-between"><p class="text-sm text-slate-500">시스템 효율</p><i class="fa-solid fa-chart-line text-brand-soft" aria-hidden="true"></i></div>
+                    <p class="mt-3 text-3xl font-black">86.4<span class="text-base font-semibold text-slate-500">%</span></p>
+                </article>
+                <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <div class="flex items-center justify-between"><p class="text-sm text-slate-500">발생 이벤트</p><i class="fa-solid fa-triangle-exclamation text-rose-500" aria-hidden="true"></i></div>
+                    <p class="mt-3 text-3xl font-black">4 <span class="text-base font-semibold text-slate-500">건</span></p>
+                </article>
+            </section>
+
+            <section class="mt-6 grid gap-6 xl:grid-cols-[1.6fr_1fr]">
+                <article class="min-h-80 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div><h2 class="text-lg font-bold">실시간 발전률 현황</h2><p class="mt-1 text-xs text-slate-500">차트 및 실데이터가 연결될 영역입니다.</p></div>
+                        <span class="self-start rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-600">정상 운영</span>
+                    </div>
+                    <div class="mt-8 flex h-48 items-end gap-3 rounded-xl bg-slate-50 px-6 pb-5 pt-8" aria-label="발전량 예시 막대 그래프">
+                        <span class="w-full rounded-t bg-brand/25" style="height: 28%"></span><span class="w-full rounded-t bg-brand/35" style="height: 42%"></span><span class="w-full rounded-t bg-brand/45" style="height: 58%"></span><span class="w-full rounded-t bg-brand/60" style="height: 76%"></span><span class="w-full rounded-t bg-brand" style="height: 92%"></span><span class="w-full rounded-t bg-brand/70" style="height: 71%"></span><span class="w-full rounded-t bg-brand/50" style="height: 48%"></span><span class="w-full rounded-t bg-brand/30" style="height: 31%"></span>
+                    </div>
+                </article>
+                <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <h2 class="text-lg font-bold">최근 이벤트</h2>
+                    <ul class="mt-5 divide-y divide-slate-100 text-sm">
+                        <li class="flex items-start gap-3 py-4"><i class="fa-solid fa-circle-exclamation mt-0.5 text-rose-500" aria-hidden="true"></i><div><p class="font-semibold">인버터 2번 통신 오류</p><p class="mt-1 text-xs text-slate-400">Plant B · 10:45</p></div></li>
+                        <li class="flex items-start gap-3 py-4"><i class="fa-solid fa-triangle-exclamation mt-0.5 text-amber-500" aria-hidden="true"></i><div><p class="font-semibold">모듈 온도 상승 경고</p><p class="mt-1 text-xs text-slate-400">Plant A · 09:12</p></div></li>
+                        <li class="flex items-start gap-3 py-4"><i class="fa-solid fa-circle-check mt-0.5 text-emerald-500" aria-hidden="true"></i><div><p class="font-semibold">시스템 업데이트 완료</p><p class="mt-1 text-xs text-slate-400">System · 어제 23:00</p></div></li>
+                    </ul>
+                </article>
+            </section>
+        </main>
+    </div>
+
+    <div th:replace="~{components/common/footer :: footer}"></div>
+</div>
+</body>
+</html>
