@@ -1,0 +1,13 @@
+package com.spacesensing.ess.auth;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+
+@Controller
+public class AuthController {
+
+    @GetMapping({"/", "/login"})
+    public String login() {
+        return "pages/login/login";
+    }
+}
