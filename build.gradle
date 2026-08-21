@@ -101,11 +101,19 @@ tasks.register('fontAwesomeResources', Copy) {
 	into 'src/main/resources/static/assets/vendor/fontawesome'
 }
 
+tasks.register('echartsResources', Copy) {
+	dependsOn tasks.npmInstall
+	from("$projectDir/frontend/node_modules/echarts/dist") {
+		include 'echarts.min.js'
+	}
+	into 'src/main/resources/static/assets/vendor/echarts'
+}
+
 tasks.named('bootRun') {
 	// 개발 실행 시 src/main/resources를 클래스패스에서 직접 읽어 HTML/CSS 변경을 즉시 감지
 	sourceResources sourceSets.main
 }
 
 tasks.named('processResources') {
-	dependsOn tasks.named('tailwindBuild'), tasks.named('fontAwesomeResources')
+	dependsOn tasks.named('tailwindBuild'), tasks.named('fontAwesomeResources'), tasks.named('echartsResources')
 }
