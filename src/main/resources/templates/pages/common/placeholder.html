@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" th:content="${pageDescription}" content="SPACESENSING 운영 화면">
+    <title th:text="${pageTitle + ' | SPACESENSING'}">SPACESENSING</title>
+    <link rel="stylesheet" th:href="@{/assets/css/app.css}" href="/assets/css/app.css">
+    <link rel="stylesheet" th:href="@{/assets/vendor/fontawesome/css/fontawesome.min.css}" href="/assets/vendor/fontawesome/css/fontawesome.min.css">
+    <link rel="stylesheet" th:href="@{/assets/vendor/fontawesome/css/solid.min.css}" href="/assets/vendor/fontawesome/css/solid.min.css">
+    <script defer th:src="@{/assets/js/stores/ui-store.js}" src="/assets/js/stores/ui-store.js"></script>
+    <script defer th:src="@{/assets/vendor/echarts/echarts.min.js}" src="/assets/vendor/echarts/echarts.min.js"></script>
+    <script defer th:src="@{/assets/js/pages/dashboard-chart.js}" src="/assets/js/pages/dashboard-chart.js"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="h-dvh overflow-hidden bg-slate-100 font-sans text-slate-900 antialiased">
+<div class="flex h-dvh flex-col">
+    <div th:replace="~{components/common/header :: header(authenticated=true)}"></div>
+    <div class="flex min-h-0 flex-1 items-stretch overflow-hidden">
+        <div th:replace="~{components/common/sidebar :: sidebar(activeMenu=${activeMenu})}"></div>
+        <main class="min-h-0 min-w-0 flex-1 overflow-y-auto px-5 pb-5 pt-20 sm:px-8 sm:pb-8 sm:pt-20 lg:p-5">
+            <header class="mb-4 flex flex-col gap-3 xl:flex-row xl:items-end xl:justify-between">
+                <div>
+                    <p class="text-sm font-semibold text-brand" th:text="${section}">운영 관리</p>
+                    <h1 class="mt-1 text-3xl font-black tracking-tight text-slate-950" th:text="${pageTitle}">페이지 제목</h1>
+                    <p class="mt-1.5 text-sm text-slate-500" th:text="${pageDescription}">페이지 설명</p>
+                </div>
+            </header>
+        </main>
+    </div>
+</div>
+</body>
+</html>

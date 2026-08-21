@@ -1,13 +1,35 @@
 <!doctype html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
     <body>
-        <header th:fragment="header" class="site-header flex h-[72px] shrink-0 items-center justify-between bg-white px-6 shadow-sm sm:px-10">
+        <header th:fragment="header(authenticated)" class="site-header flex h-16 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-5 shadow-sm sm:px-8">
             <a class="inline-flex items-center" href="/" aria-label="Spacesensing 홈">
-                <img class="h-11 w-auto object-contain" th:src="@{/assets/images/logo/logo_long.webp}" src="/assets/images/logo/logo_long.webp"
+                <img class="h-10 w-auto object-contain" th:src="@{/assets/images/logo/logo_long.webp}" src="/assets/images/logo/logo_long.webp"
                      alt="SPACESENSING"/>
             </a>
 
-            <div class="flex items-center gap-2 text-slate-900 sm:gap-4">
+            <div th:if="${authenticated}" x-data="{ currentTime: '', timer: null, updateTime() { this.currentTime = new Intl.DateTimeFormat('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()).replace(/\. /g, '-').replace('.', '') }, init() { this.updateTime(); this.timer = setInterval(() => this.updateTime(), 1000) }, destroy() { clearInterval(this.timer) } }"
+                 class="hidden flex-1 items-center justify-center px-6 xl:flex">
+                <dl class="flex h-10 items-stretch divide-x divide-slate-200 text-[14px] text-slate-500">
+                    <div class="flex min-w-32 items-center gap-2 px-5">
+                        <i class="fa-solid fa-clock text-sm text-sky-400" aria-hidden="true"></i>
+                        <div><dt>현재 시간</dt><dd class="font-mono font-semibold text-slate-700" x-text="currentTime"></dd></div>
+                    </div>
+                    <div class="flex min-w-32 items-center gap-2 px-5">
+                        <i class="fa-solid fa-rotate text-sm text-orange-400" aria-hidden="true"></i>
+                        <div><dt>마지막 수집</dt><dd class="font-semibold text-slate-700">10초 전</dd></div>
+                    </div>
+                    <div class="flex min-w-32 items-center gap-2 px-5">
+                        <i class="fa-solid fa-sun text-sm text-rose-400" aria-hidden="true"></i>
+                        <div><dt>오늘의 날씨</dt><dd class="font-semibold text-slate-700">맑음</dd></div>
+                    </div>
+                    <div class="flex min-w-32 items-center gap-2 px-5">
+                        <i class="fa-solid fa-gear text-sm text-emerald-400" aria-hidden="true"></i>
+                        <div><dt>시스템 가동률</dt><dd class="font-semibold text-slate-700">98.5 %</dd></div>
+                    </div>
+                </dl>
+            </div>
+
+            <div class="flex items-center gap-1 text-slate-900 sm:gap-2">
                 <button class="grid size-10 place-items-center rounded-full transition hover:bg-slate-100" type="button"
                         aria-label="다크 모드 전환" @click="$store.ui.toggleTheme()">
                     <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -21,12 +43,28 @@
                         <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>
                     </svg>
                 </button>
-                <a class="hidden items-center gap-2 rounded-full bg-brand px-8 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-brand-hover sm:inline-flex"
-                   href="/login">
-                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>
-                    </svg>
-                    Login
+                <div th:if="${authenticated}" class="relative hidden sm:block" x-data="{ profileOpen: false }" @click.outside="profileOpen = false">
+                    <button class="flex items-center gap-2 rounded-full bg-brand py-1.5 pl-2 pr-3 text-sm font-bold text-white shadow-sm transition hover:bg-brand-hover"
+                            type="button" :aria-expanded="profileOpen" aria-controls="profile-menu" @click="profileOpen = !profileOpen">
+                        <span class="grid size-8 place-items-center rounded-full bg-white/20"><i class="fa-solid fa-user" aria-hidden="true"></i></span>
+                        <span>Noah</span>
+                        <i class="fa-solid fa-chevron-down text-xs transition-transform" :class="profileOpen && 'rotate-180'" aria-hidden="true"></i>
+                    </button>
+                    <section id="profile-menu" class="absolute right-0 top-full z-50 mt-2 w-56 rounded-2xl border border-white/30 bg-white/95 p-4 text-slate-800 shadow-lg transition-all"
+                             x-cloak x-show="profileOpen" x-transition.origin.top.right>
+                        <div class="flex items-center gap-3">
+                            <span class="grid size-11 shrink-0 place-items-center rounded-full bg-brand text-white"><i class="fa-solid fa-user" aria-hidden="true"></i></span>
+                            <div><p class="font-bold text-brand">Noah</p><p class="text-xs text-slate-500">권한: 최고 관리자</p></div>
+                        </div>
+                        <a class="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-hover"
+                           th:href="@{/login}" href="/login" aria-label="로그아웃">
+                            <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Logout
+                        </a>
+                    </section>
+                </div>
+                <a th:unless="${authenticated}" class="hidden items-center gap-2 rounded-full bg-brand px-7 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-brand-hover sm:inline-flex"
+                   th:href="@{/login}" href="/login" aria-label="로그인">
+                    <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i><span>Login</span>
                 </a>
             </div>
         </header>
