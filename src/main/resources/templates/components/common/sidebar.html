@@ -2,17 +2,60 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <body>
 <div th:fragment="sidebar(activeMenu)" class="contents"
+     th:attr="data-active-menu=${activeMenu}"
+     @sidebar:navigate.window="setActiveMenu($event.detail.activeMenu)"
      x-data="{
         collapsed: false,
         mobileOpen: false,
-        openMenu: null,
-        toggleMenu(menu) {
+        openMenus: [],
+        companyOpen: false,
+        plantOpen: false,
+        selectedPlant: 'Plant A',
+        init() {
+            const activeMenu = this.$el.dataset.activeMenu;
+            if (['plant', 'equipment', 'inverter', 'event', 'report'].includes(activeMenu)) {
+                this.openMenus = [activeMenu];
+            }
+            requestAnimationFrame(() => {
+                this.$el.querySelectorAll('.sidebar-menu-group-active-initial, .sidebar-submenu-active-initial')
+                    .forEach((element) => element.classList.remove('sidebar-menu-group-active-initial', 'sidebar-submenu-active-initial'));
+            });
+        },
+        isMenuOpen(menu) {
+            return this.openMenus.includes(menu);
+        },
+        setActiveMenu(menu) {
+            if (['plant', 'equipment', 'inverter', 'event', 'report'].includes(menu) && !this.isMenuOpen(menu)) {
+                this.openMenus.push(menu);
+            }
+        },
+        expandSidebar() {
+            if (!this.collapsed) return;
+            this.collapsed = false;
+        },
+        toggleSidebar() {
             if (this.collapsed) {
                 this.collapsed = false;
-                this.openMenu = menu;
                 return;
             }
-            this.openMenu = this.openMenu === menu ? null : menu;
+
+            this.openMenus = [];
+            this.companyOpen = false;
+            this.plantOpen = false;
+            this.collapsed = true;
+        },
+        toggleMenu(menu) {
+            if (this.collapsed) {
+                this.expandSidebar();
+            }
+
+            if (this.isMenuOpen(menu)) {
+                this.openMenus = this.openMenus.filter((openMenu) => openMenu !== menu);
+            } else {
+                this.openMenus.push(menu);
+            }
+            this.companyOpen = false;
+            this.plantOpen = false;
         }
      }">
     <button class="fixed left-4 top-20 z-50 grid size-11 place-items-center rounded-full bg-brand text-white shadow-lg lg:hidden"
@@ -23,74 +66,92 @@
     <div class="fixed inset-0 z-40 bg-slate-950/45 lg:hidden" x-cloak x-show="mobileOpen"
          x-transition.opacity @click="mobileOpen = false" aria-hidden="true"></div>
 
-    <aside class="fixed inset-y-0 left-0 z-50 flex w-[300px] shrink-0 flex-col overflow-y-auto bg-[#347FA5] px-5 py-6 text-white shadow-xl transition-[width,transform,padding] duration-300 lg:static lg:z-auto lg:min-h-[calc(100dvh-160px)] lg:translate-x-0"
-           :class="mobileOpen ? 'translate-x-0' : '-translate-x-full'"
-           :style="collapsed ? 'width: 92px; padding-left: 16px; padding-right: 16px' : ''"
+    <aside class="sidebar-motion sidebar-scroll fixed inset-y-0 left-0 z-50 flex w-[260px] shrink-0 flex-col overflow-x-hidden overflow-y-auto bg-brand px-4 py-6 text-white shadow-xl lg:relative lg:z-auto lg:min-h-0 lg:translate-x-0"
+           :class="[mobileOpen ? 'translate-x-0' : '-translate-x-full', collapsed && 'sidebar-is-collapsed']"
+           :style="collapsed ? 'width: 80px; padding-left: 12px; padding-right: 12px' : ''"
            aria-label="주요 메뉴">
-        <div class="space-y-3">
-            <div class="flex items-center" :class="collapsed ? 'justify-center' : 'justify-end'">
-                <button class="hidden size-11 shrink-0 place-items-center rounded-full bg-white text-[#347FA5] shadow-sm transition hover:bg-slate-100 lg:grid"
-                        type="button" :aria-label="collapsed ? '사이드바 펼치기' : '사이드바 접기'"
-                        @click="collapsed = !collapsed; if (collapsed) openMenu = null">
-                    <i class="fa-solid" :class="collapsed ? 'fa-circle-right' : 'fa-circle-left'" aria-hidden="true"></i>
-                </button>
-                <button class="grid size-11 shrink-0 place-items-center rounded-full border border-white/30 bg-white/10 lg:hidden"
-                        type="button" aria-label="사이드바 닫기" @click="mobileOpen = false">
-                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-                </button>
-            </div>
+        <button class="absolute right-3 top-4 z-10 hidden size-8 place-items-center rounded-lg bg-white/15 text-white transition hover:bg-white/25 lg:grid"
+                type="button" :aria-label="collapsed ? '사이드바 펼치기' : '사이드바 접기'"
+                :class="collapsed && 'sidebar-collapse-control-collapsed'"
+                @click="toggleSidebar()">
+            <i class="fa-solid text-xs" :class="collapsed ? 'fa-chevron-right' : 'fa-chevron-left'" aria-hidden="true"></i>
+        </button>
+        <button class="absolute right-4 top-4 z-10 grid size-10 place-items-center rounded-full border border-white/30 bg-white/10 lg:hidden"
+                type="button" aria-label="사이드바 닫기" @click="mobileOpen = false">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
 
-            <button class="sidebar-selector" :class="collapsed && 'sidebar-selector-mini'" type="button" title="회사 선택">
+        <div class="space-y-3 pt-12">
+
+            <div>
+            <button class="sidebar-selector" :class="collapsed && 'sidebar-selector-mini'" type="button" title="회사 선택"
+                    :aria-expanded="companyOpen" @click="if (collapsed) { expandSidebar() }; companyOpen = !companyOpen; plantOpen = false; openMenus = []">
                 <span class="flex min-w-0 items-center gap-3">
                     <i class="fa-solid fa-building shrink-0" aria-hidden="true"></i>
-                    <span x-show="!collapsed" x-transition.opacity>Company A</span>
+                    <span class="sidebar-label" :class="collapsed && 'sidebar-label-hidden'" th:text="${selectedCompany ?: 'Company A'}">Company A</span>
                 </span>
-                <i class="fa-solid fa-chevron-down text-xs" x-show="!collapsed" aria-hidden="true"></i>
+                <i class="sidebar-label fa-solid fa-chevron-down text-xs transition-transform" :class="[companyOpen && 'rotate-180', collapsed && 'sidebar-label-hidden']" aria-hidden="true"></i>
             </button>
-            <button class="sidebar-selector" :class="collapsed && 'sidebar-selector-mini'" type="button" title="발전소 선택">
+            <div class="sidebar-submenu" x-cloak x-show="!collapsed && companyOpen" x-transition>
+                <a class="sidebar-submenu-link" th:href="@{/dashboard(company='company-a')}" href="/dashboard?company=company-a" @click="companyOpen = false"><span></span>Company A</a>
+                <a class="sidebar-submenu-link" th:href="@{/dashboard(company='company-b')}" href="/dashboard?company=company-b" @click="companyOpen = false"><span></span>Company B</a>
+                <a class="sidebar-submenu-link" th:href="@{/dashboard(company='company-c')}" href="/dashboard?company=company-c" @click="companyOpen = false"><span></span>Company C</a>
+                <a class="sidebar-submenu-link" th:href="@{/dashboard(company='company-d')}" href="/dashboard?company=company-d" @click="companyOpen = false"><span></span>Company D</a>
+            </div>
+            </div>
+            <div>
+            <button class="sidebar-selector" :class="collapsed && 'sidebar-selector-mini'" type="button" title="발전소 선택"
+                    :aria-expanded="plantOpen" @click="if (collapsed) { expandSidebar() }; plantOpen = !plantOpen; companyOpen = false; openMenus = []">
                 <span class="flex min-w-0 items-center gap-3">
                     <i class="fa-solid fa-industry shrink-0" aria-hidden="true"></i>
-                    <span x-show="!collapsed" x-transition.opacity>Plant A</span>
+                    <span class="sidebar-label" :class="collapsed && 'sidebar-label-hidden'" x-text="selectedPlant">Plant A</span>
                 </span>
-                <i class="fa-solid fa-chevron-down text-xs" x-show="!collapsed" aria-hidden="true"></i>
+                <i class="sidebar-label fa-solid fa-chevron-down text-xs transition-transform" :class="[plantOpen && 'rotate-180', collapsed && 'sidebar-label-hidden']" aria-hidden="true"></i>
             </button>
+            <div class="sidebar-submenu" x-cloak x-show="!collapsed && plantOpen" x-transition>
+                <button class="sidebar-submenu-link" type="button" @click="selectedPlant = 'Plant A'; plantOpen = false"><span></span>Plant A</button>
+                <button class="sidebar-submenu-link" type="button" @click="selectedPlant = 'Plant B'; plantOpen = false"><span></span>Plant B</button>
+                <button class="sidebar-submenu-link" type="button" @click="selectedPlant = 'Plant C'; plantOpen = false"><span></span>Plant C</button>
+                <button class="sidebar-submenu-link" type="button" @click="selectedPlant = 'Plant D'; plantOpen = false"><span></span>Plant D</button>
+            </div>
+            </div>
         </div>
 
-        <nav class="mt-5 space-y-1" aria-label="사이드바 메뉴">
+        <nav class="mt-5 space-y-1" :class="collapsed && 'sidebar-nav-collapsed'" aria-label="사이드바 메뉴">
             <a class="sidebar-link" th:classappend="${activeMenu == 'dashboard'} ? ' sidebar-link-active'"
                th:href="@{/dashboard}" href="/dashboard" title="메인 대시보드" @click="mobileOpen = false">
                 <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>
-                <span x-show="!collapsed" x-transition.opacity>메인 대시보드</span>
+                <span class="sidebar-label" :class="collapsed && 'sidebar-label-hidden'">메인 대시보드</span>
             </a>
 
-            <div>
+            <div class="sidebar-menu-group" data-menu="plant" th:classappend="${activeMenu == 'plant'} ? ' sidebar-menu-group-active-initial'" :class="isMenuOpen('plant') && 'sidebar-menu-group-open'">
                 <button class="sidebar-link w-full" th:classappend="${activeMenu == 'plant'} ? ' sidebar-link-active'"
-                        :class="openMenu === 'plant' && 'sidebar-link-open'"
-                        type="button" title="발전소 현황" :aria-expanded="openMenu === 'plant'" @click="toggleMenu('plant')">
+                        :class="isMenuOpen('plant') && 'sidebar-link-open'"
+                        type="button" title="발전소 현황" :aria-expanded="isMenuOpen('plant')" @click="toggleMenu('plant')">
                     <i class="fa-solid fa-building-circle-check" aria-hidden="true"></i>
-                    <span class="flex flex-1 items-center justify-between" x-show="!collapsed" x-transition.opacity>
+                    <span class="sidebar-label flex flex-1 items-center justify-between" :class="collapsed && 'sidebar-label-hidden'">
                         발전소 현황
-                        <i class="fa-solid fa-chevron-down text-xs transition-transform" :class="openMenu === 'plant' && 'rotate-180'" aria-hidden="true"></i>
+                        <i class="fa-solid fa-chevron-down text-xs transition-transform" :class="isMenuOpen('plant') && 'rotate-180'" aria-hidden="true"></i>
                     </span>
                 </button>
-                <div class="sidebar-submenu" x-cloak x-show="!collapsed && openMenu === 'plant'" x-transition>
+                <div class="sidebar-submenu" th:classappend="${activeMenu == 'plant'} ? ' sidebar-submenu-active-initial'" x-cloak x-show="!collapsed && isMenuOpen('plant')" x-transition>
                     <a class="sidebar-submenu-link" href="#"><span></span>발전소 목록</a>
                     <a class="sidebar-submenu-link" href="#"><span></span>지역별 현황</a>
                     <a class="sidebar-submenu-link" href="#"><span></span>발전소별 비교</a>
                 </div>
             </div>
 
-            <div>
+            <div class="sidebar-menu-group" data-menu="equipment" th:classappend="${activeMenu == 'equipment'} ? ' sidebar-menu-group-active-initial'" :class="isMenuOpen('equipment') && 'sidebar-menu-group-open'">
                 <button class="sidebar-link w-full" th:classappend="${activeMenu == 'equipment'} ? ' sidebar-link-active'"
-                        :class="openMenu === 'equipment' && 'sidebar-link-open'"
-                        type="button" title="설비 현황" :aria-expanded="openMenu === 'equipment'" @click="toggleMenu('equipment')">
+                        :class="isMenuOpen('equipment') && 'sidebar-link-open'"
+                        type="button" title="설비 현황" :aria-expanded="isMenuOpen('equipment')" @click="toggleMenu('equipment')">
                     <i class="fa-solid fa-sliders" aria-hidden="true"></i>
-                    <span class="flex flex-1 items-center justify-between" x-show="!collapsed" x-transition.opacity>
+                    <span class="sidebar-label flex flex-1 items-center justify-between" :class="collapsed && 'sidebar-label-hidden'">
                         설비 현황
-                        <i class="fa-solid fa-chevron-down text-xs transition-transform" :class="openMenu === 'equipment' && 'rotate-180'" aria-hidden="true"></i>
+                        <i class="fa-solid fa-chevron-down text-xs transition-transform" :class="isMenuOpen('equipment') && 'rotate-180'" aria-hidden="true"></i>
                     </span>
                 </button>
-                <div class="sidebar-submenu" x-cloak x-show="!collapsed && openMenu === 'equipment'" x-transition>
+                <div class="sidebar-submenu" th:classappend="${activeMenu == 'equipment'} ? ' sidebar-submenu-active-initial'" x-cloak x-show="!collapsed && isMenuOpen('equipment')" x-transition>
                     <a class="sidebar-submenu-link" href="#"><span></span>전체 설비</a>
                     <a class="sidebar-submenu-link" href="#"><span></span>PV</a>
                     <a class="sidebar-submenu-link" href="#"><span></span>PCS</a>
@@ -101,34 +162,34 @@
                 </div>
             </div>
 
-            <div>
+            <div class="sidebar-menu-group" data-menu="inverter" th:classappend="${activeMenu == 'inverter'} ? ' sidebar-menu-group-active-initial'" :class="isMenuOpen('inverter') && 'sidebar-menu-group-open'">
                 <button class="sidebar-link w-full" th:classappend="${activeMenu == 'inverter'} ? ' sidebar-link-active'"
-                        :class="openMenu === 'inverter' && 'sidebar-link-open'"
-                        type="button" title="인버터 현황" :aria-expanded="openMenu === 'inverter'" @click="toggleMenu('inverter')">
+                        :class="isMenuOpen('inverter') && 'sidebar-link-open'"
+                        type="button" title="인버터 현황" :aria-expanded="isMenuOpen('inverter')" @click="toggleMenu('inverter')">
                     <i class="fa-solid fa-bolt" aria-hidden="true"></i>
-                    <span class="flex flex-1 items-center justify-between" x-show="!collapsed" x-transition.opacity>
+                    <span class="sidebar-label flex flex-1 items-center justify-between" :class="collapsed && 'sidebar-label-hidden'">
                         인버터 현황
-                        <i class="fa-solid fa-chevron-down text-xs transition-transform" :class="openMenu === 'inverter' && 'rotate-180'" aria-hidden="true"></i>
+                        <i class="fa-solid fa-chevron-down text-xs transition-transform" :class="isMenuOpen('inverter') && 'rotate-180'" aria-hidden="true"></i>
                     </span>
                 </button>
-                <div class="sidebar-submenu" x-cloak x-show="!collapsed && openMenu === 'inverter'" x-transition>
+                <div class="sidebar-submenu" th:classappend="${activeMenu == 'inverter'} ? ' sidebar-submenu-active-initial'" x-cloak x-show="!collapsed && isMenuOpen('inverter')" x-transition>
                     <a class="sidebar-submenu-link" href="#"><span></span>인버터 목록</a>
                     <a class="sidebar-submenu-link" href="#"><span></span>실시간 상태</a>
                     <a class="sidebar-submenu-link" href="#"><span></span>고장 정보</a>
                 </div>
             </div>
 
-            <div>
+            <div class="sidebar-menu-group" data-menu="event" th:classappend="${activeMenu == 'event'} ? ' sidebar-menu-group-active-initial'" :class="isMenuOpen('event') && 'sidebar-menu-group-open'">
                 <button class="sidebar-link w-full" th:classappend="${activeMenu == 'event'} ? ' sidebar-link-active'"
-                        :class="openMenu === 'event' && 'sidebar-link-open'"
-                        type="button" title="이벤트 / 알람" :aria-expanded="openMenu === 'event'" @click="toggleMenu('event')">
+                        :class="isMenuOpen('event') && 'sidebar-link-open'"
+                        type="button" title="이벤트 / 알람" :aria-expanded="isMenuOpen('event')" @click="toggleMenu('event')">
                     <i class="fa-solid fa-bell" aria-hidden="true"></i>
-                    <span class="flex flex-1 items-center justify-between" x-show="!collapsed" x-transition.opacity>
+                    <span class="sidebar-label flex flex-1 items-center justify-between" :class="collapsed && 'sidebar-label-hidden'">
                         이벤트 / 알람
-                        <i class="fa-solid fa-chevron-down text-xs transition-transform" :class="openMenu === 'event' && 'rotate-180'" aria-hidden="true"></i>
+                        <i class="fa-solid fa-chevron-down text-xs transition-transform" :class="isMenuOpen('event') && 'rotate-180'" aria-hidden="true"></i>
                     </span>
                 </button>
-                <div class="sidebar-submenu" x-cloak x-show="!collapsed && openMenu === 'event'" x-transition>
+                <div class="sidebar-submenu" th:classappend="${activeMenu == 'event'} ? ' sidebar-submenu-active-initial'" x-cloak x-show="!collapsed && isMenuOpen('event')" x-transition>
                     <a class="sidebar-submenu-link" href="#"><span></span>전체 알람</a>
                     <a class="sidebar-submenu-link" href="#"><span></span>장애</a>
                     <a class="sidebar-submenu-link" href="#"><span></span>경고</a>
@@ -137,17 +198,17 @@
                 </div>
             </div>
 
-            <div>
+            <div class="sidebar-menu-group" data-menu="report" th:classappend="${activeMenu == 'report'} ? ' sidebar-menu-group-active-initial'" :class="isMenuOpen('report') && 'sidebar-menu-group-open'">
                 <button class="sidebar-link w-full" th:classappend="${activeMenu == 'report'} ? ' sidebar-link-active'"
-                        :class="openMenu === 'report' && 'sidebar-link-open'"
-                        type="button" title="보고서" :aria-expanded="openMenu === 'report'" @click="toggleMenu('report')">
+                        :class="isMenuOpen('report') && 'sidebar-link-open'"
+                        type="button" title="보고서" :aria-expanded="isMenuOpen('report')" @click="toggleMenu('report')">
                     <i class="fa-solid fa-file-lines" aria-hidden="true"></i>
-                    <span class="flex flex-1 items-center justify-between" x-show="!collapsed" x-transition.opacity>
+                    <span class="sidebar-label flex flex-1 items-center justify-between" :class="collapsed && 'sidebar-label-hidden'">
                         보고서
-                        <i class="fa-solid fa-chevron-down text-xs transition-transform" :class="openMenu === 'report' && 'rotate-180'" aria-hidden="true"></i>
+                        <i class="fa-solid fa-chevron-down text-xs transition-transform" :class="isMenuOpen('report') && 'rotate-180'" aria-hidden="true"></i>
                     </span>
                 </button>
-                <div class="sidebar-submenu" x-cloak x-show="!collapsed && openMenu === 'report'" x-transition>
+                <div class="sidebar-submenu" th:classappend="${activeMenu == 'report'} ? ' sidebar-submenu-active-initial'" x-cloak x-show="!collapsed && isMenuOpen('report')" x-transition>
                     <a class="sidebar-submenu-link" href="#"><span></span>발전량 보고서</a>
                     <a class="sidebar-submenu-link" href="#"><span></span>설비 성능 보고서</a>
                     <a class="sidebar-submenu-link" href="#"><span></span>ESS 충방전 보고서</a>
@@ -157,32 +218,18 @@
 
             <a class="sidebar-link" th:classappend="${activeMenu == 'calendar'} ? ' sidebar-link-active'" href="#" title="달력 보기">
                 <i class="fa-solid fa-calendar-days" aria-hidden="true"></i>
-                <span x-show="!collapsed" x-transition.opacity>달력 보기</span>
+                <span class="sidebar-label" :class="collapsed && 'sidebar-label-hidden'">달력 보기</span>
             </a>
             <a class="sidebar-link" th:classappend="${activeMenu == 'maintenance'} ? ' sidebar-link-active'" href="#" title="유지보수 이력">
                 <i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i>
-                <span x-show="!collapsed" x-transition.opacity>유지보수 이력</span>
+                <span class="sidebar-label" :class="collapsed && 'sidebar-label-hidden'">유지보수 이력</span>
             </a>
             <a class="sidebar-link" th:classappend="${activeMenu == 'settings'} ? ' sidebar-link-active'" href="#" title="설정">
                 <i class="fa-solid fa-gear" aria-hidden="true"></i>
-                <span x-show="!collapsed" x-transition.opacity>설정</span>
+                <span class="sidebar-label" :class="collapsed && 'sidebar-label-hidden'">설정</span>
             </a>
         </nav>
 
-        <section class="mt-auto border border-white/30 bg-white/95 text-slate-800 shadow-lg transition-all"
-                 :class="collapsed ? 'flex min-h-24 items-center justify-center rounded-xl p-2' : 'rounded-2xl p-4'">
-            <div class="flex items-center gap-3">
-                <span class="grid size-11 shrink-0 place-items-center rounded-full bg-[#347FA5] text-white">
-                    <i class="fa-solid fa-user" aria-hidden="true"></i>
-                </span>
-                <div x-show="!collapsed" x-transition.opacity>
-                    <p class="font-bold text-[#347FA5]">최고 관리자</p>
-                    <p class="text-xs text-slate-500">권한: 마스터</p>
-                </div>
-            </div>
-            <button class="mt-4 w-full rounded-lg bg-[#347FA5]/20 px-4 py-2 text-sm font-bold text-[#347FA5] hover:bg-[#347FA5]/30"
-                    x-show="!collapsed" x-transition.opacity type="button">관리자 정보</button>
-        </section>
     </aside>
 </div>
 </body>

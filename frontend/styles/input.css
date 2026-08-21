@@ -23,6 +23,10 @@
     display: none !important;
 }
 
+.sidebar-submenu-active-initial[x-cloak] {
+    display: grid !important;
+}
+
 @layer components {
     .sidebar-link {
         display: flex;
@@ -49,12 +53,48 @@
         font-size: 1.125rem;
     }
 
+    .sidebar-nav-collapsed .sidebar-link {
+        width: 100%;
+        justify-content: center;
+        padding-inline: 0;
+    }
+
+    .sidebar-nav-collapsed {
+        width: 2.75rem;
+        margin-inline: auto;
+    }
+
+    .sidebar-collapse-control-collapsed {
+        right: auto !important;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    .sidebar-label {
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        transition: opacity 120ms ease;
+    }
+
+    .sidebar-label-hidden {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    /* Keep labels available for the fade transition without letting their
+       flex gap offset icons while the sidebar is collapsed. */
+    .sidebar-is-collapsed .sidebar-label {
+        position: absolute;
+        width: 0;
+    }
+
     .sidebar-link-active,
     .sidebar-link-active:hover,
     .sidebar-link-open,
     .sidebar-link-open:hover {
         background-color: white;
-        color: #347FA5;
+        color: var(--color-brand);
         box-shadow: 0 8px 20px rgb(15 23 42 / 0.14);
     }
 
@@ -113,19 +153,73 @@
         height: 0.5rem;
         flex-shrink: 0;
         border-radius: 9999px;
-        background-color: #347FA5;
+        background-color: var(--color-brand);
     }
 
     .sidebar-submenu-link:hover,
     .sidebar-submenu-link:focus-visible {
-        background-color: #347FA5;
+        background-color: var(--color-brand);
         color: white;
         outline: none;
+    }
+
+    .sidebar-submenu-link-active {
+        background-color: var(--color-brand);
+        color: white;
     }
 
     .sidebar-submenu-link:hover > span,
     .sidebar-submenu-link:focus-visible > span {
         background-color: white;
+    }
+
+    .sidebar-submenu-link-active > span {
+        background-color: white;
+    }
+
+    .sidebar-menu-group-open,
+    .sidebar-menu-group-active-initial {
+        overflow: hidden;
+        border-radius: 0.75rem;
+        background-color: white;
+        box-shadow: 0 8px 20px rgb(15 23 42 / 0.14);
+    }
+
+    .sidebar-menu-group-open > .sidebar-link,
+    .sidebar-menu-group-open > .sidebar-link:hover,
+    .sidebar-menu-group-active-initial > .sidebar-link,
+    .sidebar-menu-group-active-initial > .sidebar-link:hover {
+        border-radius: 0.75rem 0.75rem 0 0;
+        background-color: white;
+        color: var(--color-brand);
+        box-shadow: none;
+    }
+
+    .sidebar-menu-group-open .sidebar-submenu,
+    .sidebar-menu-group-active-initial .sidebar-submenu {
+        margin-top: 0;
+        border-radius: 0 0 0.75rem 0.75rem;
+        background-color: transparent;
+        padding: 0.25rem 0.5rem 0.5rem;
+        box-shadow: none;
+    }
+
+    .sidebar-scroll {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+    .sidebar-scroll::-webkit-scrollbar {
+        width: 0;
+        height: 0;
+    }
+
+    .sidebar-motion {
+        will-change: width, padding, transform;
+        transition:
+            width 240ms cubic-bezier(0.22, 1, 0.36, 1),
+            padding 240ms cubic-bezier(0.22, 1, 0.36, 1),
+            transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 }
 
@@ -151,7 +245,7 @@
     }
 
     .site-footer {
-        min-height: 48px;
+        min-height: 60px;
     }
 
     .login-main {
