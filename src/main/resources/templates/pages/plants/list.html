@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SPACESENSING 발전소 목록">
+    <title>발전소 목록 | SPACESENSING</title>
+    <link rel="stylesheet" th:href="@{/assets/css/app.css}" href="/assets/css/app.css">
+    <link rel="stylesheet" th:href="@{/assets/vendor/fontawesome/css/fontawesome.min.css}" href="/assets/vendor/fontawesome/css/fontawesome.min.css">
+    <link rel="stylesheet" th:href="@{/assets/vendor/fontawesome/css/solid.min.css}" href="/assets/vendor/fontawesome/css/solid.min.css">
+    <script defer th:src="@{/assets/js/stores/ui-store.js}" src="/assets/js/stores/ui-store.js"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="h-dvh overflow-hidden bg-slate-100 font-sans text-slate-900 antialiased">
+<div class="flex h-dvh flex-col">
+    <div th:replace="~{components/common/header :: header(authenticated=true)}"></div>
+    <div class="flex min-h-0 flex-1 items-stretch overflow-hidden">
+        <div th:replace="~{components/common/sidebar :: sidebar(activeMenu='plant')}"></div>
+        <main class="plant-compact min-h-0 min-w-0 flex-1 overflow-y-auto px-5 pb-5 pt-20 sm:px-8 sm:pb-8 sm:pt-20 lg:p-5">
+            <header class="mb-4 flex flex-col gap-3 xl:flex-row xl:items-end xl:justify-between">
+                <div th:replace="~{components/common/page-heading :: pageHeading('발전소 현황', '발전소 목록', '등록된 발전소의 운영 현황과 핵심 지표를 조회합니다.')}"></div>
+                <button class="inline-flex w-fit items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand" type="button"><i class="fa-solid fa-file-excel text-emerald-600" aria-hidden="true"></i> 엑셀 다운로드</button>
+            </header>
+
+            <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5" aria-label="발전소 목록 요약">
+                <div th:replace="~{components/common/metric-card :: metricCard(label='총 발전소 수', value='4', unit='개소', icon='fa-solid fa-building', tone='bg-brand/10 text-brand', detail='현재 운영 기준')}"></div>
+                <div th:replace="~{components/common/metric-card :: metricCard(label='정상 운영', value='3', unit='개소', icon='fa-solid fa-circle-check', tone='bg-emerald-50 text-emerald-600', detail='전체의 75%')}"></div>
+                <div th:replace="~{components/common/metric-card :: metricCard(label='주의 필요', value='1', unit='개소', icon='fa-solid fa-triangle-exclamation', tone='bg-amber-50 text-amber-500', detail='점검 대상 1개소')}"></div>
+                <div th:replace="~{components/common/metric-card :: metricCard(label='총 설비 용량', value='12.8', unit='MW', icon='fa-solid fa-bolt', tone='bg-sky-50 text-sky-600', detail='연결된 설비 기준')}"></div>
+                <div th:replace="~{components/common/metric-card :: metricCard(label='금일 발전량', value='24.5', unit='MWh', icon='fa-solid fa-chart-column', tone='bg-violet-50 text-violet-600', detail='오늘 10:45 기준')}"></div>
+            </section>
+
+            <section class="mt-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_1.5fr_auto]">
+                    <div th:replace="~{components/common/form-control :: selectField(label='지역', name='region', options=${regionOptions}, selected='전체 지역')}"></div>
+                    <div th:replace="~{components/common/form-control :: selectField(label='상태', name='status', options=${statusOptions}, selected='전체 상태')}"></div>
+                    <div th:replace="~{components/common/form-control :: selectField(label='설비 용량', name='capacity', options=${capacityOptions}, selected='전체 용량')}"></div>
+                    <div th:replace="~{components/common/form-control :: textField(label='검색', name='keyword', placeholder='발전소명 또는 주소 검색', value='', icon=true)}"></div>
+                    <button class="h-10 self-end rounded-lg bg-brand px-4 text-sm font-bold text-white transition hover:bg-brand-hover"><i class="fa-solid fa-magnifying-glass mr-1.5" aria-hidden="true"></i>조회</button>
+                </div>
+            </section>
+
+            <section class="mt-4 grid gap-4 2xl:grid-cols-[minmax(0,1.75fr)_minmax(320px,0.85fr)]">
+                <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                    <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3"><div><h2 class="font-bold">발전소 리스트</h2><p class="mt-0.5 text-xs text-slate-500">총 4개 항목 · 수집 주기 10초</p></div><button class="inline-flex items-center gap-2 rounded-lg px-2 py-1 text-xs font-bold text-brand">정렬: 상태순 <i class="fa-solid fa-chevron-down text-[10px]" aria-hidden="true"></i></button></div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-[1000px] w-full text-left text-sm">
+                            <thead class="bg-slate-50 text-xs text-slate-500"><tr><th class="px-4 py-3 font-semibold">발전소명</th><th class="px-3 py-3 font-semibold">위치</th><th class="px-3 py-3 font-semibold">설비 용량</th><th class="px-3 py-3 font-semibold">현재 출력</th><th class="px-3 py-3 font-semibold">금일 발전량</th><th class="px-3 py-3 font-semibold">누적 발전량</th><th class="px-3 py-3 font-semibold">PR</th><th class="px-3 py-3 font-semibold">상태</th><th class="px-4 py-3 font-semibold">마지막 수집</th></tr></thead>
+                            <tbody class="divide-y divide-slate-100">
+                            <tr class="bg-brand/[.025]"><td class="px-4 py-3 font-bold text-brand">Plant A</td><td class="px-3 py-3 text-slate-500">전북 정읍시</td><td class="px-3 py-3 font-semibold">5.0 MW</td><td class="px-3 py-3 font-semibold">3.5 MW</td><td class="px-3 py-3 font-semibold">12.3 MWh</td><td class="px-3 py-3 font-semibold">1,245.6 MWh</td><td class="px-3 py-3 font-bold">99.2%</td><td class="px-3 py-3"><span th:replace="~{components/common/badge :: statusBadge(label='정상', status='success', size='sm', icon=false)}"></span></td><td class="px-4 py-3 text-xs text-slate-500">오늘 13:18:50</td></tr>
+                            <tr><td class="px-4 py-3 font-bold">Plant B</td><td class="px-3 py-3 text-slate-500">전남 나주시</td><td class="px-3 py-3 font-semibold">3.0 MW</td><td class="px-3 py-3 font-semibold">2.2 MW</td><td class="px-3 py-3 font-semibold">7.8 MWh</td><td class="px-3 py-3 font-semibold">987.3 MWh</td><td class="px-3 py-3 font-bold">97.8%</td><td class="px-3 py-3"><span th:replace="~{components/common/badge :: statusBadge(label='정상', status='success', size='sm', icon=false)}"></span></td><td class="px-4 py-3 text-xs text-slate-500">오늘 13:18:47</td></tr>
+                            <tr><td class="px-4 py-3 font-bold">Plant C</td><td class="px-3 py-3 text-slate-500">광주 광산구</td><td class="px-3 py-3 font-semibold">2.0 MW</td><td class="px-3 py-3 font-semibold text-amber-600">1.0 MW</td><td class="px-3 py-3 font-semibold">3.1 MWh</td><td class="px-3 py-3 font-semibold">456.2 MWh</td><td class="px-3 py-3 font-bold">96.5%</td><td class="px-3 py-3"><span th:replace="~{components/common/badge :: statusBadge(label='경고', status='warning', size='sm', icon=false)}"></span></td><td class="px-4 py-3 text-xs text-slate-500">오늘 13:18:45</td></tr>
+                            <tr><td class="px-4 py-3 font-bold">Plant D</td><td class="px-3 py-3 text-slate-500">전남 해남군</td><td class="px-3 py-3 font-semibold">2.8 MW</td><td class="px-3 py-3 font-semibold">0.6 MW</td><td class="px-3 py-3 font-semibold">1.3 MWh</td><td class="px-3 py-3 font-semibold">312.8 MWh</td><td class="px-3 py-3 font-bold">95.1%</td><td class="px-3 py-3"><span th:replace="~{components/common/badge :: statusBadge(label='정상', status='success', size='sm', icon=false)}"></span></td><td class="px-4 py-3 text-xs text-slate-500">오늘 13:18:42</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="flex flex-col gap-3 border-t border-slate-100 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                        <p class="text-xs font-semibold text-slate-500">총 4개 항목 · 1–4 표시</p>
+                        <div class="flex items-center gap-1.5">
+                            <button class="grid size-8 place-items-center rounded-lg border border-slate-200 text-slate-300" disabled type="button" aria-label="이전 페이지"><i class="fa-solid fa-chevron-left text-[10px]"></i></button>
+                            <button class="grid size-8 place-items-center rounded-lg bg-brand text-xs font-bold text-white" type="button" aria-current="page">1</button>
+                            <button class="grid size-8 place-items-center rounded-lg border border-slate-200 text-slate-300" disabled type="button" aria-label="다음 페이지"><i class="fa-solid fa-chevron-right text-[10px]"></i></button>
+                        </div>
+                    </div>
+                </article>
+
+                <div class="grid gap-4">
+                    <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><div class="flex items-center justify-between"><h2 class="font-bold">선택 발전소 요약</h2><span th:replace="~{components/common/badge :: statusBadge(label='정상', status='success', size='sm', icon=true)}"></span></div><p class="mt-3 text-lg font-black text-brand"><i class="fa-solid fa-circle mr-2 text-xs" aria-hidden="true"></i>Plant A</p><dl class="mt-3 grid grid-cols-2 gap-2.5 text-sm"><div><dt class="text-xs text-slate-500">설비 용량</dt><dd class="mt-1 font-bold">5.0 MW</dd></div><div><dt class="text-xs text-slate-500">현재 출력</dt><dd class="mt-1 font-bold">3.5 MW</dd></div><div><dt class="text-xs text-slate-500">금일 발전량</dt><dd class="mt-1 font-bold">12.3 MWh</dd></div><div><dt class="text-xs text-slate-500">운영 상태</dt><dd class="mt-1 font-bold text-emerald-600">정상</dd></div></dl><div class="mt-3 flex h-14 items-end gap-1.5 rounded-xl bg-slate-50 px-3 pb-3"><span class="h-[22%] flex-1 rounded-t bg-brand/25"></span><span class="h-[38%] flex-1 rounded-t bg-brand/40"></span><span class="h-[66%] flex-1 rounded-t bg-brand/65"></span><span class="h-[91%] flex-1 rounded-t bg-brand"></span><span class="h-[72%] flex-1 rounded-t bg-brand/70"></span><span class="h-[43%] flex-1 rounded-t bg-brand/45"></span><span class="h-[18%] flex-1 rounded-t bg-brand/25"></span></div></article>
+                    <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div class="flex items-center justify-between"><h2 class="font-bold">최근 점검 및 알림</h2><a class="text-xs font-bold text-brand" href="/events">전체 보기</a></div><ul class="mt-3 divide-y divide-slate-100 text-sm"><li class="flex gap-3 py-3"><i class="fa-solid fa-circle-check mt-0.5 text-emerald-500" aria-hidden="true"></i><div><p class="font-semibold">Plant A 정기 점검 완료</p><p class="mt-1 text-xs text-slate-400">오늘 10:30</p></div></li><li class="flex gap-3 py-3"><i class="fa-solid fa-triangle-exclamation mt-0.5 text-amber-500" aria-hidden="true"></i><div><p class="font-semibold">Plant C 인버터 온도 경고</p><p class="mt-1 text-xs text-slate-400">오늘 09:57</p></div></li><li class="flex gap-3 py-3"><i class="fa-solid fa-screwdriver-wrench mt-0.5 text-brand" aria-hidden="true"></i><div><p class="font-semibold">Plant B 예방 정비 완료</p><p class="mt-1 text-xs text-slate-400">오늘 09:20</p></div></li></ul></article>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>
