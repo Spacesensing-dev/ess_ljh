@@ -109,6 +109,7 @@ async function navigateWithinApplication(url, replaceHistory = false) {
 
         configureSidebarNavigation();
         window.initializeGenerationChart?.();
+        window.initializePlantStatusCharts?.();
     } catch (error) {
         window.location.assign(target.href);
     } finally {
