@@ -28,6 +28,11 @@
 }
 
 @layer components {
+    /* Tailwind v4 does not emit the half-step padding utility in this build. */
+    .p-3\.5 {
+        padding: 0.875rem;
+    }
+
     .sidebar-link {
         display: flex;
         min-height: 3rem;
@@ -221,6 +226,47 @@
             padding 240ms cubic-bezier(0.22, 1, 0.36, 1),
             transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
     }
+
+    /* Monitoring pages favor information density while preserving readable controls. */
+    .plant-compact > section + section {
+        margin-top: 1rem;
+    }
+
+    .plant-compact .gap-5 {
+        gap: 1rem;
+    }
+
+    .plant-compact .p-5 {
+        padding: 1rem;
+    }
+
+    .plant-compact .py-4 {
+        padding-block: 0.75rem;
+    }
+
+    .plant-compact #regionalStatusChart {
+        height: 13rem;
+    }
+
+    .plant-compact #regionalMapChart {
+        height: 16rem;
+    }
+
+    .plant-compact #regionalOutputChart,
+    .plant-compact #plantTrendChart {
+        height: 16rem;
+    }
+
+    .plant-compact #plantComparisonChart {
+        height: 17rem;
+    }
+
+    .plant-compact table th,
+    .plant-compact table td {
+        text-align: center;
+        vertical-align: middle;
+    }
+
 }
 
 /*
