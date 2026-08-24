@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+<label th:fragment="selectField(label, name, options, selected)" class="block min-w-0 text-xs font-semibold text-slate-500">
+    <span th:text="${label}">선택</span>
+    <span class="relative mt-1.5 block">
+        <select class="h-10 w-full appearance-none rounded-lg border border-slate-200 bg-white py-2 pl-3 pr-10 text-sm font-medium text-slate-700 outline-none transition hover:border-slate-300 focus:border-brand focus:ring-2 focus:ring-brand/10" th:name="${name}">
+            <option th:each="option : ${options}" th:value="${option}" th:text="${option}" th:selected="${option == selected}">옵션</option>
+        </select>
+        <i aria-hidden="true" class="fa-solid fa-chevron-down pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400"></i>
+    </span>
+</label>
+<label th:fragment="textField(label, name, placeholder, value, icon)" class="block min-w-0 text-xs font-semibold text-slate-500">
+    <span th:text="${label}">입력</span>
+    <span class="relative mt-1.5 block">
+        <i th:if="${icon}" aria-hidden="true" class="fa-solid fa-magnifying-glass pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>
+        <input class="h-10 w-full rounded-lg border border-slate-200 bg-white py-2 pr-3 text-sm font-medium text-slate-700 outline-none transition placeholder:font-normal placeholder:text-slate-400 hover:border-slate-300 focus:border-brand focus:ring-2 focus:ring-brand/10"
+               th:classappend="${icon} ? 'pl-9' : 'pl-3'" th:name="${name}" th:placeholder="${placeholder}" th:value="${value}" type="text">
+    </span>
+</label>
+</body>
+</html>

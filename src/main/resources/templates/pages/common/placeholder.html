@@ -20,11 +20,7 @@
         <div th:replace="~{components/common/sidebar :: sidebar(activeMenu=${activeMenu})}"></div>
         <main class="min-h-0 min-w-0 flex-1 overflow-y-auto px-5 pb-5 pt-20 sm:px-8 sm:pb-8 sm:pt-20 lg:p-5">
             <header class="mb-4 flex flex-col gap-3 xl:flex-row xl:items-end xl:justify-between">
-                <div>
-                    <p class="text-sm font-semibold text-brand" th:text="${section}">운영 관리</p>
-                    <h1 class="mt-1 text-3xl font-black tracking-tight text-slate-950" th:text="${pageTitle}">페이지 제목</h1>
-                    <p class="mt-1.5 text-sm text-slate-500" th:text="${pageDescription}">페이지 설명</p>
-                </div>
+                <div th:replace="~{components/common/page-heading :: pageHeading(${section}, ${pageTitle}, ${pageDescription})}"></div>
             </header>
         </main>
     </div>
