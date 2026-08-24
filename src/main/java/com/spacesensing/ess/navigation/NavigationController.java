@@ -14,7 +14,7 @@ public class NavigationController {
             Map.entry("/equipment", new PageDefinition("설비 현황", "전체 설비", "전체 설비의 상태를 확인합니다.", "equipment")),
             Map.entry("/equipment/pv", new PageDefinition("설비 현황", "PV 설비", "태양광 발전 설비의 상태를 확인합니다.", "equipment")),
             Map.entry("/equipment/pcs", new PageDefinition("설비 현황", "PCS", "전력 변환 장치의 상태를 확인합니다.", "equipment")),
-            Map.entry("/equipment/ess", new PageDefinition("설비 현황", "배터리 / ESS", "에너지 저장 장치의 상태를 확인합니다.", "equipment")),
+            Map.entry("/equipment/ess", new PageDefinition("설비 현황", "BMS", "에너지 저장 장치의 상태를 확인합니다.", "equipment")),
             Map.entry("/equipment/power-grid", new PageDefinition("설비 현황", "전력 계통", "전력 계통의 상태를 확인합니다.", "equipment")),
             Map.entry("/equipment/environment", new PageDefinition("설비 현황", "환경 모듈", "환경 센서와 주변 설비의 상태를 확인합니다.", "equipment")),
             Map.entry("/equipment/communications", new PageDefinition("설비 현황", "접속반", "접속반과 통신 설비의 상태를 확인합니다.", "equipment")),
