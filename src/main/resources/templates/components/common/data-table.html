@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="dataTable(caption, minWidth, headContent, bodyContent)" class="overflow-x-auto">
+    <table class="data-table w-full text-center text-xs" th:classappend="${minWidth}">
+        <caption class="sr-only" th:text="${caption}">데이터 목록</caption>
+        <thead class="data-table-header">
+            <th:block th:replace="${headContent}"></th:block>
+        </thead>
+        <tbody class="data-table-body divide-y divide-slate-100">
+            <th:block th:replace="${bodyContent}"></th:block>
+        </tbody>
+    </table>
+</div>
+<div th:fragment="dataTableWithFooter(caption, minWidth, headContent, bodyContent, footContent)" class="overflow-x-auto">
+    <table class="data-table w-full text-center text-xs" th:classappend="${minWidth}">
+        <caption class="sr-only" th:text="${caption}">데이터 목록</caption>
+        <thead class="data-table-header">
+            <th:block th:replace="${headContent}"></th:block>
+        </thead>
+        <tbody class="data-table-body divide-y divide-slate-100">
+            <th:block th:replace="${bodyContent}"></th:block>
+        </tbody>
+        <tfoot class="data-table-footer">
+            <th:block th:replace="${footContent}"></th:block>
+        </tfoot>
+    </table>
+</div>
+</body>
+</html>
