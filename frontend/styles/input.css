@@ -28,6 +28,63 @@
 }
 
 @layer components {
+    .excel-download-button {
+        background-color: #107C41;
+        color: #FFFFFF;
+    }
+
+    .excel-download-button:hover {
+        background-color: #0B6334;
+    }
+
+    .excel-download-button:focus-visible {
+        box-shadow: 0 0 0 3px rgb(16 124 65 / 25%);
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+    }
+
+    .excel-download-button > * {
+        color: inherit;
+    }
+
+    .data-table {
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .data-table-header {
+        background-color: #D9E8F6;
+        color: #0F172A;
+    }
+
+    .data-table-header th {
+        border-bottom: 1px solid #B7CEE3;
+        font-weight: 700;
+    }
+
+    .data-table-body {
+        background-color: #FFFFFF;
+        color: #334155;
+    }
+
+    .data-table-body tr {
+        transition: background-color 150ms ease;
+    }
+
+    .data-table-body tr:hover {
+        background-color: #F8FAFC;
+    }
+
+    .data-table-footer {
+        background-color: #EEF4FA;
+        color: #0F172A;
+        font-weight: 700;
+    }
+
+    .data-table-footer td {
+        border-top: 1px solid #B7CEE3;
+    }
+
     /* Tailwind v4 does not emit the half-step padding utility in this build. */
     .p-3\.5 {
         padding: 0.875rem;
@@ -228,19 +285,19 @@
     }
 
     /* Monitoring pages favor information density while preserving readable controls. */
-    .plant-compact > section + section {
+    :is(.plant-compact, .monitoring-compact) > section + section {
         margin-top: 1rem;
     }
 
-    .plant-compact .gap-5 {
+    :is(.plant-compact, .monitoring-compact) .gap-5 {
         gap: 1rem;
     }
 
-    .plant-compact .p-5 {
+    :is(.plant-compact, .monitoring-compact) .p-5 {
         padding: 1rem;
     }
 
-    .plant-compact .py-4 {
+    :is(.plant-compact, .monitoring-compact) .py-4 {
         padding-block: 0.75rem;
     }
 
@@ -261,8 +318,8 @@
         height: 17rem;
     }
 
-    .plant-compact table th,
-    .plant-compact table td {
+    :is(.plant-compact, .monitoring-compact) table th,
+    :is(.plant-compact, .monitoring-compact) table td {
         text-align: center;
         vertical-align: middle;
     }

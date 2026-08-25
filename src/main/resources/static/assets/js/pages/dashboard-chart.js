@@ -1,8 +1,55 @@
+function observeChartResize(chartElement, chart) {
+    if (chartElement._echartsResizeObserver) {
+        chartElement._echartsResizeObserver.disconnect();
+    }
+
+    chartElement._echartsResizeObserver = new ResizeObserver(() => chart.resize());
+    chartElement._echartsResizeObserver.observe(chartElement);
+}
+
+function drawSocChart() {
+    const chartElement = document.getElementById('dashboardSocChart');
+
+    if (!chartElement || typeof echarts === 'undefined') {
+        return;
+    }
+
+    const existingChart = echarts.getInstanceByDom(chartElement);
+    if (existingChart) {
+        existingChart.dispose();
+    }
+
+    const chart = echarts.init(chartElement, null, { renderer: 'canvas' });
+    chart.setOption({
+        animationDuration: 450,
+        animationEasing: 'cubicOut',
+        series: [{
+            type: 'pie',
+            radius: ['68%', '88%'],
+            center: ['50%', '50%'],
+            silent: true,
+            label: { show: false },
+            itemStyle: { borderWidth: 0 },
+            data: [
+                { value: 72, name: '현재 SOC', itemStyle: { color: '#346FB2' } },
+                { value: 28, name: '잔여 용량', itemStyle: { color: '#DBEAFE' } }
+            ]
+        }]
+    });
+
+    observeChartResize(chartElement, chart);
+}
+
 window.initializeGenerationChart = () => {
     const chartElement = document.getElementById('generationChart');
 
     if (!chartElement || typeof echarts === 'undefined') {
         return;
+    }
+
+    const existingChart = echarts.getInstanceByDom(chartElement);
+    if (existingChart) {
+        existingChart.dispose();
     }
 
     const chart = echarts.init(chartElement, null, { renderer: 'canvas' });
@@ -141,8 +188,8 @@ window.initializeGenerationChart = () => {
         ]
     });
 
-    const resizeObserver = new ResizeObserver(() => chart.resize());
-    resizeObserver.observe(chartElement);
+    observeChartResize(chartElement, chart);
+    drawSocChart();
 };
 
 document.addEventListener('DOMContentLoaded', window.initializeGenerationChart);

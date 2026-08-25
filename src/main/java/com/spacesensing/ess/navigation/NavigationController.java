@@ -11,10 +11,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 public class NavigationController {
 
     private static final Map<String, PageDefinition> PAGES = Map.ofEntries(
-            Map.entry("/equipment", new PageDefinition("설비 현황", "전체 설비", "전체 설비의 상태를 확인합니다.", "equipment")),
-            Map.entry("/equipment/pv", new PageDefinition("설비 현황", "PV 설비", "태양광 발전 설비의 상태를 확인합니다.", "equipment")),
-            Map.entry("/equipment/pcs", new PageDefinition("설비 현황", "PCS", "전력 변환 장치의 상태를 확인합니다.", "equipment")),
-            Map.entry("/equipment/ess", new PageDefinition("설비 현황", "배터리 / ESS", "에너지 저장 장치의 상태를 확인합니다.", "equipment")),
             Map.entry("/equipment/power-grid", new PageDefinition("설비 현황", "전력 계통", "전력 계통의 상태를 확인합니다.", "equipment")),
             Map.entry("/equipment/environment", new PageDefinition("설비 현황", "환경 모듈", "환경 센서와 주변 설비의 상태를 확인합니다.", "equipment")),
             Map.entry("/equipment/communications", new PageDefinition("설비 현황", "접속반", "접속반과 통신 설비의 상태를 확인합니다.", "equipment")),
@@ -36,7 +32,7 @@ public class NavigationController {
     );
 
     @GetMapping({
-            "/equipment", "/equipment/pv", "/equipment/pcs", "/equipment/ess", "/equipment/power-grid",
+            "/equipment/power-grid",
             "/equipment/environment", "/equipment/communications",
             "/inverters", "/inverters/realtime", "/inverters/faults",
             "/events", "/events/acknowledged", "/events/warnings", "/events/battery", "/events/pcs",
