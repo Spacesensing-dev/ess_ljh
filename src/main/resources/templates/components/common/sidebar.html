@@ -152,13 +152,13 @@
                     </span>
                 </button>
                 <div class="sidebar-submenu" th:classappend="${activeMenu == 'equipment'} ? ' sidebar-submenu-active-initial'" x-cloak x-show="!collapsed && isMenuOpen('equipment')" x-transition>
-                    <a class="sidebar-submenu-link" href="#"><span></span>전체 설비</a>
-                    <a class="sidebar-submenu-link" href="#"><span></span>PV</a>
-                    <a class="sidebar-submenu-link" href="#"><span></span>PCS</a>
-                    <a class="sidebar-submenu-link" href="#"><span></span>BMS</a>
-                    <a class="sidebar-submenu-link" href="#"><span></span>전력량계</a>
-                    <a class="sidebar-submenu-link" href="#"><span></span>환경모듈</a>
-                    <a class="sidebar-submenu-link" href="#"><span></span>접속반</a>
+                    <a class="sidebar-submenu-link" th:href="@{/equipment}" href="/equipment"><span></span>전체 설비</a>
+                    <a class="sidebar-submenu-link" th:href="@{/equipment/pv}" href="/equipment/pv"><span></span>PV</a>
+                    <a class="sidebar-submenu-link" th:href="@{/equipment/pcs}" href="/equipment/pcs"><span></span>PCS</a>
+                    <a class="sidebar-submenu-link" th:href="@{/equipment/ess}" href="/equipment/ess"><span></span>BMS</a>
+                    <a class="sidebar-submenu-link" th:href="@{/equipment/power-grid}" href="/equipment/power-grid"><span></span>전력량계</a>
+                    <a class="sidebar-submenu-link" th:href="@{/equipment/environment}" href="/equipment/environment"><span></span>환경모듈</a>
+                    <a class="sidebar-submenu-link" th:href="@{/equipment/communications}" href="/equipment/communications"><span></span>접속반</a>
                 </div>
             </div>
 
