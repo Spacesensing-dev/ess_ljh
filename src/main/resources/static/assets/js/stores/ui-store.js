@@ -73,6 +73,30 @@ function configureSidebarNavigation() {
     }
 }
 
+async function loadPageScripts(documentFragment) {
+    const pageScripts = [...documentFragment.querySelectorAll('script[src]')]
+        .map((script) => new URL(script.getAttribute('src'), window.location.origin))
+        .filter((url) => url.origin === window.location.origin
+            && (url.pathname.startsWith('/assets/js/pages/') || url.pathname.startsWith('/assets/vendor/echarts/')));
+
+    for (const scriptUrl of pageScripts) {
+        const isLoaded = [...document.scripts].some((script) => {
+            if (!script.src) return false;
+            return new URL(script.src, window.location.origin).pathname === scriptUrl.pathname;
+        });
+
+        if (isLoaded) continue;
+
+        await new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = scriptUrl.href;
+            script.onload = resolve;
+            script.onerror = () => reject(new Error('Page script could not be loaded'));
+            document.head.appendChild(script);
+        });
+    }
+}
+
 async function navigateWithinApplication(url, replaceHistory = false) {
     const target = new URL(url, window.location.origin);
 
@@ -99,6 +123,7 @@ async function navigateWithinApplication(url, replaceHistory = false) {
             throw new Error('Page content is unavailable');
         }
 
+        await loadPageScripts(documentFragment);
         currentMain.replaceWith(nextMain);
         nextMain.scrollTop = 0;
         document.title = documentFragment.title;
@@ -110,6 +135,10 @@ async function navigateWithinApplication(url, replaceHistory = false) {
         configureSidebarNavigation();
         window.initializeGenerationChart?.();
         window.initializePlantStatusCharts?.();
+        window.initializeEquipmentStatusCharts?.();
+        window.initializePvStatusCharts?.();
+        window.initializePcsStatusCharts?.();
+        window.initializeBmsStatusCharts?.();
     } catch (error) {
         window.location.assign(target.href);
     } finally {
