@@ -70,7 +70,7 @@
            :class="[mobileOpen ? 'translate-x-0' : '-translate-x-full', collapsed && 'sidebar-is-collapsed']"
            :style="collapsed ? 'width: 80px; padding-left: 12px; padding-right: 12px' : ''"
            aria-label="주요 메뉴">
-        <button class="absolute right-3 top-4 z-10 hidden size-8 place-items-center rounded-lg bg-white/15 text-white transition hover:bg-white/25 lg:grid"
+        <button class="sidebar-collapse-control absolute right-3 top-4 z-10 hidden size-8 place-items-center rounded-lg bg-white/15 text-white hover:bg-white/25 lg:grid"
                 type="button" :aria-label="collapsed ? '사이드바 펼치기' : '사이드바 접기'"
                 :class="collapsed && 'sidebar-collapse-control-collapsed'"
                 @click="toggleSidebar()">

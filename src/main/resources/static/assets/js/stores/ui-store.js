@@ -139,6 +139,9 @@ async function navigateWithinApplication(url, replaceHistory = false) {
         window.initializePvStatusCharts?.();
         window.initializePcsStatusCharts?.();
         window.initializeBmsStatusCharts?.();
+        window.initializePowerMeterCharts?.();
+        window.initializeEnvironmentCharts?.();
+        window.initializeCombinerBoxCharts?.();
     } catch (error) {
         window.location.assign(target.href);
     } finally {
