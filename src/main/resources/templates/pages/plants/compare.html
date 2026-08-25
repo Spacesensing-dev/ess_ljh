@@ -91,14 +91,14 @@
             <section class="mt-5 grid gap-5 2xl:grid-cols-[minmax(0,1.5fr)_minmax(280px,.8fr)]">
                 <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                     <div class="border-b border-slate-100 px-5 py-4"><h2 class="font-bold">비교 상세</h2></div>
-                    <div class="overflow-x-auto"><table class="min-w-full text-left text-sm">
-                        <thead class="bg-slate-50 text-xs text-slate-500"><tr><th class="px-5 py-3">발전소</th><th class="px-4 py-3">발전량</th><th class="px-4 py-3">설비용량</th><th class="px-4 py-3">성능비</th><th class="px-4 py-3">가동률</th><th class="px-5 py-3">상태</th></tr></thead>
-                        <tbody class="divide-y divide-slate-100">
+                    <div th:replace="~{components/common/data-table :: dataTable('발전소 비교 상세', 'min-w-[620px]', ~{:: #plantCompareTableHead}, ~{:: #plantCompareTableBody})}">
+                        <th:block id="plantCompareTableHead"><tr><th class="px-5 py-3" scope="col">발전소</th><th class="px-4 py-3" scope="col">발전량</th><th class="px-4 py-3" scope="col">설비용량</th><th class="px-4 py-3" scope="col">성능비</th><th class="px-4 py-3" scope="col">가동률</th><th class="px-5 py-3" scope="col">상태</th></tr></th:block>
+                        <th:block id="plantCompareTableBody">
                         <tr><td class="px-5 py-4 font-bold">Plant A</td><td class="px-4 py-4">8.6 MWh</td><td class="px-4 py-4">4.5 MW</td><td class="px-4 py-4">99.2%</td><td class="px-4 py-4 text-emerald-600">100%</td><td class="px-5 py-4"><span th:replace="~{components/common/badge :: statusBadge(label='정상', status='success', size='sm', icon=false)}"></span></td></tr>
                         <tr><td class="px-5 py-4 font-bold">Plant B</td><td class="px-4 py-4">7.2 MWh</td><td class="px-4 py-4">3.0 MW</td><td class="px-4 py-4">97.8%</td><td class="px-4 py-4 text-emerald-600">100%</td><td class="px-5 py-4"><span th:replace="~{components/common/badge :: statusBadge(label='정상', status='success', size='sm', icon=false)}"></span></td></tr>
                         <tr><td class="px-5 py-4 font-bold">Plant C</td><td class="px-4 py-4">5.1 MWh</td><td class="px-4 py-4">2.5 MW</td><td class="px-4 py-4">96.5%</td><td class="px-4 py-4 text-amber-600">88.9%</td><td class="px-5 py-4"><span th:replace="~{components/common/badge :: statusBadge(label='주의', status='warning', size='sm', icon=false)}"></span></td></tr>
-                        </tbody>
-                    </table></div>
+                        </th:block>
+                    </div>
                 </article>
                 <article class="rounded-2xl border border-blue-100 bg-blue-50/60 p-5"><h2 class="font-bold text-[#346FB2]"><i class="fa-solid fa-lightbulb"></i> 비교 인사이트</h2><ul class="mt-4 space-y-3 text-sm leading-6 text-slate-700"><li class="rounded-xl bg-white/85 p-3"><strong>Plant A</strong>는 발전량과 성능비 모두 가장 높습니다.</li><li class="rounded-xl bg-white/85 p-3"><strong>Plant C</strong>는 가동률이 낮아 PCS 출력 점검이 필요합니다.</li></ul></article>
             </section>
