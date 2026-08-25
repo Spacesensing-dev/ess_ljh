@@ -11,9 +11,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 public class NavigationController {
 
     private static final Map<String, PageDefinition> PAGES = Map.ofEntries(
-            Map.entry("/equipment/power-grid", new PageDefinition("설비 현황", "전력 계통", "전력 계통의 상태를 확인합니다.", "equipment")),
-            Map.entry("/equipment/environment", new PageDefinition("설비 현황", "환경 모듈", "환경 센서와 주변 설비의 상태를 확인합니다.", "equipment")),
-            Map.entry("/equipment/communications", new PageDefinition("설비 현황", "접속반", "접속반과 통신 설비의 상태를 확인합니다.", "equipment")),
             Map.entry("/inverters", new PageDefinition("인버터 현황", "인버터 목록", "인버터별 운영 상태를 확인합니다.", "inverter")),
             Map.entry("/inverters/realtime", new PageDefinition("인버터 현황", "실시간 상태", "인버터의 실시간 상태를 확인합니다.", "inverter")),
             Map.entry("/inverters/faults", new PageDefinition("인버터 현황", "고장 정보", "인버터 고장 및 조치 이력을 확인합니다.", "inverter")),
@@ -32,8 +29,6 @@ public class NavigationController {
     );
 
     @GetMapping({
-            "/equipment/power-grid",
-            "/equipment/environment", "/equipment/communications",
             "/inverters", "/inverters/realtime", "/inverters/faults",
             "/events", "/events/acknowledged", "/events/warnings", "/events/battery", "/events/pcs",
             "/reports/generation", "/reports/performance", "/reports/ess", "/reports/events",
