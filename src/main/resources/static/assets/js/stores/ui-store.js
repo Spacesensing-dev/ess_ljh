@@ -3,7 +3,7 @@ const submenuPaths = [
     '/equipment', '/equipment/pv', '/equipment/pcs', '/equipment/ess', '/equipment/power-grid',
     '/equipment/environment', '/equipment/communications',
     '/inverters', '/inverters/realtime', '/inverters/faults',
-    '/events', '/events/acknowledged', '/events/warnings', '/events/battery', '/events/pcs',
+    '/events', '/events/bms', '/events/pcs',
     '/reports/generation', '/reports/performance', '/reports/ess', '/reports/events'
 ];
 
@@ -145,6 +145,9 @@ async function navigateWithinApplication(url, replaceHistory = false) {
         window.initializeInverterListCharts?.();
         window.initializeInverterRealtimeCharts?.();
         window.initializeInverterFaultCharts?.();
+        window.initializeEventCharts?.();
+        window.initializeBmsEventCharts?.();
+        window.initializePcsEventCharts?.();
     } catch (error) {
         window.location.assign(target.href);
     } finally {
