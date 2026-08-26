@@ -142,6 +142,9 @@ async function navigateWithinApplication(url, replaceHistory = false) {
         window.initializePowerMeterCharts?.();
         window.initializeEnvironmentCharts?.();
         window.initializeCombinerBoxCharts?.();
+        window.initializeInverterListCharts?.();
+        window.initializeInverterRealtimeCharts?.();
+        window.initializeInverterFaultCharts?.();
     } catch (error) {
         window.location.assign(target.href);
     } finally {

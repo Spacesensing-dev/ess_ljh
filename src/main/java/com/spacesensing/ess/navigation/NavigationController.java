@@ -11,9 +11,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 public class NavigationController {
 
     private static final Map<String, PageDefinition> PAGES = Map.ofEntries(
-            Map.entry("/inverters", new PageDefinition("인버터 현황", "인버터 목록", "인버터별 운영 상태를 확인합니다.", "inverter")),
-            Map.entry("/inverters/realtime", new PageDefinition("인버터 현황", "실시간 상태", "인버터의 실시간 상태를 확인합니다.", "inverter")),
-            Map.entry("/inverters/faults", new PageDefinition("인버터 현황", "고장 정보", "인버터 고장 및 조치 이력을 확인합니다.", "inverter")),
+            Map.entry("/equipment/power-grid", new PageDefinition("설비 현황", "전력 계통", "전력 계통의 상태를 확인합니다.", "equipment")),
+            Map.entry("/equipment/environment", new PageDefinition("설비 현황", "환경 모듈", "환경 센서와 주변 설비의 상태를 확인합니다.", "equipment")),
+            Map.entry("/equipment/communications", new PageDefinition("설비 현황", "접속반", "접속반과 통신 설비의 상태를 확인합니다.", "equipment")),
             Map.entry("/events", new PageDefinition("이벤트 / 알람", "전체 알람", "발생한 전체 이벤트와 알람을 확인합니다.", "event")),
             Map.entry("/events/acknowledged", new PageDefinition("이벤트 / 알람", "조치 완료", "조치가 완료된 알람을 확인합니다.", "event")),
             Map.entry("/events/warnings", new PageDefinition("이벤트 / 알람", "경고", "주의가 필요한 경고를 확인합니다.", "event")),
@@ -29,7 +29,8 @@ public class NavigationController {
     );
 
     @GetMapping({
-            "/inverters", "/inverters/realtime", "/inverters/faults",
+            "/equipment/power-grid",
+            "/equipment/environment", "/equipment/communications",
             "/events", "/events/acknowledged", "/events/warnings", "/events/battery", "/events/pcs",
             "/reports/generation", "/reports/performance", "/reports/ess", "/reports/events",
             "/calendar", "/maintenance", "/settings"
