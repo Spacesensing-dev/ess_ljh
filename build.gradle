@@ -87,7 +87,8 @@ tasks.register('tailwindWatch', com.github.gradle.node.npm.task.NpxTask) {
 	args = [
 		'-i', 'styles/input.css',
 		'-o', '../src/main/resources/static/assets/css/app.css',
-		'--watch=always'
+		'--watch=always',
+		'--minify'
 	]
 }
 
