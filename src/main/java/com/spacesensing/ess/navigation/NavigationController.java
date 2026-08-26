@@ -14,11 +14,6 @@ public class NavigationController {
             Map.entry("/equipment/power-grid", new PageDefinition("설비 현황", "전력 계통", "전력 계통의 상태를 확인합니다.", "equipment")),
             Map.entry("/equipment/environment", new PageDefinition("설비 현황", "환경 모듈", "환경 센서와 주변 설비의 상태를 확인합니다.", "equipment")),
             Map.entry("/equipment/communications", new PageDefinition("설비 현황", "접속반", "접속반과 통신 설비의 상태를 확인합니다.", "equipment")),
-            Map.entry("/events", new PageDefinition("이벤트 / 알람", "전체 알람", "발생한 전체 이벤트와 알람을 확인합니다.", "event")),
-            Map.entry("/events/acknowledged", new PageDefinition("이벤트 / 알람", "조치 완료", "조치가 완료된 알람을 확인합니다.", "event")),
-            Map.entry("/events/warnings", new PageDefinition("이벤트 / 알람", "경고", "주의가 필요한 경고를 확인합니다.", "event")),
-            Map.entry("/events/battery", new PageDefinition("이벤트 / 알람", "배터리 알람", "배터리 관련 알람을 확인합니다.", "event")),
-            Map.entry("/events/pcs", new PageDefinition("이벤트 / 알람", "PCS 알람", "PCS 관련 알람을 확인합니다.", "event")),
             Map.entry("/reports/generation", new PageDefinition("보고서", "발전량 보고서", "발전량 분석 보고서를 확인합니다.", "report")),
             Map.entry("/reports/performance", new PageDefinition("보고서", "설비 성능 보고서", "설비 성능 분석 보고서를 확인합니다.", "report")),
             Map.entry("/reports/ess", new PageDefinition("보고서", "ESS 충방전 보고서", "ESS 충방전 분석 보고서를 확인합니다.", "report")),
@@ -31,7 +26,6 @@ public class NavigationController {
     @GetMapping({
             "/equipment/power-grid",
             "/equipment/environment", "/equipment/communications",
-            "/events", "/events/acknowledged", "/events/warnings", "/events/battery", "/events/pcs",
             "/reports/generation", "/reports/performance", "/reports/ess", "/reports/events",
             "/calendar", "/maintenance", "/settings"
     })
