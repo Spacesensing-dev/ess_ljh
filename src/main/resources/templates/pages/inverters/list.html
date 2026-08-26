@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="인버터별 출력, 효율, 전압, 온도 및 운영 상태 통합 조회">
+    <title>인버터 목록 | ESS 모니터링</title>
+    <link rel="stylesheet" th:href="@{/assets/css/app.css}" href="/assets/css/app.css">
+    <link rel="stylesheet" th:href="@{/assets/vendor/fontawesome/css/fontawesome.min.css}" href="/assets/vendor/fontawesome/css/fontawesome.min.css">
+    <link rel="stylesheet" th:href="@{/assets/vendor/fontawesome/css/solid.min.css}" href="/assets/vendor/fontawesome/css/solid.min.css">
+    <script defer th:src="@{/assets/js/stores/ui-store.js}" src="/assets/js/stores/ui-store.js"></script>
+    <script defer th:src="@{/assets/vendor/echarts/echarts.min.js}" src="/assets/vendor/echarts/echarts.min.js"></script>
+    <script defer th:src="@{/assets/js/pages/inverter-list-charts.js}" src="/assets/js/pages/inverter-list-charts.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="h-dvh overflow-hidden bg-slate-50 text-slate-900 antialiased">
+<div class="flex h-dvh flex-col">
+    <header th:replace="~{components/common/header :: header(true)}"></header>
+    <div class="flex min-h-0 flex-1 items-stretch overflow-hidden">
+        <aside th:replace="~{components/common/sidebar :: sidebar('inverter')}"></aside>
+        <main class="monitoring-compact min-h-0 min-w-0 flex-1 overflow-y-auto px-5 pb-5 pt-20 sm:px-8 sm:pb-8 sm:pt-20 lg:p-5">
+            <header class="mb-4 flex flex-col gap-3 xl:flex-row xl:items-end xl:justify-between">
+                <div th:replace="~{components/common/page-heading :: pageHeading('인버터 현황', '인버터 목록', '인버터별 출력, 효율, 전압, 온도와 통신 상태를 통합 조회합니다.')}"></div>
+                <span th:replace="~{components/common/badge :: statusBadge(label='10초 주기 수집', status='success', size='md', icon=true)}"></span>
+            </header>
+
+            <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6" aria-label="인버터 핵심 지표">
+                <article th:replace="~{components/common/metric-card :: metricCard('총 인버터 수', '28', '대', 'fa-solid fa-server', 'bg-blue-50 text-brand', '전체 등록 설비')}"></article>
+                <article th:replace="~{components/common/metric-card :: metricCard('정상', '20', '대', 'fa-solid fa-circle-check', 'bg-emerald-50 text-emerald-600', '전체의 71.4%')}"></article>
+                <article th:replace="~{components/common/metric-card :: metricCard('주의', '5', '대', 'fa-solid fa-triangle-exclamation', 'bg-amber-50 text-amber-600', '확인 필요 설비')}"></article>
+                <article th:replace="~{components/common/metric-card :: metricCard('고장', '3', '대', 'fa-solid fa-circle-xmark', 'bg-rose-50 text-rose-600', '즉시 조치 필요')}"></article>
+                <article th:replace="~{components/common/metric-card :: metricCard('평균 효율', '97.6', '%', 'fa-solid fa-chart-column', 'bg-indigo-50 text-indigo-600', '운전 설비 기준')}"></article>
+                <article th:replace="~{components/common/metric-card :: metricCard('통신 오류', '2', '대', 'fa-solid fa-tower-broadcast', 'bg-sky-50 text-sky-600', '최근 10분 기준')}"></article>
+            </section>
+
+            <section class="mt-4 grid items-stretch gap-4 2xl:grid-cols-[minmax(0,1fr)_400px]">
+                <div class="flex min-w-0 flex-col gap-4">
+                    <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" aria-label="인버터 검색 조건">
+                        <div class="grid items-end gap-3 md:grid-cols-2 xl:grid-cols-[minmax(125px,.8fr)_minmax(125px,.8fr)_minmax(135px,.9fr)_minmax(150px,1fr)_auto_auto]">
+                            <div th:replace="~{components/common/form-control :: selectField(label='발전소', name='inverterPlant', options=${inverterPlantOptions}, selected='전체 발전소')}"></div>
+                            <div th:replace="~{components/common/form-control :: selectField(label='상태', name='inverterStatus', options=${inverterStatusOptions}, selected='전체 상태')}"></div>
+                            <div th:replace="~{components/common/form-control :: selectField(label='제조사', name='inverterMaker', options=${inverterMakerOptions}, selected='전체 제조사')}"></div>
+                            <div th:replace="~{components/common/form-control :: selectField(label='정격 용량', name='inverterCapacity', options=${inverterCapacityOptions}, selected='전체 용량')}"></div>
+                            <button class="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 text-sm font-semibold text-slate-600 transition hover:border-brand hover:text-brand" type="button"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> 초기화</button>
+                            <button th:replace="~{components/common/excel-download-button :: excelDownloadButton('엑셀 다운로드')}"></button>
+                        </div>
+                    </section>
+
+                    <section class="flex flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                        <div class="flex flex-col gap-2 border-b border-slate-100 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+                            <div><h2 class="font-bold">인버터 목록 <span class="font-medium text-slate-400">(28)</span></h2><p class="mt-0.5 text-xs text-slate-500">현재 선택된 INV-02의 설비 사양과 최근 24시간 출력을 우측에서 확인합니다.</p></div>
+                            <button class="text-xs font-semibold text-brand" type="button">상태순 정렬 <i class="fa-solid fa-chevron-down ml-1 text-[9px]" aria-hidden="true"></i></button>
+                        </div>
+                        <div class="min-h-0 flex-1 [&>div]:h-full [&>div>table]:h-full">
+                            <div th:replace="~{components/common/data-table :: dataTable('인버터 목록', 'min-w-[1040px]', ~{:: #inverterTableHead}, ~{:: #inverterTableBody})}">
+                                <th:block id="inverterTableHead">
+                                <tr><th class="px-3 py-3" scope="col">인버터 ID</th><th class="px-3 py-3" scope="col">설치 위치</th><th class="px-3 py-3" scope="col">정격 용량</th><th class="px-3 py-3" scope="col">현재 출력</th><th class="px-3 py-3" scope="col">효율</th><th class="px-3 py-3" scope="col">DC 전압</th><th class="px-3 py-3" scope="col">AC 전압</th><th class="px-3 py-3" scope="col">내부 온도</th><th class="px-3 py-3" scope="col">상태</th><th class="px-3 py-3" scope="col">최근 수신</th></tr>
+                                </th:block>
+                                <th:block id="inverterTableBody">
+                                    <tr><td class="px-3 py-3 font-mono font-bold">INV-01</td><td class="font-semibold">A동 1구역</td><td>500 kW</td><td class="font-semibold">312 kW</td><td class="text-emerald-600">98.2%</td><td>812 V</td><td>380 V</td><td>41.2°C</td><td><span th:replace="~{components/common/badge :: statusBadge(label='정상', status='success', size='sm', icon=false)}"></span></td><td class="text-slate-500">11:11:03</td></tr>
+                                    <tr class="bg-brand/[0.045] text-brand" aria-selected="true"><td class="border-l-4 border-brand px-3 py-3 font-mono font-bold">INV-02</td><td class="font-semibold">A동 1구역</td><td>500 kW</td><td class="font-bold">298 kW</td><td class="font-semibold">97.8%</td><td>805 V</td><td>380 V</td><td class="font-semibold">46.3°C</td><td><span th:replace="~{components/common/badge :: statusBadge(label='주의', status='warning', size='sm', icon=false)}"></span></td><td>11:11:05</td></tr>
+                                    <tr><td class="px-3 py-3 font-mono font-bold">INV-03</td><td class="font-semibold">A동 2구역</td><td>500 kW</td><td class="font-semibold">305 kW</td><td class="text-emerald-600">98.1%</td><td>818 V</td><td>380 V</td><td>43.7°C</td><td><span th:replace="~{components/common/badge :: statusBadge(label='정상', status='success', size='sm', icon=false)}"></span></td><td class="text-slate-500">11:11:02</td></tr>
+                                    <tr><td class="px-3 py-3 font-mono font-bold">INV-04</td><td class="font-semibold">A동 2구역</td><td>500 kW</td><td class="font-semibold text-rose-600">0 kW</td><td>0.0%</td><td>0 V</td><td>0 V</td><td>-</td><td><span th:replace="~{components/common/badge :: statusBadge(label='고장', status='danger', size='sm', icon=false)}"></span></td><td class="text-slate-500">11:09:55</td></tr>
+                                    <tr><td class="px-3 py-3 font-mono font-bold">INV-05</td><td class="font-semibold">B동 1구역</td><td>500 kW</td><td class="font-semibold">274 kW</td><td>97.1%</td><td>798 V</td><td>380 V</td><td class="text-amber-600">48.5°C</td><td><span th:replace="~{components/common/badge :: statusBadge(label='주의', status='warning', size='sm', icon=false)}"></span></td><td class="text-slate-500">11:10:59</td></tr>
+                                    <tr><td class="px-3 py-3 font-mono font-bold">INV-06</td><td class="font-semibold">B동 1구역</td><td>500 kW</td><td class="font-semibold">289 kW</td><td class="text-emerald-600">97.9%</td><td>810 V</td><td>380 V</td><td>44.9°C</td><td><span th:replace="~{components/common/badge :: statusBadge(label='정상', status='success', size='sm', icon=false)}"></span></td><td class="text-slate-500">11:11:01</td></tr>
+                                    <tr><td class="px-3 py-3 font-mono font-bold">INV-07</td><td class="font-semibold">B동 2구역</td><td>500 kW</td><td class="font-semibold text-rose-600">0 kW</td><td>0.0%</td><td>0 V</td><td>0 V</td><td>-</td><td><span th:replace="~{components/common/badge :: statusBadge(label='고장', status='danger', size='sm', icon=false)}"></span></td><td class="text-slate-500">11:10:12</td></tr>
+                                    <tr><td class="px-3 py-3 font-mono font-bold">INV-08</td><td class="font-semibold">B동 2구역</td><td>500 kW</td><td class="font-semibold">281 kW</td><td>97.3%</td><td>802 V</td><td>380 V</td><td class="text-amber-600">47.8°C</td><td><span th:replace="~{components/common/badge :: statusBadge(label='주의', status='warning', size='sm', icon=false)}"></span></td><td class="text-slate-500">11:10:58</td></tr>
+                                    <tr><td class="px-3 py-3 font-mono font-bold">INV-09</td><td class="font-semibold">B동 3구역</td><td>500 kW</td><td class="font-semibold">291 kW</td><td class="text-emerald-600">98.0%</td><td>814 V</td><td>380 V</td><td>43.8°C</td><td><span th:replace="~{components/common/badge :: statusBadge(label='정상', status='success', size='sm', icon=false)}"></span></td><td class="text-slate-500">11:11:04</td></tr>
+                                    <tr><td class="px-3 py-3 font-mono font-bold">INV-10</td><td class="font-semibold">C동 1구역</td><td>500 kW</td><td class="font-semibold">286 kW</td><td class="text-emerald-600">97.7%</td><td>807 V</td><td>380 V</td><td>44.2°C</td><td><span th:replace="~{components/common/badge :: statusBadge(label='정상', status='success', size='sm', icon=false)}"></span></td><td class="text-slate-500">11:11:00</td></tr>
+                                    <tr><td class="px-3 py-3 font-mono font-bold">INV-11</td><td class="font-semibold">C동 1구역</td><td>500 kW</td><td class="font-semibold">263 kW</td><td>96.9%</td><td>795 V</td><td>380 V</td><td class="text-amber-600">47.1°C</td><td><span th:replace="~{components/common/badge :: statusBadge(label='주의', status='warning', size='sm', icon=false)}"></span></td><td class="text-slate-500">11:10:54</td></tr>
+                                    <tr><td class="px-3 py-3 font-mono font-bold">INV-12</td><td class="font-semibold">C동 2구역</td><td>500 kW</td><td class="font-semibold">309 kW</td><td class="text-emerald-600">98.3%</td><td>821 V</td><td>380 V</td><td>42.6°C</td><td><span th:replace="~{components/common/badge :: statusBadge(label='정상', status='success', size='sm', icon=false)}"></span></td><td class="text-slate-500">11:11:06</td></tr>
+                                    <tr><td class="px-3 py-3 font-mono font-bold">INV-13</td><td class="font-semibold">C동 2구역</td><td>500 kW</td><td class="font-semibold">296 kW</td><td class="text-emerald-600">97.8%</td><td>809 V</td><td>380 V</td><td>43.9°C</td><td><span th:replace="~{components/common/badge :: statusBadge(label='정상', status='success', size='sm', icon=false)}"></span></td><td class="text-slate-500">11:11:02</td></tr>
+                                    <tr><td class="px-3 py-3 font-mono font-bold">INV-14</td><td class="font-semibold">C동 3구역</td><td>500 kW</td><td class="font-semibold">251 kW</td><td>96.8%</td><td>792 V</td><td>380 V</td><td class="text-amber-600">47.4°C</td><td><span th:replace="~{components/common/badge :: statusBadge(label='주의', status='warning', size='sm', icon=false)}"></span></td><td class="text-slate-500">11:10:51</td></tr>
+                                    <tr><td class="px-3 py-3 font-mono font-bold">INV-15</td><td class="font-semibold">C동 3구역</td><td>500 kW</td><td class="font-semibold">287 kW</td><td class="text-emerald-600">97.6%</td><td>803 V</td><td>380 V</td><td>45.1°C</td><td><span th:replace="~{components/common/badge :: statusBadge(label='정상', status='success', size='sm', icon=false)}"></span></td><td class="text-slate-500">11:11:01</td></tr>
+                                    <tr><td class="px-3 py-3 font-mono font-bold">INV-15</td><td class="font-semibold">C동 1구역</td><td>500 kW</td><td class="font-semibold">287 kW</td><td class="text-emerald-600">97.6%</td><td>803 V</td><td>380 V</td><td>45.1°C</td><td><span th:replace="~{components/common/badge :: statusBadge(label='정상', status='success', size='sm', icon=false)}"></span></td><td class="text-slate-500">11:11:01</td></tr>
+                                </th:block>
+                            </div>
+                        </div>
+                        <div class="flex flex-col gap-3 border-t border-slate-100 px-4 py-3 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+                            <span>전체 28건 · 1–16 표시</span>
+                            <nav class="flex items-center gap-1" aria-label="인버터 목록 페이지"><button class="grid size-8 place-items-center rounded-lg border border-slate-200 text-slate-300" type="button" disabled aria-label="이전 페이지"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button><button class="grid size-8 place-items-center rounded-lg bg-brand font-bold text-white" type="button" aria-current="page">1</button><button class="grid size-8 place-items-center rounded-lg hover:bg-slate-100" type="button">2</button><button class="grid size-8 place-items-center rounded-lg hover:bg-slate-100" type="button">3</button><button class="grid size-8 place-items-center rounded-lg border border-slate-200" type="button" aria-label="다음 페이지"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button></nav>
+                            <button class="h-8 rounded-lg border border-slate-200 px-3" type="button">15개 / 페이지 <i class="fa-solid fa-chevron-down ml-2 text-[9px]" aria-hidden="true"></i></button>
+                        </div>
+                    </section>
+                </div>
+
+                <aside class="grid min-w-0 gap-4 lg:grid-cols-2 2xl:grid-cols-1">
+                    <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                        <div class="flex items-center justify-between"><h2 class="font-bold">선택 인버터 요약</h2><span class="text-xs text-slate-400">최근 24시간</span></div>
+                        <div class="mt-4 flex items-center gap-2"><strong class="font-mono text-2xl text-brand">INV-02</strong><span th:replace="~{components/common/badge :: statusBadge(label='주의', status='warning', size='sm', icon=false)}"></span></div>
+                        <div class="mt-4 grid gap-4 sm:grid-cols-[minmax(0,.9fr)_minmax(160px,1.1fr)] 2xl:grid-cols-1">
+                            <dl class="grid grid-cols-[82px_minmax(0,1fr)] gap-x-3 gap-y-2.5 text-xs"><dt class="text-slate-400">제조사</dt><dd class="font-semibold text-right">Sungrow</dd><dt class="text-slate-400">모델</dt><dd class="font-semibold text-right">SG500MX</dd><dt class="text-slate-400">S/N</dt><dd class="truncate font-mono font-semibold text-right">SG500MXA123456</dd><dt class="text-slate-400">설치일</dt><dd class="font-semibold text-right">2024-03-15</dd><dt class="text-slate-400">운영 상태</dt><dd class="font-semibold text-right text-brand">운전 중</dd></dl>
+                            <div><div id="inverterOutputChart" class="h-40 w-full" role="img" aria-label="INV-02 최근 24시간 출력 추이 차트"></div><p class="mt-1 text-center text-[10px] text-slate-400">출력 추이 · 단위 kW</p></div>
+                        </div>
+                        <dl class="mt-4 grid grid-cols-2 gap-2 border-t border-slate-100 pt-4 sm:grid-cols-4 2xl:grid-cols-2"><div class="rounded-xl bg-slate-50 p-3 text-center"><dt class="text-[10px] text-slate-400">정격 용량</dt><dd class="mt-1 font-bold text-brand">500 <span class="text-[10px]">kW</span></dd></div><div class="rounded-xl bg-slate-50 p-3 text-center"><dt class="text-[10px] text-slate-400">현재 출력</dt><dd class="mt-1 font-bold text-brand">298 <span class="text-[10px]">kW</span></dd></div><div class="rounded-xl bg-slate-50 p-3 text-center"><dt class="text-[10px] text-slate-400">효율</dt><dd class="mt-1 font-bold text-brand">97.8%</dd></div><div class="rounded-xl bg-slate-50 p-3 text-center"><dt class="text-[10px] text-slate-400">내부 온도</dt><dd class="mt-1 font-bold text-amber-600">46.3°C</dd></div></dl>
+                    </article>
+
+                    <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                        <div class="flex items-center justify-between"><div><h2 class="font-bold">최근 알람 및 점검</h2><p class="mt-1 text-xs text-slate-500">인버터 설비 최근 이력</p></div><button class="text-xs font-semibold text-brand" type="button">더보기 <i class="fa-solid fa-chevron-right text-[9px]" aria-hidden="true"></i></button></div>
+                        <ul class="mt-3 divide-y divide-slate-100 text-xs">
+                            <li class="grid grid-cols-[32px_minmax(0,1fr)_auto] items-center gap-3 py-3"><span class="grid size-8 place-items-center rounded-full bg-amber-50 text-amber-600"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></span><div><p class="font-semibold">통신 응답 지연</p><p class="mt-0.5 text-slate-400">INV-05 · Plant B</p></div><time class="text-right text-[10px] text-slate-400">11:08:21</time></li>
+                            <li class="grid grid-cols-[32px_minmax(0,1fr)_auto] items-center gap-3 py-3"><span class="grid size-8 place-items-center rounded-full bg-emerald-50 text-emerald-600"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></span><div><p class="font-semibold">팬 정기 점검 완료</p><p class="mt-0.5 text-slate-400">INV-03 · Plant A</p></div><time class="text-right text-[10px] text-slate-400">10:45:12</time></li>
+                            <li class="grid grid-cols-[32px_minmax(0,1fr)_auto] items-center gap-3 py-3"><span class="grid size-8 place-items-center rounded-full bg-rose-50 text-rose-600"><i class="fa-solid fa-temperature-high" aria-hidden="true"></i></span><div><p class="font-semibold">내부 온도 상승</p><p class="mt-0.5 text-slate-400">INV-02 · Plant A</p></div><time class="text-right text-[10px] text-slate-400">10:35:44</time></li>
+                            <li class="grid grid-cols-[32px_minmax(0,1fr)_auto] items-center gap-3 py-3"><span class="grid size-8 place-items-center rounded-full bg-blue-50 text-brand"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></span><div><p class="font-semibold">데이터 수집 지연</p><p class="mt-0.5 text-slate-400">INV-07 · Plant B</p></div><time class="text-right text-[10px] text-slate-400">10:22:17</time></li>
+                        </ul>
+                    </article>
+                </aside>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>
