@@ -1,0 +1,64 @@
+(function () {
+    var observers = [];
+
+    function createChart(elementId, option) {
+        var element = document.getElementById(elementId);
+        if (!element || typeof window.echarts === 'undefined') return;
+
+        var existingChart = window.echarts.getInstanceByDom(element);
+        if (existingChart) existingChart.dispose();
+
+        var chart = window.echarts.init(element, null, {renderer: 'canvas'});
+        chart.setOption(option);
+
+        var observer = new ResizeObserver(function () { chart.resize(); });
+        observer.observe(element);
+        observers.push(observer);
+    }
+
+    function drawPerformanceComparison() {
+        createChart('performanceComparisonChart', {
+            animationDuration: 500,
+            color: ['#346FB2', '#22C55E', '#F97316'],
+            tooltip: {trigger: 'axis', backgroundColor: '#0F172A', borderWidth: 0, textStyle: {color: '#FFFFFF'}},
+            grid: {left: 48, right: 50, top: 48, bottom: 40},
+            xAxis: {type: 'category', data: ['PV', 'PCS', 'BMS', '전력량계', '환경모듈', '접속반'], axisTick: {show: false}, axisLine: {lineStyle: {color: '#CBD5E1'}}, axisLabel: {color: '#64748B', fontSize: 11}},
+            yAxis: [
+                {type: 'value', min: 90, max: 100, interval: 2, name: '효율·가동률 (%)', nameTextStyle: {color: '#94A3B8'}, axisLabel: {color: '#94A3B8', fontSize: 10, formatter: '{value}%'}, axisLine: {show: false}, axisTick: {show: false}, splitLine: {lineStyle: {color: '#E2E8F0'}}},
+                {type: 'value', min: 20, max: 45, interval: 5, name: '온도 (°C)', nameTextStyle: {color: '#94A3B8'}, axisLabel: {color: '#94A3B8', fontSize: 10, formatter: '{value}°'}, axisLine: {show: false}, axisTick: {show: false}, splitLine: {show: false}}
+            ],
+            series: [
+                {name: '평균 효율', type: 'bar', barMaxWidth: 28, data: [97.6, 94.1, 98.7, 97.1, 96.2, 93.8], itemStyle: {borderRadius: [5, 5, 0, 0]}, label: {show: true, position: 'top', color: '#334155', fontSize: 10, fontWeight: 700, formatter: '{c}%'}},
+                {name: '가동률', type: 'bar', barMaxWidth: 28, data: [99.3, 98.2, 99.6, 99.0, 98.7, 97.4], itemStyle: {borderRadius: [5, 5, 0, 0]}, label: {show: true, position: 'top', color: '#334155', fontSize: 10, fontWeight: 700, formatter: '{c}%'}},
+                {name: '평균 온도', type: 'line', yAxisIndex: 1, smooth: 0.3, symbol: 'circle', symbolSize: 10, data: [32.1, 41.8, 31.7, 29.4, 28.6, 38.9], lineStyle: {width: 3}, itemStyle: {borderColor: '#FFFFFF', borderWidth: 2}, label: {show: true, position: 'top', color: '#C2410C', fontSize: 11, fontWeight: 700, formatter: '{c}°C'}}
+            ]
+        });
+    }
+
+    function drawStatusDistribution() {
+        createChart('performanceStatusChart', {
+            animationDuration: 500,
+            tooltip: {trigger: 'item', formatter: '{b}<br><strong>{c}대</strong> ({d}%)'},
+            title: {text: '1,442', subtext: '총 설비', left: '31%', top: '38%', textAlign: 'center', textStyle: {color: '#0F172A', fontSize: 19, fontWeight: 800}, subtextStyle: {color: '#94A3B8', fontSize: 10, lineHeight: 16}},
+            legend: {orient: 'vertical', left: '61%', top: 'center', icon: 'circle', itemWidth: 8, itemHeight: 8, itemGap: 12, textStyle: {color: '#475569', fontSize: 11}, formatter: function (name) {
+                var values = {'정상': '1,420대 · 98.5%', '주의': '18대 · 1.2%', '장애': '4대 · 0.3%', '점검중': '0대 · 0.0%'};
+                return name + '   ' + values[name];
+            }},
+            series: [{type: 'pie', radius: ['57%', '78%'], center: ['31%', '50%'], label: {show: false}, itemStyle: {borderColor: '#FFFFFF', borderWidth: 3}, data: [
+                {value: 1420, name: '정상', itemStyle: {color: '#22C55E'}},
+                {value: 18, name: '주의', itemStyle: {color: '#F59E0B'}},
+                {value: 4, name: '장애', itemStyle: {color: '#EF4444'}},
+                {value: 0, name: '점검중', itemStyle: {color: '#3B82F6'}}
+            ]}]
+        });
+    }
+
+    window.initializePerformanceReportCharts = function () {
+        observers.forEach(function (observer) { observer.disconnect(); });
+        observers = [];
+        drawPerformanceComparison();
+        drawStatusDistribution();
+    };
+
+    document.addEventListener('DOMContentLoaded', window.initializePerformanceReportCharts);
+}());

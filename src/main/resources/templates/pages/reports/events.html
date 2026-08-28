@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ESS 운영 이벤트의 심각도, 발생 추이, 대응 시간과 반복 발생 패턴을 분석합니다.">
+    <title>이벤트 분석 | ESS 모니터링</title>
+    <link rel="stylesheet" th:href="@{/assets/vendor/fontawesome/css/fontawesome.min.css}" href="/assets/vendor/fontawesome/css/fontawesome.min.css">
+    <link rel="stylesheet" th:href="@{/assets/vendor/fontawesome/css/solid.min.css}" href="/assets/vendor/fontawesome/css/solid.min.css">
+    <link rel="stylesheet" th:href="@{/assets/css/app.css}" href="/assets/css/app.css">
+    <script defer th:src="@{/assets/js/stores/ui-store.js}" src="/assets/js/stores/ui-store.js"></script>
+    <script defer th:src="@{/assets/vendor/echarts/echarts.min.js}" src="/assets/vendor/echarts/echarts.min.js"></script>
+    <script defer th:src="@{/assets/js/pages/event-report-charts.js}" src="/assets/js/pages/event-report-charts.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="h-dvh overflow-hidden bg-slate-50 text-slate-900 antialiased">
+<div class="flex h-dvh flex-col">
+    <header th:replace="~{components/common/header :: header(true)}"></header>
+    <div class="flex min-h-0 flex-1 items-stretch overflow-hidden">
+        <aside th:replace="~{components/common/sidebar :: sidebar('report')}"></aside>
+        <main class="monitoring-compact min-h-0 min-w-0 flex-1 overflow-y-auto px-5 pb-5 pt-20 sm:px-8 sm:pb-8 sm:pt-20 lg:p-5">
+            <header class="mb-4 flex flex-col gap-3 xl:flex-row xl:items-end xl:justify-between">
+                <div th:replace="~{components/common/page-heading :: pageHeading('보고서', '이벤트 분석', '운영 이벤트의 심각도, 반복 발생 패턴과 대응 성과를 기간별로 분석합니다.')}"></div>
+                <span th:replace="~{components/common/badge :: statusBadge(label='2026년 5월 기준', status='info', size='md', icon=true)}"></span>
+            </header>
+
+            <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" aria-label="이벤트 분석 조회 조건">
+                <div class="grid items-end gap-3 md:grid-cols-2 xl:grid-cols-[minmax(260px,1.35fr)_minmax(140px,.75fr)_minmax(130px,.7fr)_minmax(130px,.7fr)_minmax(210px,1fr)_auto_auto_auto]">
+                    <label class="block min-w-0 text-xs font-semibold text-slate-500">
+                        <span>조회 기간</span>
+                        <span class="mt-1.5 grid h-10 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 transition focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/10">
+                            <input class="min-w-0 bg-transparent text-sm font-medium text-slate-700 outline-none" type="date" value="2026-05-01" aria-label="조회 시작일">
+                            <span class="text-slate-300" aria-hidden="true">~</span>
+                            <input class="min-w-0 bg-transparent text-sm font-medium text-slate-700 outline-none" type="date" value="2026-05-31" aria-label="조회 종료일">
+                        </span>
+                    </label>
+                    <div th:replace="~{components/common/form-control :: selectField(label='이벤트 유형', name='eventReportType', options=${eventReportTypeOptions}, selected='전체 이벤트')}"></div>
+                    <div th:replace="~{components/common/form-control :: selectField(label='발전소', name='eventReportPlant', options=${eventReportPlantOptions}, selected='전체 발전소')}"></div>
+                    <div th:replace="~{components/common/form-control :: selectField(label='심각도', name='eventReportSeverity', options=${eventReportSeverityOptions}, selected='전체 심각도')}"></div>
+                    <div th:replace="~{components/common/form-control :: textField(label='검색', name='eventReportKeyword', placeholder='이벤트명 또는 설비 ID 검색', value='', icon=true)}"></div>
+                    <button th:replace="~{components/common/pdf-download-button :: pdfDownloadButton('PDF 다운로드')}"></button>
+                    <button th:replace="~{components/common/excel-download-button :: excelDownloadButton('엑셀 다운로드')}"></button>
+                    <button class="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 text-sm font-semibold text-slate-600 transition hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/20" type="button">
+                        <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>초기화
+                    </button>
+                </div>
+            </section>
+
+            <section class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6" aria-label="이벤트 분석 핵심 지표">
+                <article th:replace="~{components/common/metric-card :: metricCard('총 이벤트', '124', '건', 'fa-solid fa-bell', 'bg-blue-50 text-brand', '전월 대비 -8건')}"></article>
+                <article th:replace="~{components/common/metric-card :: metricCard('장애', '18', '건', 'fa-solid fa-circle-exclamation', 'bg-rose-50 text-rose-600', '전체 이벤트의 14.5%')}"></article>
+                <article th:replace="~{components/common/metric-card :: metricCard('경고', '52', '건', 'fa-solid fa-triangle-exclamation', 'bg-amber-50 text-amber-600', '전체 이벤트의 41.9%')}"></article>
+                <article th:replace="~{components/common/metric-card :: metricCard('정보', '54', '건', 'fa-solid fa-circle-info', 'bg-cyan-50 text-cyan-600', '전체 이벤트의 43.6%')}"></article>
+                <article th:replace="~{components/common/metric-card :: metricCard('평균 대응 시간', '21', '분', 'fa-solid fa-stopwatch', 'bg-indigo-50 text-indigo-600', '전월 대비 4분 단축')}"></article>
+                <article th:replace="~{components/common/metric-card :: metricCard('해결률', '94.3', '%', 'fa-solid fa-circle-check', 'bg-emerald-50 text-emerald-600', '117건 해결 완료')}"></article>
+            </section>
+
+            <section class="mt-4 grid items-stretch gap-4 2xl:grid-cols-[minmax(0,1fr)_400px]">
+                <article class="flex min-h-[430px] min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                    <div>
+                        <h2 class="font-bold">일자별 이벤트 발생 추이</h2>
+                        <p class="mt-1 text-xs text-slate-500">심각도별 일일 이벤트 발생 건수</p>
+                    </div>
+                    <div id="eventReportDailyTrendChart" class="mt-3 min-h-80 flex-1" role="img" aria-label="일자별 장애, 경고, 정보 이벤트 발생 추이 차트"></div>
+                </article>
+
+                <div class="grid min-h-[430px] grid-rows-[minmax(0,1fr)_auto] gap-4">
+                    <article class="flex min-h-0 flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                        <div>
+                            <h2 class="font-bold">심각도 분포</h2>
+                            <p class="mt-1 text-xs text-slate-500">조회 기간 중 발생한 이벤트 124건</p>
+                        </div>
+                        <div id="eventReportSeverityChart" class="mt-2 min-h-48 flex-1" role="img" aria-label="장애, 경고, 정보 이벤트 심각도 분포 도넛 차트"></div>
+                    </article>
+                    <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                        <h2 class="font-bold"><i class="fa-solid fa-lightbulb mr-2 text-amber-500" aria-hidden="true"></i>운영 인사이트</h2>
+                        <ul class="mt-3 space-y-2 text-xs leading-5 text-slate-500">
+                            <li><i class="fa-solid fa-arrow-trend-down mr-2 text-emerald-500" aria-hidden="true"></i>장애 이벤트가 전월보다 <strong class="text-slate-700">12.5%</strong> 감소했습니다.</li>
+                            <li><i class="fa-solid fa-clock mr-2 text-brand" aria-hidden="true"></i>평균 초동 대응 시간이 <strong class="text-slate-700">21분</strong>으로 단축됐습니다.</li>
+                            <li><i class="fa-solid fa-triangle-exclamation mr-2 text-amber-500" aria-hidden="true"></i>BMS 셀 전압 편차 경고가 9건 반복 발생했습니다.</li>
+                        </ul>
+                    </article>
+                </div>
+            </section>
+
+            <section class="mt-4 grid items-stretch gap-4 2xl:grid-cols-[minmax(0,1fr)_400px]">
+                <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                    <div class="flex flex-col gap-2 border-b border-slate-100 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <h2 class="font-bold">이벤트 분석 상세 목록 <span class="font-medium text-slate-400">(8)</span></h2>
+                            <p class="mt-0.5 text-xs text-slate-500">대표 이벤트의 발생 빈도, 대응 시간과 해결 상태를 확인합니다.</p>
+                        </div>
+                        <span class="text-xs text-slate-400">최종 집계 2026-05-31 23:59</span>
+                    </div>
+                    <div th:replace="~{components/common/data-table :: dataTable('이벤트 분석 상세 목록', 'min-w-[1080px]', ~{:: #eventReportTableHead}, ~{:: #eventReportTableBody})}">
+                        <th:block id="eventReportTableHead"><tr><th class="px-3 py-3" scope="col">이벤트 코드</th><th class="px-3 py-3" scope="col">이벤트명</th><th class="px-3 py-3" scope="col">심각도</th><th class="px-3 py-3" scope="col">발전소</th><th class="px-3 py-3" scope="col">설비</th><th class="px-3 py-3" scope="col">발생 횟수</th><th class="px-3 py-3" scope="col">평균 대응</th><th class="px-3 py-3" scope="col">평균 해결</th><th class="px-3 py-3" scope="col">해결률</th><th class="px-3 py-3" scope="col">최근 발생</th></tr></th:block>
+                        <th:block id="eventReportTableBody">
+                            <tr><td class="px-3 py-3 font-mono font-semibold text-brand">BMS-VOLT-002</td><td class="font-semibold">셀 전압 편차 경고</td><td><span th:replace="~{components/common/badge :: statusBadge(label='경고', status='warning', size='sm', icon=false)}"></span></td><td>Plant A</td><td class="font-mono">BMS-A-01</td><td class="font-bold">9건</td><td>18분</td><td>42분</td><td>88.9%</td><td class="font-mono text-slate-500">05-31 21:18</td></tr>
+                            <tr><td class="px-3 py-3 font-mono font-semibold text-brand">PCS-OC-001</td><td class="font-semibold">PCS 과전류 장애</td><td><span th:replace="~{components/common/badge :: statusBadge(label='장애', status='danger', size='sm', icon=false)}"></span></td><td>Plant A</td><td class="font-mono">PCS-A-02</td><td class="font-bold">7건</td><td>8분</td><td>36분</td><td>100%</td><td class="font-mono text-slate-500">05-31 18:42</td></tr>
+                            <tr><td class="px-3 py-3 font-mono font-semibold text-brand">INV-COM-001</td><td class="font-semibold">인버터 통신 오류</td><td><span th:replace="~{components/common/badge :: statusBadge(label='장애', status='danger', size='sm', icon=false)}"></span></td><td>Plant B</td><td class="font-mono">INV-B-05</td><td class="font-bold">6건</td><td>12분</td><td>29분</td><td>100%</td><td class="font-mono text-slate-500">05-31 16:35</td></tr>
+                            <tr><td class="px-3 py-3 font-mono font-semibold text-brand">BMS-TEMP-004</td><td class="font-semibold">배터리 온도 상승</td><td><span th:replace="~{components/common/badge :: statusBadge(label='경고', status='warning', size='sm', icon=false)}"></span></td><td>Plant C</td><td class="font-mono">BMS-C-02</td><td class="font-bold">5건</td><td>24분</td><td>58분</td><td>80.0%</td><td class="font-mono text-slate-500">05-30 20:14</td></tr>
+                            <tr><td class="px-3 py-3 font-mono font-semibold text-brand">ENV-TEMP-003</td><td class="font-semibold">모듈 온도 상한 초과</td><td><span th:replace="~{components/common/badge :: statusBadge(label='경고', status='warning', size='sm', icon=false)}"></span></td><td>Plant B</td><td class="font-mono">ENV-B-03</td><td class="font-bold">4건</td><td>31분</td><td>71분</td><td>100%</td><td class="font-mono text-slate-500">05-29 14:28</td></tr>
+                            <tr><td class="px-3 py-3 font-mono font-semibold text-brand">PCS-FAN-006</td><td class="font-semibold">PCS 냉각팬 점검</td><td><span th:replace="~{components/common/badge :: statusBadge(label='정보', status='info', size='sm', icon=false)}"></span></td><td>Plant D</td><td class="font-mono">PCS-D-01</td><td class="font-bold">3건</td><td>35분</td><td>94분</td><td>100%</td><td class="font-mono text-slate-500">05-27 09:12</td></tr>
+                            <tr><td class="px-3 py-3 font-mono font-semibold text-brand">BMS-COM-003</td><td class="font-semibold">랙 통신 지연</td><td><span th:replace="~{components/common/badge :: statusBadge(label='경고', status='warning', size='sm', icon=false)}"></span></td><td>Plant C</td><td class="font-mono">BMS-C-03</td><td class="font-bold">3건</td><td>27분</td><td>48분</td><td>100%</td><td class="font-mono text-slate-500">05-26 11:32</td></tr>
+                            <tr><td class="px-3 py-3 font-mono font-semibold text-brand">ESS-LIMIT-001</td><td class="font-semibold">ESS 충전 제한</td><td><span th:replace="~{components/common/badge :: statusBadge(label='정보', status='info', size='sm', icon=false)}"></span></td><td>Plant D</td><td class="font-mono">ESS-D-01</td><td class="font-bold">2건</td><td>42분</td><td>65분</td><td>100%</td><td class="font-mono text-slate-500">05-25 10:12</td></tr>
+                        </th:block>
+                    </div>
+                </section>
+
+                <aside class="grid min-w-0 grid-rows-[245px_minmax(0,1fr)] gap-4">
+                    <article class="flex min-h-0 flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                        <div>
+                            <h2 class="font-bold">설비 유형별 이벤트 비중</h2>
+                            <p class="mt-1 text-xs text-slate-500">전체 124건 기준 발생 설비 분포</p>
+                        </div>
+                        <div id="eventReportEquipmentChart" class="mt-3 min-h-40 flex-1" role="img" aria-label="설비 유형별 이벤트 발생 건수 차트"></div>
+                    </article>
+                    <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                        <div>
+                            <h2 class="font-bold">반복 발생 이벤트 TOP 5</h2>
+                            <p class="mt-1 text-xs text-slate-500">동일 코드 기준 반복 빈도</p>
+                        </div>
+                        <ol class="mt-3 divide-y divide-slate-100 text-xs">
+                            <li class="grid grid-cols-[24px_minmax(0,1fr)_auto] items-center gap-2 py-2.5"><strong class="text-brand">1</strong><span class="min-w-0"><b class="block truncate text-slate-700">셀 전압 편차 경고</b><small class="font-mono text-slate-400">BMS-VOLT-002</small></span><b class="text-rose-600">9건</b></li>
+                            <li class="grid grid-cols-[24px_minmax(0,1fr)_auto] items-center gap-2 py-2.5"><strong class="text-brand">2</strong><span class="min-w-0"><b class="block truncate text-slate-700">PCS 과전류 장애</b><small class="font-mono text-slate-400">PCS-OC-001</small></span><b>7건</b></li>
+                            <li class="grid grid-cols-[24px_minmax(0,1fr)_auto] items-center gap-2 py-2.5"><strong class="text-brand">3</strong><span class="min-w-0"><b class="block truncate text-slate-700">인버터 통신 오류</b><small class="font-mono text-slate-400">INV-COM-001</small></span><b>6건</b></li>
+                            <li class="grid grid-cols-[24px_minmax(0,1fr)_auto] items-center gap-2 py-2.5"><strong class="text-brand">4</strong><span class="min-w-0"><b class="block truncate text-slate-700">배터리 온도 상승</b><small class="font-mono text-slate-400">BMS-TEMP-004</small></span><b>5건</b></li>
+                            <li class="grid grid-cols-[24px_minmax(0,1fr)_auto] items-center gap-2 py-2.5"><strong class="text-brand">5</strong><span class="min-w-0"><b class="block truncate text-slate-700">모듈 온도 상한 초과</b><small class="font-mono text-slate-400">ENV-TEMP-003</small></span><b>4건</b></li>
+                        </ol>
+                    </article>
+                </aside>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>

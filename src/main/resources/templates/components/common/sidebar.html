@@ -207,10 +207,10 @@
                     </span>
                 </button>
                 <div class="sidebar-submenu" th:classappend="${activeMenu == 'report'} ? ' sidebar-submenu-active-initial'" x-cloak x-show="!collapsed && isMenuOpen('report')" x-transition>
-                    <a class="sidebar-submenu-link" href="#"><span></span>발전량 보고서</a>
-                    <a class="sidebar-submenu-link" href="#"><span></span>설비 성능 보고서</a>
-                    <a class="sidebar-submenu-link" href="#"><span></span>ESS 충방전 보고서</a>
-                    <a class="sidebar-submenu-link" href="#"><span></span>이벤트 분석</a>
+                    <a class="sidebar-submenu-link" th:href="@{/reports/generation}" href="/reports/generation"><span></span>발전량 보고서</a>
+                    <a class="sidebar-submenu-link" th:href="@{/reports/performance}" href="/reports/performance"><span></span>설비 성능 보고서</a>
+                    <a class="sidebar-submenu-link" th:href="@{/reports/ess}" href="/reports/ess"><span></span>ESS 충방전 보고서</a>
+                    <a class="sidebar-submenu-link" th:href="@{/reports/events}" href="/reports/events"><span></span>이벤트 분석</a>
                 </div>
             </div>
 

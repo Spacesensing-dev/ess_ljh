@@ -148,6 +148,10 @@ async function navigateWithinApplication(url, replaceHistory = false) {
         window.initializeEventCharts?.();
         window.initializeBmsEventCharts?.();
         window.initializePcsEventCharts?.();
+        window.initializeGenerationReportCharts?.();
+        window.initializePerformanceReportCharts?.();
+        window.initializeEssReportCharts?.();
+        window.initializeEventReportCharts?.();
     } catch (error) {
         window.location.assign(target.href);
     } finally {
