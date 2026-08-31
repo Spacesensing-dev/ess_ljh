@@ -152,6 +152,9 @@ async function navigateWithinApplication(url, replaceHistory = false) {
         window.initializePerformanceReportCharts?.();
         window.initializeEssReportCharts?.();
         window.initializeEventReportCharts?.();
+        window.initializeCalendarPage?.();
+        window.initializeMaintenanceCharts?.();
+        window.initializeSettingsPage?.();
     } catch (error) {
         window.location.assign(target.href);
     } finally {
