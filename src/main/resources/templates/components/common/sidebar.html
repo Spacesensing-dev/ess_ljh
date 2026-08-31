@@ -214,15 +214,15 @@
                 </div>
             </div>
 
-            <a class="sidebar-link" th:classappend="${activeMenu == 'calendar'} ? ' sidebar-link-active'" href="#" title="달력 보기">
+            <a class="sidebar-link" th:classappend="${activeMenu == 'calendar'} ? ' sidebar-link-active'" th:href="@{/calendar}" href="/calendar" title="달력 보기">
                 <i class="fa-solid fa-calendar-days" aria-hidden="true"></i>
                 <span class="sidebar-label" :class="collapsed && 'sidebar-label-hidden'">달력 보기</span>
             </a>
-            <a class="sidebar-link" th:classappend="${activeMenu == 'maintenance'} ? ' sidebar-link-active'" href="#" title="유지보수 이력">
+            <a class="sidebar-link" th:classappend="${activeMenu == 'maintenance'} ? ' sidebar-link-active'" th:href="@{/maintenance}" href="/maintenance" title="유지보수 이력">
                 <i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i>
                 <span class="sidebar-label" :class="collapsed && 'sidebar-label-hidden'">유지보수 이력</span>
             </a>
-            <a class="sidebar-link" th:classappend="${activeMenu == 'settings'} ? ' sidebar-link-active'" href="#" title="설정">
+            <a class="sidebar-link" th:classappend="${activeMenu == 'settings'} ? ' sidebar-link-active'" th:href="@{/settings}" href="/settings" title="설정">
                 <i class="fa-solid fa-gear" aria-hidden="true"></i>
                 <span class="sidebar-label" :class="collapsed && 'sidebar-label-hidden'">설정</span>
             </a>
