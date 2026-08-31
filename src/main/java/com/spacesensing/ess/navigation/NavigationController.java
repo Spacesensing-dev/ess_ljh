@@ -11,12 +11,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 public class NavigationController {
 
     private static final Map<String, PageDefinition> PAGES = Map.ofEntries(
-            Map.entry("/maintenance", new PageDefinition("운영 관리", "유지보수 이력", "설비 유지보수 이력을 확인합니다.", "maintenance")),
             Map.entry("/settings", new PageDefinition("시스템 관리", "설정", "시스템 환경을 관리합니다.", "settings"))
     );
 
     @GetMapping({
-            "/maintenance", "/settings"
+            "/settings"
     })
     public String page(HttpServletRequest request, Model model) {
         PageDefinition page = PAGES.get(request.getRequestURI());
