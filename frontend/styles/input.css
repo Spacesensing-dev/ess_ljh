@@ -11,6 +11,48 @@
     font-display: swap;
 }
 
+/* 도넛 중앙 수치는 차트 중심에 고정하고 보조 문구는 0.25rem 간격으로 배치한다. */
+.relative > [id$="Chart"] + div.pointer-events-none:has(> strong) {
+    width: 8rem;
+    height: 3rem;
+    line-height: 1;
+}
+
+.relative > [id$="Chart"] + div.pointer-events-none:has(> strong) > strong {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    margin: 0;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+}
+
+.relative > [id$="Chart"] + div.pointer-events-none:has(> strong) > :is(span, small) {
+    position: absolute;
+    left: 50%;
+    top: calc(50% + 0.875rem);
+    margin: 0;
+    transform: translateX(-50%);
+    white-space: nowrap;
+}
+
+.relative > [id$="Chart"] + strong.pointer-events-none {
+    top: 50%;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.relative > [id$="Chart"] + strong.pointer-events-none + small.pointer-events-none {
+    top: calc(50% + 0.875rem);
+    line-height: 1;
+    white-space: nowrap;
+}
+
+#bmsBalanceChart + [data-bms-field="balance"] {
+    top: 0;
+    bottom: 0;
+}
+
 @theme {
     --font-sans: "Google Sans Flex", Arial, sans-serif;
     --font-mono: "Google Sans Flex", Arial, sans-serif;
@@ -50,6 +92,16 @@
     .data-table {
         border-collapse: separate;
         border-spacing: 0;
+        table-layout: fixed;
+    }
+
+    .data-table th,
+    .data-table td {
+        height: 2.75rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        vertical-align: middle;
+        white-space: nowrap;
     }
 
     .data-table-header {
@@ -71,6 +123,44 @@
         transition: background-color 150ms ease;
     }
 
+    .data-table-body tr[data-pagination-spacer] {
+        pointer-events: none;
+        visibility: hidden;
+    }
+
+    .data-table-pagination {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .data-table-pagination > :first-child {
+        justify-self: start;
+    }
+
+    .data-table-pagination > :nth-child(2) {
+        justify-self: center;
+    }
+
+    .data-table-pagination > :nth-child(3) {
+        justify-self: end;
+    }
+
+    @media (max-width: 639px) {
+        .data-table-pagination {
+            grid-template-columns: minmax(0, 1fr);
+            justify-items: center;
+        }
+
+        .data-table-pagination > :first-child,
+        .data-table-pagination > :nth-child(2),
+        .data-table-pagination > :nth-child(3) {
+            grid-column: 1;
+            justify-self: center;
+        }
+    }
+
     .data-table-body tr:hover {
         background-color: #F8FAFC;
     }
@@ -83,6 +173,30 @@
 
     .data-table-footer td {
         border-top: 1px solid #B7CEE3;
+    }
+
+    .regional-leaflet-map .leaflet-bar {
+        border: 0;
+        box-shadow: 0 1px 3px rgb(15 23 42 / 0.16);
+    }
+
+    .regional-leaflet-map .leaflet-bar a {
+        border: 0;
+        color: #334155;
+    }
+
+    .regional-map-marker {
+        display: grid;
+        width: 1.75rem;
+        height: 1.75rem;
+        place-items: center;
+        border: 3px solid white;
+        border-radius: 9999px;
+        background: var(--marker-color, #346FB2);
+        box-shadow: 0 3px 10px rgb(15 23 42 / 0.28);
+        color: white;
+        font-size: 0.6875rem;
+        font-weight: 800;
     }
 
     /* Tailwind v4 does not emit the half-step padding utility in this build. */
@@ -199,7 +313,7 @@
         height: 3.5rem;
         min-height: 3.5rem;
         width: 100%;
-        border-radius: 9999px;
+        border-radius: 0.75rem;
         padding-inline: 0.875rem;
     }
 
