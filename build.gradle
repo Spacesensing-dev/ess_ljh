@@ -110,11 +110,21 @@ tasks.register('echartsResources', Copy) {
 	into 'src/main/resources/static/assets/vendor/echarts'
 }
 
+tasks.register('leafletResources', Copy) {
+	dependsOn tasks.npmInstall
+	from("$projectDir/frontend/node_modules/leaflet/dist") {
+		include 'leaflet.css'
+		include 'leaflet.js'
+		include 'images/**'
+	}
+	into 'src/main/resources/static/assets/vendor/leaflet'
+}
+
 tasks.named('bootRun') {
 	// 개발 실행 시 src/main/resources를 클래스패스에서 직접 읽어 HTML/CSS 변경을 즉시 감지
 	sourceResources sourceSets.main
 }
 
 tasks.named('processResources') {
-	dependsOn tasks.named('tailwindBuild'), tasks.named('fontAwesomeResources'), tasks.named('echartsResources')
+	dependsOn tasks.named('tailwindBuild'), tasks.named('fontAwesomeResources'), tasks.named('echartsResources'), tasks.named('leafletResources')
 }

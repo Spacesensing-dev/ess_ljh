@@ -5,8 +5,12 @@
         var old = echarts.getInstanceByDom(el);
         if (old) old.dispose();
         var chart = echarts.init(el, null, {renderer: 'canvas'});
-        chart.setOption(option);
-        new ResizeObserver(function () { chart.resize(); }).observe(el);
+        chart.setOption(window.prepareDonutChartOption?.(el, option) || option);
+        if (el._plantChartObserver) el._plantChartObserver.disconnect();
+        el._plantChartObserver = new ResizeObserver(function () {
+            if (document.body.contains(el) && !chart.isDisposed()) chart.resize();
+        });
+        el._plantChartObserver.observe(el);
     }
     var text = '#64748B';
     var tooltip = {trigger: 'axis', backgroundColor: '#0F172A', borderWidth: 0, textStyle: {color: '#FFFFFF'}};
@@ -23,46 +27,50 @@
     function donut(items, colors) {
         return {color: colors, tooltip: {trigger: 'item'}, legend: {bottom: 0, textStyle: {color: text}}, series: [{type: 'pie', radius: ['52%', '76%'], center: ['50%', '44%'], label: {show: false}, data: items}]};
     }
-    var koreaMapPromise;
-    function loadKoreaMap() {
-        if (!koreaMapPromise) {
-            koreaMapPromise = fetch('/assets/data/korea-adm1.geojson').then(function (response) {
-                if (!response.ok) throw new Error('대한민국 행정 경계 데이터를 불러오지 못했습니다.');
-                return response.json();
-            });
-        }
-        return koreaMapPromise;
-    }
     function drawRegionalMap() {
+        if (typeof window.cleanupRegionalLeafletMap === 'function') window.cleanupRegionalLeafletMap();
         var element = document.getElementById('regionalMapChart');
-        if (!element || typeof echarts === 'undefined') return;
-        loadKoreaMap().then(function (geoJson) {
-            if (!document.body.contains(element)) return;
-            echarts.registerMap('korea-adm1', geoJson);
-            draw('regionalMapChart', {
-                tooltip: {trigger: 'item', backgroundColor: '#0F172A', borderWidth: 0, textStyle: {color: '#FFFFFF'}},
-                geo: {
-                    map: 'korea-adm1', roam: false, silent: true, layoutCenter: ['46%', '50%'], layoutSize: '102%',
-                    label: {show: false},
-                    itemStyle: {areaColor: '#EAF2FA', borderColor: '#AFC5DB', borderWidth: 1},
-                    emphasis: {disabled: true}
-                },
-                series: [{
-                    name: '운영 발전소', type: 'effectScatter', coordinateSystem: 'geo', symbolSize: 11,
-                    rippleEffect: {scale: 2.4, brushType: 'stroke'},
-                    itemStyle: {shadowBlur: 6, shadowColor: 'rgba(15, 23, 42, .18)'},
-                    data: [
-                        {name: '전북', value: [127.15, 35.72, 2], itemStyle: {color: '#346FB2'}},
-                        {name: '전남', value: [126.90, 34.82, 1], itemStyle: {color: '#10B981'}},
-                        {name: '광주', value: [126.85, 35.16, 1], itemStyle: {color: '#F59E0B'}}
-                    ],
-                    tooltip: {formatter: function (params) { return params.name + '<br><strong>' + params.value[2] + '개소</strong>'; }}
-                }]
-            });
-        }).catch(function () {
-            if (!document.body.contains(element)) return;
-            element.innerHTML = '<div class="grid h-full place-items-center rounded-xl bg-slate-50 text-sm text-slate-400">지도 데이터를 불러오지 못했습니다.</div>';
+        if (!element || typeof window.L === 'undefined') return;
+        if (element._regionalMapObserver) element._regionalMapObserver.disconnect();
+        if (element._regionalLeafletMap) element._regionalLeafletMap.remove();
+        element.replaceChildren();
+
+        var map = window.L.map(element, {center: [35.45, 126.93], zoom: 8, minZoom: 7, maxZoom: 14, scrollWheelZoom: false});
+        element._regionalLeafletMap = map;
+        window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+
+        [
+            {name: 'Plant A', region: '전북 정읍시', position: [35.5699, 126.8561], color: '#346FB2', status: '정상'},
+            {name: 'Plant B', region: '전남 나주시', position: [35.0159, 126.7108], color: '#10B981', status: '정상'},
+            {name: 'Plant C', region: '광주 광산구', position: [35.1396, 126.7937], color: '#F59E0B', status: '주의'},
+            {name: 'Plant D', region: '전남 해남군', position: [34.5734, 126.5990], color: '#10B981', status: '정상'}
+        ].forEach(function (plant) {
+            var icon = window.L.divIcon({className: '', html: '<span class="regional-map-marker" style="--marker-color:' + plant.color + '">' + plant.name.slice(-1) + '</span>', iconSize: [28, 28], iconAnchor: [14, 14], popupAnchor: [0, -16]});
+            window.L.marker(plant.position, {icon: icon, title: plant.name + ' · ' + plant.status})
+                .bindPopup('<strong>' + plant.name + '</strong><br>' + plant.region + '<br>운영 상태: ' + plant.status)
+                .addTo(map);
         });
+
+        var observer = new ResizeObserver(function () {
+            if (document.body.contains(element)) map.invalidateSize({pan: false});
+        });
+        observer.observe(element);
+        element._regionalMapObserver = observer;
+        window.cleanupRegionalLeafletMap = function () {
+            observer.disconnect();
+            if (map) map.remove();
+            if (element) {
+                delete element._regionalMapObserver;
+                delete element._regionalLeafletMap;
+            }
+            window.cleanupRegionalLeafletMap = null;
+        };
+        window.setTimeout(function () {
+            if (document.body.contains(element) && element._regionalLeafletMap === map) map.invalidateSize({pan: false});
+        }, 0);
     }
     window.initializePlantStatusCharts = function () {
         drawRegionalMap();
