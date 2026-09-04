@@ -9,9 +9,9 @@
         if (existingChart) existingChart.dispose();
 
         var chart = window.echarts.init(element, null, {renderer: 'canvas'});
-        chart.setOption(option);
+        chart.setOption(window.prepareDonutChartOption?.(element, option) || option);
 
-        var observer = new ResizeObserver(function () { chart.resize(); });
+        var observer = new ResizeObserver(function () { chart.resize(); window.resizeDonutCenterLabel?.(element, chart); });
         observer.observe(element);
         observers.push(observer);
     }
@@ -41,7 +41,7 @@
         createChart('generationContributionChart', {
             animationDuration: 500,
             tooltip: {trigger: 'item', formatter: '{b}<br><strong>{c} MWh</strong> ({d}%)'},
-            title: {text: '24.5', subtext: 'MWh', left: '31%', top: '39%', textAlign: 'center', textStyle: {color: '#0F172A', fontSize: 20, fontWeight: 800}, subtextStyle: {color: '#94A3B8', fontSize: 10, lineHeight: 16}},
+            centerLabel: {value: '24.5', subtitle: 'MWh', mainFontSize: 20, subtitleFontSize: 10},
             legend: {orient: 'vertical', left: '62%', top: 'center', icon: 'circle', itemWidth: 8, itemHeight: 8, itemGap: 14, textStyle: {color: '#475569', fontSize: 11}, formatter: function (name) {
                 var values = {'Plant A': '38.0% · 9.31 MWh', 'Plant B': '26.0% · 6.37 MWh', 'Plant C': '20.0% · 4.90 MWh', 'Plant D': '16.0% · 3.92 MWh'};
                 return name + '   ' + values[name];
