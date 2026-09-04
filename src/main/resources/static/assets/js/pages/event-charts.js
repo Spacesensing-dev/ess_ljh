@@ -7,7 +7,7 @@
         var existingChart = window.echarts.getInstanceByDom(element);
         if (existingChart) existingChart.dispose();
         var chart = window.echarts.init(element, null, {renderer: 'canvas'});
-        chart.setOption(option);
+        chart.setOption(window.prepareDonutChartOption?.(element, option) || option);
         var observer = new ResizeObserver(function () { chart.resize(); });
         observer.observe(element);
         observers.push(observer);
