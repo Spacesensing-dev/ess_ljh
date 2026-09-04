@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><title>발전소별 비교 | ESS 모니터링</title>
     <link rel="stylesheet" th:href="@{/assets/css/app.css}"><link rel="stylesheet" th:href="@{/assets/vendor/fontawesome/css/fontawesome.min.css}"><link rel="stylesheet" th:href="@{/assets/vendor/fontawesome/css/solid.min.css}">
-    <script defer th:src="@{/assets/js/stores/ui-store.js}"></script><script defer th:src="@{/assets/vendor/echarts/echarts.min.js}"></script><script defer th:src="@{/assets/js/pages/plant-status-charts.js}"></script><script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script defer th:src="@{/assets/js/stores/ui-store.js}"></script><script defer th:src="@{/assets/vendor/echarts/echarts.min.js}"></script><script defer th:src="@{/assets/js/pages/plant-comparison.js}"></script><script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
 <body class="h-dvh overflow-hidden bg-slate-50 text-slate-900 antialiased"><div class="flex h-dvh flex-col">
     <header th:replace="~{components/common/header :: header(true)}"></header><div class="flex min-h-0 flex-1 items-stretch overflow-hidden"><aside th:replace="~{components/common/sidebar :: sidebar('plant')}"></aside>
-        <main class="plant-compact min-h-0 min-w-0 flex-1 overflow-y-auto px-5 pb-5 pt-20 sm:px-8 sm:pb-8 sm:pt-20 lg:p-5"
-              x-data="{ period: 'today', metric: 'all', plants: ['Plant A', 'Plant B', 'Plant C'], allPlants: ['Plant A', 'Plant B', 'Plant C', 'Plant D'], showPlantMenu: false, addPlant(name) { if (!this.plants.includes(name)) this.plants.push(name); this.showPlantMenu = false; }, removePlant(name) { this.plants = this.plants.filter(plant => plant !== name); }, selectMetric(value) { this.metric = value; window.setPlantComparisonMetric?.(value); } }">
+        <main id="plantComparisonPage" class="plant-compact min-h-0 min-w-0 flex-1 overflow-y-auto px-5 pb-5 pt-20 sm:px-8 sm:pb-8 sm:pt-20 lg:p-5"
+              x-data="{ period: 'today', metric: 'all', selectMetric(value) { this.metric = value; window.setPlantComparisonMetric?.(value); } }">
             <header class="mb-4 flex flex-col gap-3 xl:flex-row xl:items-end xl:justify-between"><div th:replace="~{components/common/page-heading :: pageHeading('발전소 현황', '발전소별 비교', '선택한 발전소의 핵심 성과와 운영 상태를 비교합니다.')}"></div><button class="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700" type="button"><i class="fa-solid fa-download"></i> 비교 리포트</button></header>
             <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                 <div class="grid gap-4 min-[1180px]:grid-cols-[auto_1px_auto_1px_minmax(0,1fr)] min-[1180px]:items-start min-[1180px]:gap-5">
@@ -37,57 +37,29 @@
 
                     <span class="hidden h-8 w-px self-center bg-slate-200 min-[1180px]:block" aria-hidden="true"></span>
 
-                    <div class="flex min-w-0 flex-wrap items-center gap-2">
-                        <span class="mr-1 inline-flex h-9 items-center text-sm font-bold text-slate-700">비교 대상</span>
-                        <template x-for="plant in plants" :key="plant">
-                            <span class="inline-flex h-9 items-center gap-1.5 rounded-full bg-brand/10 pl-3 pr-2 text-sm font-semibold text-brand ring-1 ring-inset ring-brand/15">
-                                <span x-text="plant"></span>
-                                <button type="button" class="grid size-6 place-items-center rounded-full transition hover:bg-brand/15"
-                                        :aria-label="plant + ' 비교 대상에서 제거'" @click="removePlant(plant)">
-                                    <i class="fa-solid fa-xmark text-[10px]" aria-hidden="true"></i>
-                                </button>
-                            </span>
-                        </template>
-
-                        <span class="inline-flex h-9 items-center px-1 text-sm text-slate-400"
-                              aria-live="polite"
-                              x-cloak
-                              x-show="plants.length === 0">비교할 발전소를 추가해 주세요.</span>
-
-                        <div class="relative" @click.outside="showPlantMenu = false">
-                            <button type="button"
-                                    class="inline-flex h-9 items-center gap-2 rounded-full border border-dashed border-brand px-3 text-sm font-semibold text-brand transition hover:bg-brand/5 disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-400"
-                                    :disabled="plants.length === allPlants.length"
-                                    :aria-expanded="showPlantMenu"
-                                    @click="showPlantMenu = !showPlantMenu">
-                                <i class="fa-solid fa-plus text-xs" aria-hidden="true"></i>
-                                발전소 추가
-                                <i class="fa-solid fa-chevron-down text-[9px] transition-transform" :class="showPlantMenu && 'rotate-180'" aria-hidden="true"></i>
-                            </button>
-                            <div x-cloak x-show="showPlantMenu" x-transition.origin.top.right
-                                 class="absolute right-0 z-30 mt-2 w-44 overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl">
-                                <template x-for="plant in allPlants.filter(item => !plants.includes(item))" :key="plant">
-                                    <button type="button" class="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-semibold text-slate-700 transition hover:bg-brand/10 hover:text-brand"
-                                            @click="addPlant(plant)">
-                                        <span x-text="plant"></span>
-                                        <i class="fa-solid fa-plus text-[10px]" aria-hidden="true"></i>
-                                    </button>
-                                </template>
-                            </div>
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="비교 발전소 선택">
+                            <span class="mr-1 inline-flex h-9 items-center text-sm font-bold text-slate-700">비교 대상</span>
+                            <button class="inline-flex h-9 items-center gap-2 rounded-full border border-brand bg-brand px-3 text-sm font-bold text-white transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40" type="button" data-plant-option="Plant A" aria-pressed="true"><i class="fa-solid fa-check text-[10px]" data-plant-check aria-hidden="true"></i>Plant A</button>
+                            <button class="inline-flex h-9 items-center gap-2 rounded-full border border-brand bg-brand px-3 text-sm font-bold text-white transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40" type="button" data-plant-option="Plant B" aria-pressed="true"><i class="fa-solid fa-check text-[10px]" data-plant-check aria-hidden="true"></i>Plant B</button>
+                            <button class="inline-flex h-9 items-center gap-2 rounded-full border border-brand bg-brand px-3 text-sm font-bold text-white transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40" type="button" data-plant-option="Plant C" aria-pressed="true"><i class="fa-solid fa-check text-[10px]" data-plant-check aria-hidden="true"></i>Plant C</button>
+                            <button class="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-600 transition hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40" type="button" data-plant-option="Plant D" aria-pressed="false"><i class="fa-solid fa-check hidden text-[10px]" data-plant-check aria-hidden="true"></i>Plant D</button>
+                            <strong class="ml-1 text-sm text-brand" data-plant-selection-count>3/4개 선택</strong>
                         </div>
+                        <p class="mt-2 text-xs text-slate-500" aria-live="polite" data-plant-selection-message>최소 2개, 최대 4개 발전소를 선택할 수 있습니다.</p>
                     </div>
                 </div>
             </section>
-            <section class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+            <section class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-5" data-plant-metrics>
                 <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                     <div class="flex items-center justify-between gap-3"><p class="text-sm font-semibold text-slate-500">비교 발전소</p><span class="grid size-9 place-items-center rounded-xl bg-blue-50 text-brand"><i class="fa-solid fa-solar-panel" aria-hidden="true"></i></span></div>
-                    <p class="mt-2 text-2xl font-black tracking-tight"><span x-text="plants.length">3</span><span class="ml-1 text-sm font-bold text-slate-500">개소</span></p>
-                    <p class="mt-1 text-xs text-slate-500" x-text="plants.length ? plants.join(' · ') : '선택된 발전소 없음'">Plant A · Plant B · Plant C</p>
+                    <p class="mt-2 text-2xl font-black tracking-tight"><span data-plant-count>3</span><span class="ml-1 text-sm font-bold text-slate-500">개소</span></p>
+                    <p class="mt-1 text-xs text-slate-500" data-plant-names>Plant A · Plant B · Plant C</p>
                 </article>
-                <article th:replace="~{components/common/metric-card :: metricCard('최고 발전량', '8.6', 'MWh', 'fa-solid fa-sun', 'bg-orange-50 text-orange-500', 'Plant A')}"></article><article th:replace="~{components/common/metric-card :: metricCard('최고 성능비', '99.2', '%', 'fa-solid fa-trophy', 'bg-amber-50 text-amber-600', 'Plant A')}"></article><article th:replace="~{components/common/metric-card :: metricCard('평균 가동률', '96.2', '%', 'fa-solid fa-bolt', 'bg-emerald-50 text-emerald-600', '목표 대비 +1.2%')}"></article><article th:replace="~{components/common/metric-card :: metricCard('주의 알림', '1', '건', 'fa-solid fa-triangle-exclamation', 'bg-rose-50 text-rose-600', 'Plant C 점검 필요')}"></article>
+                <article th:replace="~{components/common/metric-card :: metricCard('최고 발전량', '8.6', 'MWh', 'fa-solid fa-sun', 'bg-orange-50 text-orange-500', 'Plant A')}"></article><article th:replace="~{components/common/metric-card :: metricCard('최고 효율', '99.2', '%', 'fa-solid fa-trophy', 'bg-amber-50 text-amber-600', 'Plant A · 성능비')}"></article><article th:replace="~{components/common/metric-card :: metricCard('평균 가동률', '96.3', '%', 'fa-solid fa-bolt', 'bg-emerald-50 text-emerald-600', '선택 발전소 평균')}"></article><article th:replace="~{components/common/metric-card :: metricCard('주의 알림', '1', '건', 'fa-solid fa-triangle-exclamation', 'bg-rose-50 text-rose-600', 'Plant C 점검 필요')}"></article>
             </section>
-            <section class="mt-5 grid gap-5 2xl:grid-cols-[minmax(0,1.5fr)_minmax(280px,.8fr)]"><article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div class="flex justify-between gap-3"><div><h2 class="font-bold">발전량 · 설비용량 · 성능비 비교</h2><p class="mt-1 text-sm text-slate-500">발전량과 설비 규모, 성능비를 한 번에 확인합니다.</p></div><span class="text-xs text-slate-400">MWh / MW / %</span></div><div class="mt-4 h-80" id="plantComparisonChart"></div></article><article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><h2 class="font-bold">운영 상태 분포</h2><p class="mt-1 text-sm text-slate-500">비교 대상의 현재 상태입니다.</p><div class="mt-2 h-60" id="plantStatusChart"></div><div class="grid grid-cols-2 gap-2 text-xs"><span class="rounded-lg bg-emerald-50 px-2.5 py-2 font-semibold text-emerald-700">정상 2개소</span><span class="rounded-lg bg-amber-50 px-2.5 py-2 font-semibold text-amber-700">주의 1개소</span></div></article></section>
-            <section class="mt-5 grid gap-5 2xl:grid-cols-[minmax(0,1.5fr)_minmax(280px,.8fr)]"><article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><h2 class="font-bold">시간대별 발전량 추이</h2><p class="mt-1 text-sm text-slate-500">오늘 06:00–18:00 발전량 추이입니다.</p><div class="mt-4 h-72" id="plantTrendChart"></div></article><article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><h2 class="font-bold">성능비 순위</h2><p class="mt-1 text-sm text-slate-500">금일 누적 기준</p><ol class="mt-5 space-y-5"><li><div class="flex justify-between text-sm"><strong>1. Plant A</strong><strong class="text-[#346FB2]">99.2%</strong></div><div class="mt-2 h-2 overflow-hidden rounded-full bg-slate-100"><span class="block h-full w-[99.2%] rounded-full bg-[#346FB2]"></span></div></li><li><div class="flex justify-between text-sm"><strong>2. Plant B</strong><strong class="text-emerald-600">97.8%</strong></div><div class="mt-2 h-2 overflow-hidden rounded-full bg-slate-100"><span class="block h-full w-[97.8%] rounded-full bg-emerald-500"></span></div></li><li><div class="flex justify-between text-sm"><strong>3. Plant C</strong><strong class="text-amber-600">96.5%</strong></div><div class="mt-2 h-2 overflow-hidden rounded-full bg-slate-100"><span class="block h-full w-[96.5%] rounded-full bg-amber-500"></span></div></li></ol></article></section>
+            <section class="mt-5 grid gap-5 2xl:grid-cols-[minmax(0,1.5fr)_minmax(280px,.8fr)]"><article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div class="flex justify-between gap-3"><div><h2 class="font-bold">발전량 · 설비용량 · 효율 · 가동률 비교</h2><p class="mt-1 text-sm text-slate-500">선택한 발전소의 결정적 로컬 데모 데이터입니다.</p></div><span class="text-xs text-slate-400">MWh / MW / %</span></div><div class="mt-4 h-80" id="plantComparisonChart" role="img" aria-label="선택 발전소 종합 비교 차트"></div></article><article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><h2 class="font-bold">운영 상태 분포</h2><p class="mt-1 text-sm text-slate-500">비교 대상의 데모 운영 상태입니다.</p><div class="mt-2 h-60" id="plantStatusChart" role="img" aria-label="선택 발전소 운영 상태 분포 차트"></div><div class="grid grid-cols-2 gap-2 text-xs"><span class="rounded-lg bg-emerald-50 px-2.5 py-2 font-semibold text-emerald-700" data-plant-status-normal>정상 2개소</span><span class="rounded-lg bg-amber-50 px-2.5 py-2 font-semibold text-amber-700" data-plant-status-attention>주의 1개소</span></div></article></section>
+            <section class="mt-5 grid gap-5 2xl:grid-cols-[minmax(0,1.5fr)_minmax(280px,.8fr)]"><article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><h2 class="font-bold">시간대별 발전량 추이</h2><p class="mt-1 text-sm text-slate-500">오늘 06:00–18:00 로컬 데모 발전량 추이입니다.</p><div class="mt-4 h-72" id="plantTrendChart" role="img" aria-label="선택 발전소 시간대별 발전량 추이 차트"></div></article><article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><h2 class="font-bold">효율 순위</h2><p class="mt-1 text-sm text-slate-500">금일 누적 데모 기준</p><ol class="mt-5 space-y-5" data-plant-ranking></ol></article></section>
             <section class="mt-5 grid gap-5 2xl:grid-cols-[minmax(0,1.5fr)_minmax(280px,.8fr)]">
                 <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                     <div class="border-b border-slate-100 px-5 py-4"><h2 class="font-bold">비교 상세</h2></div>
@@ -100,7 +72,7 @@
                         </th:block>
                     </div>
                 </article>
-                <article class="rounded-2xl border border-blue-100 bg-blue-50/60 p-5"><h2 class="font-bold text-[#346FB2]"><i class="fa-solid fa-lightbulb"></i> 비교 인사이트</h2><ul class="mt-4 space-y-3 text-sm leading-6 text-slate-700"><li class="rounded-xl bg-white/85 p-3"><strong>Plant A</strong>는 발전량과 성능비 모두 가장 높습니다.</li><li class="rounded-xl bg-white/85 p-3"><strong>Plant C</strong>는 가동률이 낮아 PCS 출력 점검이 필요합니다.</li></ul></article>
+                <article class="rounded-2xl border border-blue-100 bg-blue-50/60 p-5"><h2 class="font-bold text-[#346FB2]"><i class="fa-solid fa-lightbulb"></i> 비교 인사이트</h2><p class="mt-1 text-xs text-slate-500">현재 선택 조합의 로컬 데모 분석입니다.</p><ul class="mt-4 space-y-3 text-sm leading-6 text-slate-700" data-plant-insights></ul></article>
             </section>
         </main>
     </div>
