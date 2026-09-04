@@ -31,12 +31,12 @@
             });
         });
 
-        root.querySelectorAll('input[type="checkbox"]').forEach(function (checkbox) {
+        root.querySelectorAll('input[role="switch"]').forEach(function (checkbox) {
             checkbox.addEventListener('change', function () {
                 var status = checkbox.closest('label')?.querySelector('[data-toggle-status]');
                 if (!status) return;
                 status.textContent = checkbox.checked ? '활성' : '비활성';
-                status.classList.toggle('text-emerald-600', checkbox.checked);
+                status.classList.toggle('text-brand', checkbox.checked);
                 status.classList.toggle('text-slate-400', !checkbox.checked);
             });
         });

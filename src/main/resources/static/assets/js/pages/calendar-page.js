@@ -26,6 +26,7 @@
     };
 
     var monthlyGenerationTarget = 3650;
+    var dailyGenerationTarget = 120;
 
     function pad(value) {
         return String(value).padStart(2, '0');
@@ -80,11 +81,14 @@
     function renderWeekdays(root, state) {
         var header = root.querySelector('#calendarWeekdayHeader');
         var labels = ['일', '월', '화', '수', '목', '금', '토'];
-        header.className = state.view === 'day'
-            ? 'grid grid-cols-1 border-b border-slate-300 bg-slate-50 text-center text-xs font-bold text-slate-500'
-            : 'grid grid-cols-7 divide-x divide-slate-200 border-b border-slate-300 bg-slate-50 text-center text-xs font-bold text-slate-500';
-        header.innerHTML = (state.view === 'day' ? [labels[state.cursor.getDay()]] : labels).map(function (label, index) {
-            var color = state.view !== 'day' && index === 0 ? ' text-rose-500' : state.view !== 'day' && index === 6 ? ' text-blue-500' : '';
+        if (state.view !== 'month') {
+            header.className = 'hidden';
+            header.innerHTML = '';
+            return;
+        }
+        header.className = 'grid grid-cols-7 divide-x divide-slate-200 border-b border-slate-300 bg-slate-50 text-center text-xs font-bold text-slate-500';
+        header.innerHTML = labels.map(function (label, index) {
+            var color = index === 0 ? ' text-rose-500' : index === 6 ? ' text-blue-500' : '';
             return '<div class="py-3' + color + '">' + label + '</div>';
         }).join('');
     }
@@ -131,11 +135,12 @@
             rainy: Math.round(weatherCounts.rainy / denominator * 100)
         };
 
+        root.querySelector('#calendarMonthlySummaryPeriod').textContent = state.cursor.getFullYear() + '년 ' + (state.cursor.getMonth() + 1) + '월 · Plant A';
         root.querySelector('#calendarMonthlyGeneration').textContent = totalGeneration.toFixed(1);
         root.querySelector('#calendarMonthlyRevenue').textContent = formatNumber(totalRevenue);
         root.querySelector('#calendarAverageGeneration').textContent = records.length ? (totalGeneration / records.length).toFixed(1) : '0.0';
         root.querySelector('#calendarPeakDay').textContent = peak ? Number(peak.date.slice(-2)) + '일 · ' + peak.generation.toFixed(1) + ' MWh' : '-';
-        root.querySelector('#calendarVisibleCount').textContent = records.length + '일 데이터';
+        if (state.view === 'month') root.querySelector('#calendarVisibleCount').textContent = records.length + '일 데이터';
 
         var targetAchievement = totalGeneration / monthlyGenerationTarget * 100;
         var targetStatus = root.querySelector('#calendarTargetStatus');
@@ -156,22 +161,24 @@
         });
     }
 
-    function renderCalendar(root, state) {
-        var grid = root.querySelector('#calendarGrid');
-        var dates = getVisibleDates(state);
+    function recordStatus(record) {
+        if (!record) return {label: '데이터 없음', tone: 'text-slate-500', background: 'bg-slate-100', memo: '해당 날짜에는 수집된 발전 실적이 없습니다.'};
+        if (record.weather === 'rainy') return {label: '기상 영향 관찰', tone: 'text-blue-700', background: 'bg-blue-50', memo: '강우로 출력 변동이 예상되어 일사량과 인버터 출력을 함께 관찰합니다.'};
+        if (record.generation >= dailyGenerationTarget) return {label: '목표 달성 · 정상', tone: 'text-emerald-700', background: 'bg-emerald-50', memo: '목표 발전량을 달성했으며 특이 운영 알림이 없습니다.'};
+        return {label: '목표 미달 · 점검', tone: 'text-amber-700', background: 'bg-amber-50', memo: '목표 미달 원인을 확인하기 위해 일사량과 설비 가동률을 비교합니다.'};
+    }
+
+    function renderMonthView(grid, state, dates) {
         var todayKey = toDateKey(new Date());
         var selectedKey = toDateKey(state.cursor);
-
-        grid.className = state.view === 'day' ? 'grid grid-cols-1 bg-slate-300' : 'grid grid-cols-7 gap-px bg-slate-300';
-        grid.setAttribute('aria-label', formatPeriod(state) + ' 발전 실적 달력');
+        grid.className = 'grid grid-cols-7 gap-px bg-slate-300';
         grid.innerHTML = dates.map(function (date) {
             var dateKey = toDateKey(date);
             var record = generationRecords.find(function (item) { return item.date === dateKey; });
             var weather = record ? weatherConfig[record.weather] : null;
-            var isOutside = state.view === 'month' && date.getMonth() !== state.cursor.getMonth();
+            var isOutside = date.getMonth() !== state.cursor.getMonth();
             var isSelected = dateKey === selectedKey;
-            var minimumHeight = state.view === 'month' ? 'min-h-28' : state.view === 'week' ? 'min-h-72' : 'min-h-96';
-            var cellClass = 'group relative flex flex-col bg-white p-2 text-left transition-colors hover:bg-blue-50/60 focus-visible:z-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand ' + minimumHeight;
+            var cellClass = 'group relative flex min-h-28 flex-col bg-white p-2 text-left transition-colors hover:bg-blue-50/60 focus-visible:z-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand';
             if (isOutside) cellClass += ' bg-slate-50/70 text-slate-300';
             if (isSelected) cellClass += ' z-10 bg-brand/5 ring-2 ring-inset ring-brand';
             var dayColor = date.getDay() === 0 ? 'text-rose-500' : date.getDay() === 6 ? 'text-blue-500' : 'text-slate-600';
@@ -181,11 +188,70 @@
                 : '';
             return '<button type="button" class="' + cellClass + '" data-calendar-date="' + dateKey + '" aria-label="' + dateKey + ' 발전 실적 선택"><span class="flex w-full items-center justify-between"><span class="flex items-center gap-1 text-xs font-bold ' + (isOutside ? 'text-slate-300' : dayColor) + '">' + date.getDate() + (dateKey === todayKey ? '<span class="size-1.5 rounded-full bg-brand"></span>' : '') + '</span>' + weatherMarkup + '</span>' + recordMarkup + '</button>';
         }).join('');
+    }
+
+    function renderWeekView(root, grid, state, dates) {
+        var selectedKey = toDateKey(state.cursor);
+        var labels = ['일', '월', '화', '수', '목', '금', '토'];
+        var recordCount = 0;
+        grid.className = 'grid gap-3 bg-slate-50 p-3 sm:grid-cols-2 xl:grid-cols-4 2xl:grid-cols-7';
+        grid.innerHTML = dates.map(function (date) {
+            var dateKey = toDateKey(date);
+            var record = generationRecords.find(function (item) { return item.date === dateKey; });
+            var weather = record ? weatherConfig[record.weather] : null;
+            var status = recordStatus(record);
+            var selected = dateKey === selectedKey;
+            var achievement = record ? Math.round(record.generation / dailyGenerationTarget * 100) : 0;
+            if (record) recordCount += 1;
+            var content = record
+                ? '<div class="mt-4"><p class="text-[11px] text-slate-500">일 발전량</p><strong class="mt-1 block whitespace-nowrap text-lg text-brand">' + record.generation.toFixed(1) + ' <small class="text-xs">MWh</small></strong><p class="mt-1 whitespace-nowrap text-xs font-bold ' + status.tone + '">' + status.label.replace(' · ', ' • ') + '</p><div class="mt-4"><div class="flex justify-between text-[11px]"><span class="text-slate-500">목표 달성률</span><strong>' + achievement + '%</strong></div><div class="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100"><span class="block h-full rounded-full ' + (achievement >= 100 ? 'bg-emerald-500' : 'bg-amber-500') + '" style="width:' + Math.min(achievement, 100) + '%"></span></div></div><p class="mt-auto pt-4 text-xs leading-5 text-slate-500">' + status.memo + '</p></div>'
+                : '<div class="mt-4 flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50 px-3 py-8 text-center"><i class="fa-solid fa-calendar-xmark text-xl text-slate-300" aria-hidden="true"></i><strong class="mt-2 text-xs text-slate-600">발전 데이터 없음</strong><span class="mt-1 text-[11px] text-slate-400">수집된 실적이 없는 날짜입니다.</span></div>';
+            var weatherMarkup = weather ? '<span class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600"><i class="fa-solid ' + weather.icon + ' ' + weather.iconClass + '" aria-hidden="true"></i>' + weather.label + '</span>' : '<span class="text-xs font-semibold text-slate-400">날씨 없음</span>';
+            return '<button type="button" class="flex min-h-64 flex-col rounded-xl border bg-white p-4 text-left transition hover:border-brand/40 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 ' + (selected ? 'border-brand ring-1 ring-brand/20' : 'border-slate-200') + '" data-calendar-date="' + dateKey + '" aria-label="' + dateKey + ' 주간 발전 실적 선택"><div class="flex items-start justify-between gap-2"><div><span class="text-xs font-bold ' + (date.getDay() === 0 ? 'text-rose-500' : date.getDay() === 6 ? 'text-blue-500' : 'text-slate-500') + '">' + labels[date.getDay()] + '요일</span><strong class="mt-1 block text-base">' + pad(date.getMonth() + 1) + '. ' + pad(date.getDate()) + '</strong></div>' + weatherMarkup + '</div>' + content + '</button>';
+        }).join('');
+        root.querySelector('#calendarVisibleCount').textContent = '7일 보기 · ' + recordCount + '일 데이터';
+    }
+
+    function renderDayView(root, grid, state) {
+        var dateKey = toDateKey(state.cursor);
+        var record = generationRecords.find(function (item) { return item.date === dateKey; });
+        var weather = record ? weatherConfig[record.weather] : null;
+        var status = recordStatus(record);
+        grid.className = 'bg-slate-50 p-3';
+        if (!record) {
+            grid.innerHTML = '<section class="flex min-h-[30rem] flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center" aria-label="' + dateKey + ' 일간 발전 실적 없음"><span class="grid size-14 place-items-center rounded-2xl bg-slate-100 text-2xl text-slate-400"><i class="fa-solid fa-calendar-xmark" aria-hidden="true"></i></span><h2 class="mt-4 text-lg font-black">이 날짜에는 발전 데이터가 없습니다.</h2><p class="mt-2 max-w-md text-sm leading-6 text-slate-500">수집된 발전량과 기상 정보가 없어 시간대별 상세를 표시할 수 없습니다. 이전·다음 버튼으로 다른 날짜를 확인하세요.</p><span class="mt-4 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-600">상태: 데이터 없음</span></section>';
+            root.querySelector('#calendarVisibleCount').textContent = '1일 보기 · 데이터 없음';
+            return;
+        }
+        var achievement = Math.round(record.generation / dailyGenerationTarget * 100);
+        var hourlyRatios = [5, 17, 27, 24, 19, 8];
+        var times = ['08시', '10시', '12시', '14시', '16시', '18시'];
+        var hourlyMarkup = hourlyRatios.map(function (ratio, index) {
+            var amount = record.generation * ratio / 100;
+            return '<li class="grid grid-cols-[36px_minmax(0,1fr)_58px] items-center gap-2"><span class="text-[11px] font-bold text-slate-500">' + times[index] + '</span><div class="h-2.5 overflow-hidden rounded-full bg-slate-100"><span class="block h-full rounded-full bg-brand" style="width:' + Math.round(ratio / 27 * 100) + '%"></span></div><strong class="text-right text-[11px]">' + amount.toFixed(1) + ' MWh</strong></li>';
+        }).join('');
+        grid.innerHTML = '<section class="min-h-[30rem] rounded-2xl border border-slate-200 bg-white p-5" aria-label="' + dateKey + ' 일간 발전 상세"><header class="flex flex-col gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between"><div><p class="text-xs font-bold text-brand">선택 일자 운영 요약</p><h2 class="mt-1 text-xl font-black">' + state.cursor.getFullYear() + '년 ' + (state.cursor.getMonth() + 1) + '월 ' + state.cursor.getDate() + '일</h2></div><div class="flex items-center gap-2"><span class="inline-flex items-center gap-1.5 rounded-full ' + weather.backgroundClass + ' px-3 py-1.5 text-xs font-bold text-slate-700"><i class="fa-solid ' + weather.icon + ' ' + weather.iconClass + '" aria-hidden="true"></i>' + weather.label + '</span><span class="rounded-full ' + status.background + ' px-3 py-1.5 text-xs font-bold ' + status.tone + '">' + status.label + '</span></div></header><div class="mt-4 grid gap-3 sm:grid-cols-3"><article class="rounded-xl bg-blue-50 p-4"><p class="text-xs font-semibold text-slate-500">일 발전량</p><strong class="mt-1 block text-xl text-brand">' + record.generation.toFixed(1) + ' <small class="text-xs">MWh</small></strong></article><article class="rounded-xl bg-emerald-50 p-4"><p class="text-xs font-semibold text-slate-500">목표 달성률</p><strong class="mt-1 block text-xl text-emerald-700">' + achievement + '%</strong><p class="mt-1 text-[11px] text-slate-500">목표 ' + dailyGenerationTarget + ' MWh</p></article><article class="rounded-xl bg-amber-50 p-4"><p class="text-xs font-semibold text-slate-500">예상 발전 금액</p><strong class="mt-1 block text-lg text-amber-700">₩ ' + formatNumber(record.revenue) + '</strong></article></div><div class="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(240px,.8fr)]"><article class="rounded-xl border border-slate-200 p-4"><h3 class="text-sm font-bold">시간대별 발전 구성</h3><p class="mt-1 text-xs text-slate-500">일 발전량을 시간대별 결정적 비율로 배분한 데모입니다.</p><ul class="mt-4 space-y-3">' + hourlyMarkup + '</ul></article><article class="rounded-xl border border-blue-100 bg-blue-50/50 p-4"><h3 class="text-sm font-bold text-brand"><i class="fa-solid fa-clipboard-check mr-1" aria-hidden="true"></i> 운영 메모</h3><p class="mt-3 text-sm leading-6 text-slate-700">' + status.memo + '</p><dl class="mt-4 space-y-2 text-xs"><div class="flex justify-between gap-3"><dt class="text-slate-500">운영 상태</dt><dd class="font-bold ' + status.tone + '">' + status.label + '</dd></div><div class="flex justify-between gap-3"><dt class="text-slate-500">기상 상태</dt><dd class="font-bold">' + weather.label + '</dd></div></dl></article></div></section>';
+        root.querySelector('#calendarVisibleCount').textContent = '1일 보기 · 실적 있음';
+    }
+
+    function renderCalendar(root, state) {
+        var grid = root.querySelector('#calendarGrid');
+        var dates = getVisibleDates(state);
+        grid.setAttribute('aria-label', formatPeriod(state) + ' 발전 실적 달력');
+        if (state.view === 'month') renderMonthView(grid, state, dates);
+        else if (state.view === 'week') renderWeekView(root, grid, state, dates);
+        else renderDayView(root, grid, state);
 
         root.querySelector('#calendarPeriodLabel').textContent = formatPeriod(state);
         renderWeekdays(root, state);
         renderMonthlySummary(root, state);
         renderSelectedRecord(root, state);
+        if (state.view === 'week') {
+            var weekCount = dates.filter(function (date) { return generationRecords.some(function (record) { return record.date === toDateKey(date); }); }).length;
+            root.querySelector('#calendarVisibleCount').textContent = '7일 보기 · ' + weekCount + '일 데이터';
+        } else if (state.view === 'day') {
+            root.querySelector('#calendarVisibleCount').textContent = generationRecords.some(function (record) { return record.date === toDateKey(state.cursor); }) ? '1일 보기 · 실적 있음' : '1일 보기 · 데이터 없음';
+        }
     }
 
     function updateViewButtons(root, state) {
@@ -196,6 +262,8 @@
             button.classList.toggle('text-white', active);
             button.classList.toggle('shadow-sm', active);
             button.classList.toggle('text-slate-500', !active);
+            button.classList.toggle('hover:text-white', active);
+            button.classList.toggle('hover:text-brand', !active);
         });
     }
 

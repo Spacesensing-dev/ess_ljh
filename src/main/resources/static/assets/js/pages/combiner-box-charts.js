@@ -11,7 +11,7 @@
         if (existingChart) existingChart.dispose();
 
         var chart = window.echarts.init(element, null, {renderer: 'canvas'});
-        chart.setOption(option);
+        chart.setOption(window.prepareDonutChartOption?.(element, option) || option);
         element._combinerResizeObserver = new ResizeObserver(function () { chart.resize(); });
         element._combinerResizeObserver.observe(element);
     }

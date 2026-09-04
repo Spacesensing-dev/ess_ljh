@@ -11,6 +11,9 @@
     <script defer th:src="@{/assets/js/stores/ui-store.js}" src="/assets/js/stores/ui-store.js"></script>
     <script defer th:src="@{/assets/vendor/echarts/echarts.min.js}" src="/assets/vendor/echarts/echarts.min.js"></script>
     <script defer th:src="@{/assets/js/pages/equipment-status-charts.js}" src="/assets/js/pages/equipment-status-charts.js"></script>
+    <script defer th:src="@{/assets/js/pages/drawer-manager.js}" src="/assets/js/pages/drawer-manager.js"></script>
+    <script defer th:src="@{/assets/js/pages/table-action-drawer.js}" src="/assets/js/pages/table-action-drawer.js"></script>
+    <script defer th:src="@{/assets/js/pages/secondary-ui-interactions.js}" src="/assets/js/pages/secondary-ui-interactions.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
 <body class="h-dvh overflow-hidden bg-slate-50 text-slate-900 antialiased">
@@ -36,7 +39,7 @@
             </section>
 
             <section class="mt-4 grid items-stretch gap-4 2xl:grid-cols-[minmax(0,1fr)_350px]">
-                <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" data-demo-paginated-table data-page-size="12" data-pagination-label="설비 통합 목록">
                     <div class="border-b border-slate-100 p-4">
                         <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
                             <div th:replace="~{components/common/form-control :: selectField('설비 유형', 'equipmentType', ${equipmentTypeOptions}, '전체 유형')}"></div>
@@ -74,7 +77,7 @@
                             <tr><td class="px-3 py-3 font-mono font-semibold">CBX-02</td><td class="px-3 py-3 font-semibold">Combiner Box 02</td><td><span class="rounded-md bg-slate-100 px-2 py-1 font-bold text-slate-600">접속반</span></td><td>Plant C · Block B</td><td><span th:replace="~{components/common/badge :: statusBadge(label='정상', status='success', size='sm', icon=false)}"></span></td><td class="font-semibold">온도 38.6℃</td><td class="text-slate-500">오늘 13:42:00</td><td><span class="text-emerald-600">0</span></td><td><button class="mr-1 text-slate-400 hover:text-brand" aria-label="Combiner Box 02 상세 보기"><i class="fa-solid fa-eye"></i></button><button class="text-slate-400 hover:text-brand" aria-label="Combiner Box 02 추이 보기"><i class="fa-solid fa-chart-line"></i></button></td></tr>
                         </th:block>
                     </div>
-                    <div class="flex flex-col gap-3 border-t border-slate-100 px-4 py-3 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between"><span>전체 186건 · 1–13 표시</span><nav class="flex items-center gap-1" aria-label="설비 목록 페이지"><button class="grid size-8 place-items-center rounded-lg border border-slate-200 text-slate-300" disabled><i class="fa-solid fa-chevron-left"></i></button><button class="grid size-8 place-items-center rounded-lg bg-brand font-bold text-white">1</button><button class="grid size-8 place-items-center rounded-lg hover:bg-slate-100">2</button><button class="grid size-8 place-items-center rounded-lg hover:bg-slate-100">3</button><button class="grid size-8 place-items-center rounded-lg hover:bg-slate-100">4</button><button class="grid size-8 place-items-center rounded-lg border border-slate-200"><i class="fa-solid fa-chevron-right"></i></button></nav><button class="h-8 rounded-lg border border-slate-200 px-3">20개 / 페이지 <i class="fa-solid fa-chevron-down ml-2 text-[9px]"></i></button></div>
+                    <div class="data-table-pagination border-t border-slate-100 px-4 py-3 text-xs text-slate-500" data-demo-pagination></div>
                 </article>
 
                 <div class="grid min-h-0 gap-4 lg:grid-cols-2 2xl:grid-cols-1 2xl:grid-rows-[auto_auto_1fr]">
@@ -89,12 +92,13 @@
                 <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
                     <a class="group rounded-xl border border-slate-200 p-3 transition hover:border-brand/40 hover:bg-brand/[0.02]" th:href="@{/equipment/pv}"><div class="flex items-center gap-3"><span class="grid size-9 place-items-center rounded-xl bg-blue-50 text-blue-600"><i class="fa-solid fa-solar-panel"></i></span><div><h3 class="font-bold">PV</h3><p class="text-xs text-slate-500">80대</p></div><i class="fa-solid fa-chevron-right ml-auto text-xs text-slate-300 group-hover:text-brand"></i></div><p class="mt-3 text-xs text-slate-500">발전량 · 전압 · 전류</p></a>
                     <a class="group rounded-xl border border-slate-200 p-3 transition hover:border-brand/40 hover:bg-brand/[0.02]" th:href="@{/equipment/pcs}"><div class="flex items-center gap-3"><span class="grid size-9 place-items-center rounded-xl bg-violet-50 text-violet-600"><i class="fa-solid fa-plug"></i></span><div><h3 class="font-bold">PCS</h3><p class="text-xs text-slate-500">30대</p></div><i class="fa-solid fa-chevron-right ml-auto text-xs text-slate-300 group-hover:text-brand"></i></div><p class="mt-3 text-xs text-slate-500">AC 출력 · 효율 · 온도</p></a>
-                    <a class="group rounded-xl border border-slate-200 p-3 transition hover:border-brand/40 hover:bg-brand/[0.02]" th:href="@{/equipment/ess}"><div class="flex items-center gap-3"><span class="grid size-9 place-items-center rounded-xl bg-emerald-50 text-emerald-600"><i class="fa-solid fa-battery-three-quarters"></i></span><div><h3 class="font-bold">BMS</h3><p class="text-xs text-slate-500">16대</p></div><i class="fa-solid fa-chevron-right ml-auto text-xs text-slate-300 group-hover:text-brand"></i></div><p class="mt-3 text-xs text-slate-500">SOC · SOH · 셀 전압</p></a>
+                    <a class="group rounded-xl border border-slate-200 p-3 transition hover:border-brand/40 hover:bg-brand/[0.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40" th:href="@{/equipment/bms}" href="/equipment/bms"><div class="flex items-center gap-3"><span class="grid size-9 place-items-center rounded-xl bg-emerald-50 text-emerald-600"><i class="fa-solid fa-battery-three-quarters" aria-hidden="true"></i></span><div><h3 class="font-bold">BMS</h3><p class="text-xs text-slate-500">16대</p></div><i class="fa-solid fa-chevron-right ml-auto text-xs text-slate-300 group-hover:text-brand" aria-hidden="true"></i></div><p class="mt-3 text-xs text-slate-500">SOC · SOH · 셀 전압</p></a>
                     <a class="group rounded-xl border border-slate-200 p-3 transition hover:border-brand/40 hover:bg-brand/[0.02]" th:href="@{/equipment/power-grid}"><div class="flex items-center gap-3"><span class="grid size-9 place-items-center rounded-xl bg-amber-50 text-amber-600"><i class="fa-solid fa-gauge-high"></i></span><div><h3 class="font-bold">전력량계</h3><p class="text-xs text-slate-500">20대</p></div><i class="fa-solid fa-chevron-right ml-auto text-xs text-slate-300 group-hover:text-brand"></i></div><p class="mt-3 text-xs text-slate-500">유효전력 · 역률 · 주파수</p></a>
                     <a class="group rounded-xl border border-slate-200 p-3 transition hover:border-brand/40 hover:bg-brand/[0.02]" th:href="@{/equipment/environment}"><div class="flex items-center gap-3"><span class="grid size-9 place-items-center rounded-xl bg-rose-50 text-rose-600"><i class="fa-solid fa-cloud-sun"></i></span><div><h3 class="font-bold">환경모듈</h3><p class="text-xs text-slate-500">20대</p></div><i class="fa-solid fa-chevron-right ml-auto text-xs text-slate-300 group-hover:text-brand"></i></div><p class="mt-3 text-xs text-slate-500">일사량 · 온도 · 풍속</p></a>
                     <a class="group rounded-xl border border-slate-200 p-3 transition hover:border-brand/40 hover:bg-brand/[0.02]" th:href="@{/equipment/communications}"><div class="flex items-center gap-3"><span class="grid size-9 place-items-center rounded-xl bg-slate-100 text-slate-600"><i class="fa-solid fa-diagram-project"></i></span><div><h3 class="font-bold">접속반</h3><p class="text-xs text-slate-500">20대</p></div><i class="fa-solid fa-chevron-right ml-auto text-xs text-slate-300 group-hover:text-brand"></i></div><p class="mt-3 text-xs text-slate-500">스트링 전류 · 온도 · 상태</p></a>
                 </div>
             </section>
+            <div th:replace="~{components/common/drawer :: tableActionDrawer}"></div>
         </main>
     </div>
 </div>

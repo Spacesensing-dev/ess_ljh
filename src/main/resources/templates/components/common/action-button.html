@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+<button th:fragment="actionButton(label, variant, icon, compact, disabled)"
+        class="inline-flex h-10 items-center justify-center gap-2 rounded-lg px-3.5 text-sm font-semibold shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+        th:classappend="${variant == 'primary'} ? 'bg-brand text-white hover:bg-brand-hover' : 'border border-slate-200 bg-white text-slate-600 hover:border-brand hover:text-brand'"
+        th:disabled="${disabled}"
+        th:aria-label="${label}"
+        type="button">
+    <i th:if="${icon != null and !#strings.isEmpty(icon)}" class="fa-solid" th:classappend="${icon}" aria-hidden="true"></i>
+    <span th:classappend="${compact} ? 'xl:sr-only'" th:text="${label}">버튼</span>
+</button>
+</body>
+</html>

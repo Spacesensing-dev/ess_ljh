@@ -10,6 +10,7 @@
         openMenus: [],
         companyOpen: false,
         plantOpen: false,
+        expansionRequest: 0,
         selectedPlant: 'Plant A',
         init() {
             const activeMenu = this.$el.dataset.activeMenu;
@@ -29,11 +30,48 @@
                 this.openMenus.push(menu);
             }
         },
-        expandSidebar() {
-            if (!this.collapsed) return;
+        afterSidebarExpansion(action) {
+            const request = ++this.expansionRequest;
+            if (!this.collapsed) {
+                action();
+                return;
+            }
+
             this.collapsed = false;
+            this.$nextTick(() => {
+                const sidebar = this.$refs.sidebar;
+                let fallbackTimer;
+                const finish = () => {
+                    sidebar.removeEventListener('transitionend', handleTransitionEnd);
+                    window.clearTimeout(fallbackTimer);
+                    if (request === this.expansionRequest && !this.collapsed) action();
+                };
+                const handleTransitionEnd = (event) => {
+                    if (event.target === sidebar && event.propertyName === 'width') finish();
+                };
+
+                sidebar.addEventListener('transitionend', handleTransitionEnd);
+                fallbackTimer = window.setTimeout(finish, 360);
+            });
+        },
+        toggleSelector(selector) {
+            if (this.collapsed) {
+                this.companyOpen = false;
+                this.plantOpen = false;
+                this.openMenus = [];
+                this.afterSidebarExpansion(() => {
+                    this.companyOpen = selector === 'company';
+                    this.plantOpen = selector === 'plant';
+                });
+                return;
+            }
+
+            this.companyOpen = selector === 'company' ? !this.companyOpen : false;
+            this.plantOpen = selector === 'plant' ? !this.plantOpen : false;
+            this.openMenus = [];
         },
         toggleSidebar() {
+            ++this.expansionRequest;
             if (this.collapsed) {
                 this.collapsed = false;
                 return;
@@ -46,7 +84,13 @@
         },
         toggleMenu(menu) {
             if (this.collapsed) {
-                this.expandSidebar();
+                this.openMenus = [];
+                this.companyOpen = false;
+                this.plantOpen = false;
+                this.afterSidebarExpansion(() => {
+                    this.openMenus = [menu];
+                });
+                return;
             }
 
             if (this.isMenuOpen(menu)) {
@@ -66,7 +110,7 @@
     <div class="fixed inset-0 z-40 bg-slate-950/45 lg:hidden" x-cloak x-show="mobileOpen"
          x-transition.opacity @click="mobileOpen = false" aria-hidden="true"></div>
 
-    <aside class="sidebar-motion sidebar-scroll fixed inset-y-0 left-0 z-50 flex w-[260px] shrink-0 flex-col overflow-x-hidden overflow-y-auto bg-brand px-4 py-6 text-white shadow-xl lg:relative lg:z-auto lg:min-h-0 lg:translate-x-0"
+    <aside x-ref="sidebar" class="sidebar-motion sidebar-scroll fixed inset-y-0 left-0 z-50 flex w-[260px] shrink-0 flex-col overflow-x-hidden overflow-y-auto bg-brand px-4 py-6 text-white shadow-xl lg:relative lg:z-auto lg:min-h-0 lg:translate-x-0"
            :class="[mobileOpen ? 'translate-x-0' : '-translate-x-full', collapsed && 'sidebar-is-collapsed']"
            :style="collapsed ? 'width: 80px; padding-left: 12px; padding-right: 12px' : ''"
            aria-label="주요 메뉴">
@@ -85,7 +129,7 @@
 
             <div>
             <button class="sidebar-selector" :class="collapsed && 'sidebar-selector-mini'" type="button" title="회사 선택"
-                    :aria-expanded="companyOpen" @click="if (collapsed) { expandSidebar() }; companyOpen = !companyOpen; plantOpen = false; openMenus = []">
+                    :aria-expanded="companyOpen" @click="toggleSelector('company')">
                 <span class="flex min-w-0 items-center gap-3">
                     <i class="fa-solid fa-building shrink-0" aria-hidden="true"></i>
                     <span class="sidebar-label" :class="collapsed && 'sidebar-label-hidden'" th:text="${selectedCompany ?: 'Company A'}">Company A</span>
@@ -101,7 +145,7 @@
             </div>
             <div>
             <button class="sidebar-selector" :class="collapsed && 'sidebar-selector-mini'" type="button" title="발전소 선택"
-                    :aria-expanded="plantOpen" @click="if (collapsed) { expandSidebar() }; plantOpen = !plantOpen; companyOpen = false; openMenus = []">
+                    :aria-expanded="plantOpen" @click="toggleSelector('plant')">
                 <span class="flex min-w-0 items-center gap-3">
                     <i class="fa-solid fa-industry shrink-0" aria-hidden="true"></i>
                     <span class="sidebar-label" :class="collapsed && 'sidebar-label-hidden'" x-text="selectedPlant">Plant A</span>
@@ -135,9 +179,9 @@
                     </span>
                 </button>
                 <div class="sidebar-submenu" th:classappend="${activeMenu == 'plant'} ? ' sidebar-submenu-active-initial'" x-cloak x-show="!collapsed && isMenuOpen('plant')" x-transition>
-                    <a class="sidebar-submenu-link" href="#"><span></span>발전소 목록</a>
-                    <a class="sidebar-submenu-link" href="#"><span></span>지역별 현황</a>
-                    <a class="sidebar-submenu-link" href="#"><span></span>발전소별 비교</a>
+                    <a class="sidebar-submenu-link" th:href="@{/plants}" href="/plants"><span></span>발전소 목록</a>
+                    <a class="sidebar-submenu-link" th:href="@{/plants/regional-status}" href="/plants/regional-status"><span></span>지역별 현황</a>
+                    <a class="sidebar-submenu-link" th:href="@{/plants/compare}" href="/plants/compare"><span></span>발전소별 비교</a>
                 </div>
             </div>
 
@@ -155,7 +199,7 @@
                     <a class="sidebar-submenu-link" th:href="@{/equipment}" href="/equipment"><span></span>전체 설비</a>
                     <a class="sidebar-submenu-link" th:href="@{/equipment/pv}" href="/equipment/pv"><span></span>PV</a>
                     <a class="sidebar-submenu-link" th:href="@{/equipment/pcs}" href="/equipment/pcs"><span></span>PCS</a>
-                    <a class="sidebar-submenu-link" th:href="@{/equipment/ess}" href="/equipment/ess"><span></span>BMS</a>
+                    <a class="sidebar-submenu-link" th:href="@{/equipment/bms}" href="/equipment/bms"><span></span>BMS</a>
                     <a class="sidebar-submenu-link" th:href="@{/equipment/power-grid}" href="/equipment/power-grid"><span></span>전력량계</a>
                     <a class="sidebar-submenu-link" th:href="@{/equipment/environment}" href="/equipment/environment"><span></span>환경모듈</a>
                     <a class="sidebar-submenu-link" th:href="@{/equipment/communications}" href="/equipment/communications"><span></span>접속반</a>

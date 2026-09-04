@@ -34,9 +34,14 @@ public class EquipmentStatusController {
         return "pages/equipment/pcs";
     }
 
-    @GetMapping("/equipment/ess")
+    @GetMapping("/equipment/bms")
     public String bmsStatus() {
         return "pages/equipment/bms";
+    }
+
+    @GetMapping("/equipment/ess")
+    public String legacyBmsStatus() {
+        return "redirect:/equipment/bms";
     }
 
     @GetMapping("/equipment/power-grid")

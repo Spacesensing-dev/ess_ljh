@@ -9,9 +9,9 @@
         if (existingChart) existingChart.dispose();
 
         var chart = window.echarts.init(element, null, {renderer: 'canvas'});
-        chart.setOption(option);
+        chart.setOption(window.prepareDonutChartOption?.(element, option) || option);
 
-        var observer = new ResizeObserver(function () { chart.resize(); });
+        var observer = new ResizeObserver(function () { chart.resize(); window.resizeDonutCenterLabel?.(element, chart); });
         observer.observe(element);
         observers.push(observer);
     }
@@ -39,7 +39,7 @@
         createChart('performanceStatusChart', {
             animationDuration: 500,
             tooltip: {trigger: 'item', formatter: '{b}<br><strong>{c}대</strong> ({d}%)'},
-            title: {text: '1,442', subtext: '총 설비', left: '31%', top: '38%', textAlign: 'center', textStyle: {color: '#0F172A', fontSize: 19, fontWeight: 800}, subtextStyle: {color: '#94A3B8', fontSize: 10, lineHeight: 16}},
+            centerLabel: {value: '1,442', subtitle: '총 설비 (대)', mainFontSize: 19, mainLineHeight: 20, subtitleFontSize: 10},
             legend: {orient: 'vertical', left: '61%', top: 'center', icon: 'circle', itemWidth: 8, itemHeight: 8, itemGap: 12, textStyle: {color: '#475569', fontSize: 11}, formatter: function (name) {
                 var values = {'정상': '1,420대 · 98.5%', '주의': '18대 · 1.2%', '장애': '4대 · 0.3%', '점검중': '0대 · 0.0%'};
                 return name + '   ' + values[name];
