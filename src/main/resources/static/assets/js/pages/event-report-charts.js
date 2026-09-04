@@ -9,9 +9,9 @@
         if (existingChart) existingChart.dispose();
 
         var chart = window.echarts.init(element, null, {renderer: 'canvas'});
-        chart.setOption(option);
+        chart.setOption(window.prepareDonutChartOption?.(element, option) || option);
 
-        var observer = new ResizeObserver(function () { chart.resize(); });
+        var observer = new ResizeObserver(function () { chart.resize(); window.resizeDonutCenterLabel?.(element, chart); });
         observer.observe(element);
         observers.push(observer);
     }
@@ -37,7 +37,7 @@
         createChart('eventReportSeverityChart', {
             animationDuration: 500,
             tooltip: {trigger: 'item', formatter: '{b}<br><strong>{c}건</strong> ({d}%)'},
-            title: {text: '124', subtext: '총 이벤트', left: '32%', top: '38%', textAlign: 'center', textStyle: {color: '#0F172A', fontSize: 20, fontWeight: 800}, subtextStyle: {color: '#94A3B8', fontSize: 10, lineHeight: 17}},
+            centerLabel: {value: '124', subtitle: '총 이벤트 (건)', mainFontSize: 20, subtitleFontSize: 10},
             legend: {orient: 'vertical', left: '62%', top: 'center', icon: 'circle', itemWidth: 8, itemHeight: 8, itemGap: 14, textStyle: {color: '#475569', fontSize: 11}, formatter: function (name) {
                 var values = {'장애': '18건 · 14.5%', '경고': '52건 · 41.9%', '정보': '54건 · 43.6%'};
                 return name + '   ' + values[name];
