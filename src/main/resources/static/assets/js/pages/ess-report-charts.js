@@ -1,5 +1,13 @@
 (function () {
-    var observers = [];
+    var chartEntries = [];
+
+    function cleanupCharts() {
+        chartEntries.forEach(function (entry) {
+            entry.observer.disconnect();
+            if (!entry.chart.isDisposed()) entry.chart.dispose();
+        });
+        chartEntries = [];
+    }
 
     function createChart(elementId, option) {
         var element = document.getElementById(elementId);
@@ -9,11 +17,16 @@
         if (existingChart) existingChart.dispose();
 
         var chart = window.echarts.init(element, null, {renderer: 'canvas'});
-        chart.setOption(option);
+        chart.setOption(window.prepareDonutChartOption?.(element, option) || option);
 
-        var observer = new ResizeObserver(function () { chart.resize(); });
+        var observer = new ResizeObserver(function () {
+            if (document.body.contains(element) && !chart.isDisposed()) {
+                chart.resize();
+                window.resizeDonutCenterLabel?.(element, chart);
+            }
+        });
         observer.observe(element);
-        observers.push(observer);
+        chartEntries.push({chart: chart, observer: observer});
     }
 
     function drawEnergyTrend() {
@@ -40,12 +53,8 @@
         createChart('essModeDistributionChart', {
             animationDuration: 500,
             tooltip: {trigger: 'item', formatter: '{b}<br><strong>{c}시간</strong> ({d}%)'},
-            title: {text: '744', subtext: '운전 시간(h)', left: '32%', top: '38%', textAlign: 'center', textStyle: {color: '#0F172A', fontSize: 20, fontWeight: 800}, subtextStyle: {color: '#94A3B8', fontSize: 10, lineHeight: 17}},
-            legend: {orient: 'vertical', left: '62%', top: 'center', icon: 'circle', itemWidth: 8, itemHeight: 8, itemGap: 13, textStyle: {color: '#475569', fontSize: 11}, formatter: function (name) {
-                var values = {'충전': '238h · 32.0%', '방전': '221h · 29.7%', '대기': '267h · 35.9%', '점검': '18h · 2.4%'};
-                return name + '   ' + values[name];
-            }},
-            series: [{type: 'pie', radius: ['57%', '78%'], center: ['32%', '50%'], label: {show: false}, itemStyle: {borderColor: '#FFFFFF', borderWidth: 3}, data: [
+            centerLabel: {value: '744', subtitle: '총 운전 시간 (h)', mainFontSize: 22, mainLineHeight: 22, subtitleFontSize: 11, subtitleColor: '#64748B'},
+            series: [{type: 'pie', radius: ['54%', '76%'], center: ['50%', '50%'], label: {show: false}, emphasis: {scaleSize: 5}, itemStyle: {borderColor: '#FFFFFF', borderWidth: 3}, data: [
                 {value: 238, name: '충전', itemStyle: {color: '#346FB2'}},
                 {value: 221, name: '방전', itemStyle: {color: '#10B981'}},
                 {value: 267, name: '대기', itemStyle: {color: '#94A3B8'}},
@@ -66,8 +75,7 @@
     }
 
     window.initializeEssReportCharts = function () {
-        observers.forEach(function (observer) { observer.disconnect(); });
-        observers = [];
+        cleanupCharts();
         drawEnergyTrend();
         drawModeDistribution();
         drawContribution();

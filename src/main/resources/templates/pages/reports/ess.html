@@ -26,23 +26,14 @@
 
             <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" aria-label="ESS 충방전 보고서 조회 조건">
                 <div class="grid items-end gap-3 md:grid-cols-2 xl:grid-cols-[minmax(260px,1.35fr)_minmax(130px,.7fr)_minmax(130px,.7fr)_minmax(140px,.75fr)_minmax(200px,1fr)_auto_auto_auto]">
-                    <label class="block min-w-0 text-xs font-semibold text-slate-500">
-                        <span>조회 기간</span>
-                        <span class="mt-1.5 grid h-10 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 transition focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/10">
-                            <input class="min-w-0 bg-transparent text-sm font-medium text-slate-700 outline-none" type="date" value="2026-05-01" aria-label="조회 시작일">
-                            <span class="text-slate-300" aria-hidden="true">~</span>
-                            <input class="min-w-0 bg-transparent text-sm font-medium text-slate-700 outline-none" type="date" value="2026-05-31" aria-label="조회 종료일">
-                        </span>
-                    </label>
+                    <div th:replace="~{components/common/form-control :: dateRangeField(label='조회 기간', startName='essStartDate', startValue='2026-05-01', endName='essEndDate', endValue='2026-05-31')}"></div>
                     <div th:replace="~{components/common/form-control :: selectField(label='ESS 설비', name='essUnit', options=${essUnitOptions}, selected='전체 ESS')}"></div>
                     <div th:replace="~{components/common/form-control :: selectField(label='발전소', name='essPlant', options=${essPlantOptions}, selected='전체 발전소')}"></div>
                     <div th:replace="~{components/common/form-control :: selectField(label='운전 모드', name='essMode', options=${essModeOptions}, selected='전체 운전 모드')}"></div>
                     <div th:replace="~{components/common/form-control :: textField(label='검색', name='essKeyword', placeholder='ESS ID 또는 위치 검색', value='', icon=true)}"></div>
                     <button th:replace="~{components/common/pdf-download-button :: pdfDownloadButton('PDF 다운로드')}"></button>
                     <button th:replace="~{components/common/excel-download-button :: excelDownloadButton('엑셀 다운로드')}"></button>
-                    <button class="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 text-sm font-semibold text-slate-600 transition hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/20" type="button">
-                        <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>초기화
-                    </button>
+                    <button th:replace="~{components/common/action-button :: actionButton(label='초기화', variant='secondary', icon='fa-rotate-left', compact=false, disabled=false)}"></button>
                 </div>
             </section>
 
@@ -64,12 +55,20 @@
                     <div id="essEnergyTrendChart" class="mt-3 min-h-80 flex-1" role="img" aria-label="일자별 충전량, 방전량과 평균 SOC 추이 차트"></div>
                 </article>
 
-                <article class="flex min-h-[410px] min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <article class="flex min-h-[410px] min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" data-ess-mode-card>
                     <div>
                         <h2 class="font-bold">운전 모드 분포</h2>
                         <p class="mt-1 text-xs text-slate-500">조회 기간 중 충전·방전·대기·점검 시간</p>
                     </div>
-                    <div id="essModeDistributionChart" class="mt-3 min-h-80 flex-1" role="img" aria-label="ESS 운전 모드별 시간 분포 도넛 차트"></div>
+                    <div class="mt-3 grid flex-1 items-center gap-3 md:grid-cols-[minmax(220px,1fr)_minmax(240px,.8fr)] 2xl:grid-cols-1">
+                        <div id="essModeDistributionChart" class="h-56 min-w-0 2xl:h-52" role="img" aria-label="총 744시간 중 충전 238시간, 방전 221시간, 대기 267시간, 점검 18시간의 운전 모드 분포 도넛 차트"></div>
+                        <ul class="grid gap-2 min-[420px]:grid-cols-2 md:grid-cols-1 2xl:grid-cols-2" aria-label="운전 모드별 시간과 비율">
+                            <li class="rounded-xl border border-blue-100 bg-blue-50/60 p-3"><div class="flex items-center justify-between gap-2"><span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-circle mr-1.5 text-[8px] text-brand" aria-hidden="true"></i>충전</span><strong class="text-sm text-brand">32.0%</strong></div><p class="mt-1 text-xs text-slate-500">238시간</p></li>
+                            <li class="rounded-xl border border-emerald-100 bg-emerald-50/60 p-3"><div class="flex items-center justify-between gap-2"><span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-circle mr-1.5 text-[8px] text-emerald-500" aria-hidden="true"></i>방전</span><strong class="text-sm text-emerald-700">29.7%</strong></div><p class="mt-1 text-xs text-slate-500">221시간</p></li>
+                            <li class="rounded-xl border border-slate-200 bg-slate-50 p-3"><div class="flex items-center justify-between gap-2"><span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-circle mr-1.5 text-[8px] text-slate-400" aria-hidden="true"></i>대기</span><strong class="text-sm text-slate-700">35.9%</strong></div><p class="mt-1 text-xs text-slate-500">267시간</p></li>
+                            <li class="rounded-xl border border-amber-100 bg-amber-50/60 p-3"><div class="flex items-center justify-between gap-2"><span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-circle mr-1.5 text-[8px] text-amber-500" aria-hidden="true"></i>점검</span><strong class="text-sm text-amber-700">2.4%</strong></div><p class="mt-1 text-xs text-slate-500">18시간</p></li>
+                        </ul>
+                    </div>
                 </article>
             </section>
 
