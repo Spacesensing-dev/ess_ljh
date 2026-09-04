@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+<label th:fragment="toggleCard(label, description, checked)" class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-3 transition focus-within:border-brand/50">
+    <input class="peer sr-only" type="checkbox" role="switch" th:checked="${checked}">
+    <span class="relative h-6 w-11 shrink-0 rounded-full bg-slate-200 transition peer-checked:bg-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40 peer-focus-visible:ring-offset-2 after:absolute after:left-0.5 after:top-0.5 after:size-5 after:rounded-full after:bg-white after:shadow-sm after:transition-transform peer-checked:after:translate-x-5" aria-hidden="true"></span>
+    <span class="min-w-0 flex-1"><b class="block text-sm" th:text="${label}">설정</b><small class="text-xs text-slate-400" th:text="${description}">설명</small></span>
+    <strong class="text-xs text-brand" data-toggle-status th:text="${checked} ? '활성' : '비활성'">활성</strong>
+</label>
+
+<label th:fragment="toggleRow(label, icon, checked)" class="flex cursor-pointer items-center gap-3 rounded-lg bg-slate-50 px-3 py-2.5 transition focus-within:ring-2 focus-within:ring-brand/20">
+    <i class="fa-solid w-4 text-center text-slate-500" th:classappend="${icon}" aria-hidden="true"></i>
+    <span class="min-w-0 flex-1 text-sm font-semibold" th:text="${label}">알림</span>
+    <strong class="text-[11px] text-brand" data-toggle-status th:text="${checked} ? '활성' : '비활성'">활성</strong>
+    <input class="peer sr-only" type="checkbox" role="switch" th:checked="${checked}">
+    <span class="relative h-6 w-11 shrink-0 rounded-full bg-slate-200 transition peer-checked:bg-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40 peer-focus-visible:ring-offset-2 after:absolute after:left-0.5 after:top-0.5 after:size-5 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5" aria-hidden="true"></span>
+</label>
+
+<label th:fragment="toggleInline(label, description, checked)" class="relative grid w-full min-w-0 cursor-pointer grid-cols-[2.75rem_minmax(0,1fr)_2.5rem] items-center gap-3">
+    <input class="peer sr-only" type="checkbox" role="switch" th:checked="${checked}" th:aria-label="${label}">
+    <span class="relative h-6 w-11 shrink-0 rounded-full bg-slate-200 transition peer-checked:bg-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40 peer-focus-visible:ring-offset-2 after:absolute after:left-0.5 after:top-0.5 after:size-5 after:rounded-full after:bg-white after:shadow-sm after:transition-transform peer-checked:after:translate-x-5" aria-hidden="true"></span>
+    <span class="min-w-0 flex-1"><b class="block text-sm" th:text="${label}">설정</b><small th:if="${description != null and !#strings.isEmpty(description)}" class="text-xs text-slate-400" th:text="${description}">설명</small></span>
+    <strong class="justify-self-end whitespace-nowrap text-[11px] text-brand" data-toggle-status aria-live="polite" th:text="${checked} ? '활성' : '비활성'">활성</strong>
+</label>
+</body>
+</html>
