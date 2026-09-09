@@ -7,7 +7,7 @@ const submenuPaths = [
     '/reports/generation', '/reports/performance', '/reports/ess', '/reports/events'
 ];
 
-const directPaths = ['/dashboard', '/calendar', '/maintenance', '/settings'];
+const directPaths = ['/dashboard', '/calendar', '/maintenance', '/emergency', '/settings'];
 const applicationPaths = new Set([...submenuPaths, ...directPaths]);
 let navigationInProgress = false;
 
@@ -101,7 +101,7 @@ function configureSidebarNavigation() {
     });
 
     const directLinks = navigation.querySelectorAll(':scope > .sidebar-link');
-    const directLinkPaths = ['/dashboard', '/calendar', '/maintenance', '/settings'];
+    const directLinkPaths = ['/dashboard', '/calendar', '/maintenance', '/settings', '/emergency'];
     directLinks.forEach((link, index) => {
         const path = directLinkPaths[index];
         if (!path) return;
@@ -201,6 +201,7 @@ async function navigateWithinApplication(url, replaceHistory = false) {
         window.destroyEnvironmentLocationDrawer?.();
         window.destroyEventDatePicker?.();
         window.destroyAppDrawers?.();
+        window.destroyEmergencyStopPage?.();
         currentMain.replaceWith(nextMain);
         nextMain.scrollTop = 0;
         document.title = documentFragment.title;
@@ -241,6 +242,7 @@ async function navigateWithinApplication(url, replaceHistory = false) {
         window.initializeCalendarPage?.();
         window.initializeMaintenanceCharts?.();
         window.initializeSettingsPage?.();
+        window.initializeEmergencyStopPage?.();
         window.initializeSecondaryUiInteractions?.();
         window.initializeRegionalStatusInteractions?.();
         window.initializeCombinerSelection?.();
