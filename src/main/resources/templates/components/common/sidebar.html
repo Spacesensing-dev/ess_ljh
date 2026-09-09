@@ -270,6 +270,10 @@
                 <i class="fa-solid fa-gear" aria-hidden="true"></i>
                 <span class="sidebar-label" :class="collapsed && 'sidebar-label-hidden'">설정</span>
             </a>
+            <a class="sidebar-link sidebar-link-emergency" th:classappend="${activeMenu == 'emergency'} ? ' sidebar-link-active'" th:href="@{/emergency}" href="/emergency" title="긴급 제어">
+                <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                <span class="sidebar-label font-bold" :class="collapsed && 'sidebar-label-hidden'">긴급 제어</span>
+            </a>
         </nav>
 
     </aside>
