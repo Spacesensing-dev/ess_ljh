@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="ESS의 충전량, 방전량, SOC, 효율과 운전 이력을 분석합니다.">
-    <title>ESS 충방전 보고서 | ESS 모니터링</title>
+    <link rel="icon" type="image/x-icon" th:href="@{/assets/images/favicon/favicon.ico}" href="/assets/images/favicon/favicon.ico">
+    <meta name="description" content="Analyze ESS charge, discharge, SOC, efficiency, and operating history." th:content="#{report.ess.metaDescription}">
+    <title th:text="#{report.ess.title}">ESS 충방전 보고서 | ESS 모니터링</title>
     <link rel="stylesheet" th:href="@{/assets/vendor/fontawesome/css/fontawesome.min.css}" href="/assets/vendor/fontawesome/css/fontawesome.min.css">
     <link rel="stylesheet" th:href="@{/assets/vendor/fontawesome/css/solid.min.css}" href="/assets/vendor/fontawesome/css/solid.min.css">
     <link rel="stylesheet" th:href="@{/assets/css/app.css}" href="/assets/css/app.css">
@@ -19,54 +20,55 @@
     <div class="flex min-h-0 flex-1 items-stretch overflow-hidden">
         <aside th:replace="~{components/common/sidebar :: sidebar('report')}"></aside>
         <main class="monitoring-compact min-h-0 min-w-0 flex-1 overflow-y-auto px-5 pb-5 pt-20 sm:px-8 sm:pb-8 sm:pt-20 lg:p-5">
+            <div th:replace="~{components/common/report-messages :: reportMessages}"></div>
             <header class="mb-4 flex flex-col gap-3 xl:flex-row xl:items-end xl:justify-between">
-                <div th:replace="~{components/common/page-heading :: pageHeading('보고서', 'ESS 충방전 보고서', 'ESS별 충·방전 에너지, SOC와 운전 효율을 기간별로 분석합니다.')}"></div>
-                <span th:replace="~{components/common/badge :: statusBadge(label='2026년 5월 기준', status='info', size='md', icon=true)}"></span>
+                <div th:replace="~{components/common/page-heading :: pageHeading(#{report.common.section}, #{report.ess.heading}, #{report.ess.description})}"></div>
+                <span th:replace="~{components/common/badge :: statusBadge(label=#{report.common.asOfMay2026}, status='info', size='md', icon=true)}"></span>
             </header>
 
-            <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" aria-label="ESS 충방전 보고서 조회 조건">
+            <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" aria-label="ESS 충방전 보고서 조회 조건" th:aria-label="#{report.ess.filtersLabel}">
                 <div class="grid items-end gap-3 md:grid-cols-2 xl:grid-cols-[minmax(260px,1.35fr)_minmax(130px,.7fr)_minmax(130px,.7fr)_minmax(140px,.75fr)_minmax(200px,1fr)_auto_auto_auto]">
-                    <div th:replace="~{components/common/form-control :: dateRangeField(label='조회 기간', startName='essStartDate', startValue='2026-05-01', endName='essEndDate', endValue='2026-05-31')}"></div>
-                    <div th:replace="~{components/common/form-control :: selectField(label='ESS 설비', name='essUnit', options=${essUnitOptions}, selected='전체 ESS')}"></div>
-                    <div th:replace="~{components/common/form-control :: selectField(label='발전소', name='essPlant', options=${essPlantOptions}, selected='전체 발전소')}"></div>
-                    <div th:replace="~{components/common/form-control :: selectField(label='운전 모드', name='essMode', options=${essModeOptions}, selected='전체 운전 모드')}"></div>
-                    <div th:replace="~{components/common/form-control :: textField(label='검색', name='essKeyword', placeholder='ESS ID 또는 위치 검색', value='', icon=true)}"></div>
-                    <button th:replace="~{components/common/pdf-download-button :: pdfDownloadButton('PDF 다운로드')}"></button>
-                    <button th:replace="~{components/common/excel-download-button :: excelDownloadButton('엑셀 다운로드')}"></button>
-                    <button th:replace="~{components/common/action-button :: actionButton(label='초기화', variant='secondary', icon='fa-rotate-left', compact=false, disabled=false)}"></button>
+                    <div th:replace="~{components/common/form-control :: dateRangeField(label=#{report.common.dateRange}, startName='essStartDate', startValue='2026-05-01', endName='essEndDate', endValue='2026-05-31')}"></div>
+                    <div th:replace="~{components/common/form-control :: selectField(label=#{report.ess.essEquipment}, name='essUnit', options=${essUnitOptions}, selected=#{report.ess.allEss})}"></div>
+                    <div th:replace="~{components/common/form-control :: selectField(label=#{report.common.plant}, name='essPlant', options=${essPlantOptions}, selected=#{report.common.allPlants})}"></div>
+                    <div th:replace="~{components/common/form-control :: selectField(label=#{report.ess.operatingMode}, name='essMode', options=${essModeOptions}, selected=#{report.ess.allOperatingModes})}"></div>
+                    <div th:replace="~{components/common/form-control :: textField(label=#{report.common.search}, name='essKeyword', placeholder=#{report.ess.searchPlaceholder}, value='', icon=true)}"></div>
+                    <button th:replace="~{components/common/pdf-download-button :: pdfDownloadButton(#{report.common.downloadPdf})}"></button>
+                    <button th:replace="~{components/common/excel-download-button :: excelDownloadButton(#{report.common.downloadExcel})}"></button>
+                    <button th:replace="~{components/common/action-button :: actionButton(label=#{report.common.reset}, variant='secondary', icon='fa-rotate-left', compact=false, disabled=false)}"></button>
                 </div>
             </section>
 
-            <section class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6" aria-label="ESS 충방전 핵심 지표">
-                <article th:replace="~{components/common/metric-card :: metricCard('총 충전량', '12.8', 'MWh', 'fa-solid fa-battery-quarter', 'bg-blue-50 text-brand', '전월 대비 +4.2%')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('총 방전량', '11.6', 'MWh', 'fa-solid fa-battery-three-quarters', 'bg-emerald-50 text-emerald-600', '전월 대비 +3.8%')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('충방전 효율', '90.6', '%', 'fa-solid fa-arrows-rotate', 'bg-indigo-50 text-indigo-600', '목표 90.0% 이상')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('평균 SOC', '72.4', '%', 'fa-solid fa-battery-half', 'bg-cyan-50 text-cyan-600', '운영 범위 20~90%')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('최대 방전 출력', '2.84', 'MW', 'fa-solid fa-bolt', 'bg-amber-50 text-amber-600', '5월 21일 18:20')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('충방전 사이클', '31', '회', 'fa-solid fa-repeat', 'bg-teal-50 text-teal-600', '누적 환산 사이클')}"></article>
+            <section class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6" aria-label="ESS 충방전 핵심 지표" th:aria-label="#{report.ess.metricsLabel}">
+                <article th:replace="~{components/common/metric-card :: metricCard(#{report.ess.totalCharge}, '12.8', 'MWh', 'fa-solid fa-battery-quarter', 'bg-blue-50 text-brand', #{report.ess.up4_2FromPreviousMonth})}"></article>
+                <article th:replace="~{components/common/metric-card :: metricCard(#{report.ess.totalDischarge}, '11.6', 'MWh', 'fa-solid fa-battery-three-quarters', 'bg-emerald-50 text-emerald-600', #{report.ess.up3_8FromPreviousMonth})}"></article>
+                <article th:replace="~{components/common/metric-card :: metricCard(#{report.ess.roundTripEfficiency}, '90.6', '%', 'fa-solid fa-arrows-rotate', 'bg-indigo-50 text-indigo-600', #{report.ess.targetEfficiency})}"></article>
+                <article th:replace="~{components/common/metric-card :: metricCard(#{report.ess.averageSoc}, '72.4', '%', 'fa-solid fa-battery-half', 'bg-cyan-50 text-cyan-600', #{report.ess.operatingRange})}"></article>
+                <article th:replace="~{components/common/metric-card :: metricCard(#{report.ess.peakDischargePower}, '2.84', 'MW', 'fa-solid fa-bolt', 'bg-amber-50 text-amber-600', #{report.ess.peakDischargeTime})}"></article>
+                <article th:replace="~{components/common/metric-card :: metricCard(#{report.ess.cycles}, '31', #{report.common.cycles}, 'fa-solid fa-repeat', 'bg-teal-50 text-teal-600', #{report.ess.equivalentCycles})}"></article>
             </section>
 
             <section class="mt-4 grid items-stretch gap-4 2xl:grid-cols-[minmax(0,1fr)_400px]">
                 <article class="flex min-h-[410px] min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                     <div>
-                        <h2 class="font-bold">일자별 충·방전량 추이</h2>
-                        <p class="mt-1 text-xs text-slate-500">일별 충전·방전 에너지와 평균 SOC 변화</p>
+                        <h2 class="font-bold" th:text="#{report.ess.dailyTrend}">일자별 충·방전량 추이</h2>
+                        <p class="mt-1 text-xs text-slate-500" th:text="#{report.ess.dailyTrendSubtitle}">일별 충전·방전 에너지와 평균 SOC 변화</p>
                     </div>
-                    <div id="essEnergyTrendChart" class="mt-3 min-h-80 flex-1" role="img" aria-label="일자별 충전량, 방전량과 평균 SOC 추이 차트"></div>
+                    <div id="essEnergyTrendChart" class="mt-3 min-h-80 flex-1" role="img" aria-label="일자별 충전량, 방전량과 평균 SOC 추이 차트" th:aria-label="#{report.ess.energyTrendChartLabel}"></div>
                 </article>
 
                 <article class="flex min-h-[410px] min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" data-ess-mode-card>
                     <div>
-                        <h2 class="font-bold">운전 모드 분포</h2>
-                        <p class="mt-1 text-xs text-slate-500">조회 기간 중 충전·방전·대기·점검 시간</p>
+                        <h2 class="font-bold" th:text="#{report.ess.modeDistribution}">운전 모드 분포</h2>
+                        <p class="mt-1 text-xs text-slate-500" th:text="#{report.ess.modeDistributionSubtitle}">조회 기간 중 충전·방전·대기·점검 시간</p>
                     </div>
                     <div class="mt-3 grid flex-1 items-center gap-3 md:grid-cols-[minmax(220px,1fr)_minmax(240px,.8fr)] 2xl:grid-cols-1">
-                        <div id="essModeDistributionChart" class="h-56 min-w-0 2xl:h-52" role="img" aria-label="총 744시간 중 충전 238시간, 방전 221시간, 대기 267시간, 점검 18시간의 운전 모드 분포 도넛 차트"></div>
-                        <ul class="grid gap-2 min-[420px]:grid-cols-2 md:grid-cols-1 2xl:grid-cols-2" aria-label="운전 모드별 시간과 비율">
-                            <li class="rounded-xl border border-blue-100 bg-blue-50/60 p-3"><div class="flex items-center justify-between gap-2"><span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-circle mr-1.5 text-[8px] text-brand" aria-hidden="true"></i>충전</span><strong class="text-sm text-brand">32.0%</strong></div><p class="mt-1 text-xs text-slate-500">238시간</p></li>
-                            <li class="rounded-xl border border-emerald-100 bg-emerald-50/60 p-3"><div class="flex items-center justify-between gap-2"><span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-circle mr-1.5 text-[8px] text-emerald-500" aria-hidden="true"></i>방전</span><strong class="text-sm text-emerald-700">29.7%</strong></div><p class="mt-1 text-xs text-slate-500">221시간</p></li>
-                            <li class="rounded-xl border border-slate-200 bg-slate-50 p-3"><div class="flex items-center justify-between gap-2"><span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-circle mr-1.5 text-[8px] text-slate-400" aria-hidden="true"></i>대기</span><strong class="text-sm text-slate-700">35.9%</strong></div><p class="mt-1 text-xs text-slate-500">267시간</p></li>
-                            <li class="rounded-xl border border-amber-100 bg-amber-50/60 p-3"><div class="flex items-center justify-between gap-2"><span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-circle mr-1.5 text-[8px] text-amber-500" aria-hidden="true"></i>점검</span><strong class="text-sm text-amber-700">2.4%</strong></div><p class="mt-1 text-xs text-slate-500">18시간</p></li>
+                        <div id="essModeDistributionChart" class="h-56 min-w-0 2xl:h-52" role="img" aria-label="총 744시간 중 충전 238시간, 방전 221시간, 대기 267시간, 점검 18시간의 운전 모드 분포 도넛 차트" th:aria-label="#{report.ess.modeChartLabel}"></div>
+                        <ul class="grid gap-2 min-[420px]:grid-cols-2 md:grid-cols-1 2xl:grid-cols-2" aria-label="운전 모드별 시간과 비율" th:aria-label="#{report.ess.modeListLabel}">
+                            <li class="rounded-xl border border-blue-100 bg-blue-50/60 p-3"><div class="flex items-center justify-between gap-2"><span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-circle mr-1.5 text-[8px] text-brand" aria-hidden="true"></i><span th:text="#{report.ess.charge}">충전</span></span><strong class="text-sm text-brand">32.0%</strong></div><p class="mt-1 text-xs text-slate-500">238 [[#{report.common.hours}]]</p></li>
+                            <li class="rounded-xl border border-emerald-100 bg-emerald-50/60 p-3"><div class="flex items-center justify-between gap-2"><span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-circle mr-1.5 text-[8px] text-emerald-500" aria-hidden="true"></i><span th:text="#{report.ess.discharge}">방전</span></span><strong class="text-sm text-emerald-700">29.7%</strong></div><p class="mt-1 text-xs text-slate-500">221 [[#{report.common.hours}]]</p></li>
+                            <li class="rounded-xl border border-slate-200 bg-slate-50 p-3"><div class="flex items-center justify-between gap-2"><span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-circle mr-1.5 text-[8px] text-slate-400" aria-hidden="true"></i><span th:text="#{report.ess.standby}">대기</span></span><strong class="text-sm text-slate-700">35.9%</strong></div><p class="mt-1 text-xs text-slate-500">267 [[#{report.common.hours}]]</p></li>
+                            <li class="rounded-xl border border-amber-100 bg-amber-50/60 p-3"><div class="flex items-center justify-between gap-2"><span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-circle mr-1.5 text-[8px] text-amber-500" aria-hidden="true"></i><span th:text="#{report.ess.inspection}">점검</span></span><strong class="text-sm text-amber-700">2.4%</strong></div><p class="mt-1 text-xs text-slate-500">18 [[#{report.common.hours}]]</p></li>
                         </ul>
                     </div>
                 </article>
@@ -75,58 +77,58 @@
             <section class="mt-4 grid items-stretch gap-4 xl:grid-cols-2">
                 <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                     <div>
-                        <h2 class="font-bold">주요 운전 요약</h2>
-                        <p class="mt-1 text-xs text-slate-500">피크 시간대와 충방전 운전 특성</p>
+                        <h2 class="font-bold" th:text="#{report.ess.operatingSummary}">주요 운전 요약</h2>
+                        <p class="mt-1 text-xs text-slate-500" th:text="#{report.ess.operatingSummarySubtitle}">피크 시간대와 충방전 운전 특성</p>
                     </div>
                     <div class="mt-4 grid gap-3 sm:grid-cols-3">
                         <div class="rounded-xl border border-blue-100 bg-blue-50/60 p-3">
-                            <p class="text-[11px] font-semibold text-brand">최대 충전 시간대</p>
+                            <p class="text-[11px] font-semibold text-brand" th:text="#{report.ess.peakChargeWindow}">최대 충전 시간대</p>
                             <p class="mt-1 text-lg font-extrabold text-slate-900">12:00~14:00</p>
-                            <p class="mt-1 text-xs text-slate-500">평균 2.32 MW</p>
+                            <p class="mt-1 text-xs text-slate-500" th:text="#{report.ess.average2_32Mw}">평균 2.32 MW</p>
                         </div>
                         <div class="rounded-xl border border-emerald-100 bg-emerald-50/60 p-3">
-                            <p class="text-[11px] font-semibold text-emerald-700">최대 방전 시간대</p>
+                            <p class="text-[11px] font-semibold text-emerald-700" th:text="#{report.ess.peakDischargeWindow}">최대 방전 시간대</p>
                             <p class="mt-1 text-lg font-extrabold text-slate-900">18:00~20:00</p>
-                            <p class="mt-1 text-xs text-slate-500">평균 2.51 MW</p>
+                            <p class="mt-1 text-xs text-slate-500" th:text="#{report.ess.average2_51Mw}">평균 2.51 MW</p>
                         </div>
                         <div class="rounded-xl border border-amber-100 bg-amber-50/60 p-3">
-                            <p class="text-[11px] font-semibold text-amber-700">SOC 변동 폭</p>
+                            <p class="text-[11px] font-semibold text-amber-700" th:text="#{report.ess.socRange}">SOC 변동 폭</p>
                             <p class="mt-1 text-lg font-extrabold text-slate-900">31.8 %p</p>
-                            <p class="mt-1 text-xs text-slate-500">최저 54.2 · 최고 86.0%</p>
+                            <p class="mt-1 text-xs text-slate-500" th:text="#{report.ess.socMinMax}">최저 54.2 · 최고 86.0%</p>
                         </div>
                     </div>
                     <div class="mt-3 rounded-xl bg-slate-50 p-3 text-xs leading-5 text-slate-600">
                         <i class="fa-solid fa-lightbulb mr-2 text-amber-500" aria-hidden="true"></i>
-                        태양광 잉여 전력이 집중되는 정오 시간대에 충전하고 최대 수요 시간대에 방전하는 패턴이 안정적으로 유지됐습니다. ESS-A-01의 환산 사이클이 평균보다 높아 열화 추세를 함께 점검해야 합니다.
+                        <span th:text="#{report.ess.operatingInsight}">태양광 잉여 전력이 집중되는 정오 시간대에 충전하고 최대 수요 시간대에 방전하는 패턴이 안정적으로 유지됐습니다. ESS-A-01의 환산 사이클이 평균보다 높아 열화 추세를 함께 점검해야 합니다.</span>
                     </div>
                 </article>
 
                 <article class="flex min-h-[255px] min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                     <div>
-                        <h2 class="font-bold">ESS별 충방전 기여도</h2>
-                        <p class="mt-1 text-xs text-slate-500">전체 충방전 처리량 기준 설비별 비중</p>
+                        <h2 class="font-bold" th:text="#{report.ess.contributionTitle}">ESS별 충방전 기여도</h2>
+                        <p class="mt-1 text-xs text-slate-500" th:text="#{report.ess.contributionSubtitle}">전체 충방전 처리량 기준 설비별 비중</p>
                     </div>
-                    <div id="essContributionChart" class="mt-3 min-h-40 flex-1" role="img" aria-label="ESS 설비별 충방전 처리량 기여도 차트"></div>
+                    <div id="essContributionChart" class="mt-3 min-h-40 flex-1" role="img" aria-label="ESS 설비별 충방전 처리량 기여도 차트" th:aria-label="#{report.ess.contributionChartLabel}"></div>
                 </article>
             </section>
 
             <section class="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <div class="flex flex-col gap-2 border-b border-slate-100 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <h2 class="font-bold">ESS 충방전 상세 목록 <span class="font-medium text-slate-400">(6)</span></h2>
-                        <p class="mt-0.5 text-xs text-slate-500">ESS별 에너지 처리량, 효율, SOC와 운전 상태를 확인합니다.</p>
+                        <h2 class="font-bold"><span th:text="#{report.ess.detailTitle}">ESS 충방전 상세 목록</span> <span class="font-medium text-slate-400">(6)</span></h2>
+                        <p class="mt-0.5 text-xs text-slate-500" th:text="#{report.ess.detailDescription}">ESS별 에너지 처리량, 효율, SOC와 운전 상태를 확인합니다.</p>
                     </div>
-                    <span class="text-xs text-slate-400">최종 집계 2026-05-31 23:59</span>
+                    <span class="text-xs text-slate-400" th:text="#{report.common.finalAggregation}">최종 집계 2026-05-31 23:59</span>
                 </div>
-                <div th:replace="~{components/common/data-table :: dataTable('ESS 충방전 상세 목록', 'min-w-[1200px]', ~{:: #essReportTableHead}, ~{:: #essReportTableBody})}">
-                    <th:block id="essReportTableHead"><tr><th class="px-3 py-3" scope="col">ESS ID</th><th class="px-3 py-3" scope="col">발전소</th><th class="px-3 py-3" scope="col">충전량</th><th class="px-3 py-3" scope="col">방전량</th><th class="px-3 py-3" scope="col">충방전 효율</th><th class="px-3 py-3" scope="col">평균 SOC</th><th class="px-3 py-3" scope="col">SOC 범위</th><th class="px-3 py-3" scope="col">환산 사이클</th><th class="px-3 py-3" scope="col">운전 상태</th><th class="px-3 py-3" scope="col">최종 업데이트</th></tr></th:block>
+                <div th:replace="~{components/common/data-table :: dataTable(#{report.ess.detailTitle}, 'min-w-[1200px]', ~{:: #essReportTableHead}, ~{:: #essReportTableBody})}">
+                    <th:block id="essReportTableHead"><tr><th class="px-3 py-3" scope="col">ESS ID</th><th class="px-3 py-3" scope="col">[[#{report.common.plant}]]</th><th class="px-3 py-3" scope="col">[[#{report.ess.chargeAmount}]]</th><th class="px-3 py-3" scope="col">[[#{report.ess.dischargeAmount}]]</th><th class="px-3 py-3" scope="col">[[#{report.ess.roundTripEfficiency}]]</th><th class="px-3 py-3" scope="col">[[#{report.ess.averageSoc}]]</th><th class="px-3 py-3" scope="col">[[#{report.ess.socRange}]]</th><th class="px-3 py-3" scope="col">[[#{report.ess.equivalentCycles}]]</th><th class="px-3 py-3" scope="col">[[#{report.ess.operatingStatus}]]</th><th class="px-3 py-3" scope="col">[[#{report.common.lastUpdated}]]</th></tr></th:block>
                     <th:block id="essReportTableBody">
-                        <tr><td class="px-3 py-3 font-bold text-brand">ESS-A-01</td><td>Plant A</td><td class="font-semibold">4.08 MWh</td><td class="font-semibold">3.70 MWh</td><td>90.7%</td><td>74.1%</td><td>55.3~88.4%</td><td>9.8회</td><td><span th:replace="~{components/common/badge :: statusBadge(label='방전', status='success', size='sm', icon=false)}"></span></td><td class="font-mono text-slate-500">05-31 23:59</td></tr>
-                        <tr><td class="px-3 py-3 font-bold text-brand">ESS-A-02</td><td>Plant A</td><td class="font-semibold">3.51 MWh</td><td class="font-semibold">3.18 MWh</td><td>90.6%</td><td>71.8%</td><td>53.9~86.0%</td><td>8.5회</td><td><span th:replace="~{components/common/badge :: statusBadge(label='대기', status='info', size='sm', icon=false)}"></span></td><td class="font-mono text-slate-500">05-31 23:59</td></tr>
-                        <tr><td class="px-3 py-3 font-bold text-brand">ESS-B-01</td><td>Plant B</td><td class="font-semibold">2.76 MWh</td><td class="font-semibold">2.52 MWh</td><td>91.3%</td><td>73.6%</td><td>57.1~87.6%</td><td>6.7회</td><td><span th:replace="~{components/common/badge :: statusBadge(label='충전', status='info', size='sm', icon=false)}"></span></td><td class="font-mono text-slate-500">05-31 23:58</td></tr>
-                        <tr><td class="px-3 py-3 font-bold text-brand">ESS-C-01</td><td>Plant C</td><td class="font-semibold">1.82 MWh</td><td class="font-semibold">1.65 MWh</td><td>90.8%</td><td>70.9%</td><td>54.2~84.7%</td><td>4.4회</td><td><span th:replace="~{components/common/badge :: statusBadge(label='대기', status='info', size='sm', icon=false)}"></span></td><td class="font-mono text-slate-500">05-31 23:58</td></tr>
-                        <tr><td class="px-3 py-3 font-bold text-brand">ESS-D-01</td><td>Plant D</td><td class="font-semibold">0.39 MWh</td><td class="font-semibold">0.36 MWh</td><td class="font-semibold text-amber-600">89.8%</td><td>69.7%</td><td>58.4~82.1%</td><td>1.0회</td><td><span th:replace="~{components/common/badge :: statusBadge(label='점검', status='warning', size='sm', icon=false)}"></span></td><td class="font-mono text-slate-500">05-31 23:57</td></tr>
-                        <tr><td class="px-3 py-3 font-bold text-brand">ESS-D-02</td><td>Plant D</td><td class="font-semibold">0.24 MWh</td><td class="font-semibold">0.19 MWh</td><td class="font-semibold text-rose-600">87.9%</td><td>68.3%</td><td>61.2~76.8%</td><td>0.6회</td><td><span th:replace="~{components/common/badge :: statusBadge(label='주의', status='warning', size='sm', icon=false)}"></span></td><td class="font-mono text-slate-500">05-31 23:56</td></tr>
+                        <tr><td class="px-3 py-3 font-bold text-brand">ESS-A-01</td><td>Plant A</td><td class="font-semibold">4.08 MWh</td><td class="font-semibold">3.70 MWh</td><td>90.7%</td><td>74.1%</td><td>55.3~88.4%</td><td>9.8 [[#{report.common.cycles}]]</td><td><span th:replace="~{components/common/badge :: statusBadge(label=#{report.ess.discharge}, status='success', size='sm', icon=false)}"></span></td><td class="font-mono text-slate-500">05-31 23:59</td></tr>
+                        <tr><td class="px-3 py-3 font-bold text-brand">ESS-A-02</td><td>Plant A</td><td class="font-semibold">3.51 MWh</td><td class="font-semibold">3.18 MWh</td><td>90.6%</td><td>71.8%</td><td>53.9~86.0%</td><td>8.5 [[#{report.common.cycles}]]</td><td><span th:replace="~{components/common/badge :: statusBadge(label=#{report.ess.standby}, status='info', size='sm', icon=false)}"></span></td><td class="font-mono text-slate-500">05-31 23:59</td></tr>
+                        <tr><td class="px-3 py-3 font-bold text-brand">ESS-B-01</td><td>Plant B</td><td class="font-semibold">2.76 MWh</td><td class="font-semibold">2.52 MWh</td><td>91.3%</td><td>73.6%</td><td>57.1~87.6%</td><td>6.7 [[#{report.common.cycles}]]</td><td><span th:replace="~{components/common/badge :: statusBadge(label=#{report.ess.charge}, status='info', size='sm', icon=false)}"></span></td><td class="font-mono text-slate-500">05-31 23:58</td></tr>
+                        <tr><td class="px-3 py-3 font-bold text-brand">ESS-C-01</td><td>Plant C</td><td class="font-semibold">1.82 MWh</td><td class="font-semibold">1.65 MWh</td><td>90.8%</td><td>70.9%</td><td>54.2~84.7%</td><td>4.4 [[#{report.common.cycles}]]</td><td><span th:replace="~{components/common/badge :: statusBadge(label=#{report.ess.standby}, status='info', size='sm', icon=false)}"></span></td><td class="font-mono text-slate-500">05-31 23:58</td></tr>
+                        <tr><td class="px-3 py-3 font-bold text-brand">ESS-D-01</td><td>Plant D</td><td class="font-semibold">0.39 MWh</td><td class="font-semibold">0.36 MWh</td><td class="font-semibold text-amber-600">89.8%</td><td>69.7%</td><td>58.4~82.1%</td><td>1.0 [[#{report.common.cycles}]]</td><td><span th:replace="~{components/common/badge :: statusBadge(label=#{report.ess.inspection}, status='warning', size='sm', icon=false)}"></span></td><td class="font-mono text-slate-500">05-31 23:57</td></tr>
+                        <tr><td class="px-3 py-3 font-bold text-brand">ESS-D-02</td><td>Plant D</td><td class="font-semibold">0.24 MWh</td><td class="font-semibold">0.19 MWh</td><td class="font-semibold text-rose-600">87.9%</td><td>68.3%</td><td>61.2~76.8%</td><td>0.6 [[#{report.common.cycles}]]</td><td><span th:replace="~{components/common/badge :: statusBadge(label=#{report.common.attention}, status='warning', size='sm', icon=false)}"></span></td><td class="font-mono text-slate-500">05-31 23:56</td></tr>
                     </th:block>
                 </div>
             </section>

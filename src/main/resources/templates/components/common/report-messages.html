@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="reportMessages" id="reportMessages" hidden
+     th:attr="data-day-suffix=#{report.chart.daySuffix},
+              data-actual-generation=#{report.generation.actualGeneration},
+              data-target-generation=#{report.generation.targetGeneration},
+              data-previous-month-generation=#{report.generation.previousMonthGeneration},
+              data-power-meter=#{report.common.powerMeter},
+              data-environment-module=#{report.common.environmentModule},
+              data-combiner-box=#{report.common.combinerBox},
+              data-efficiency-availability=#{report.performance.efficiencyAvailability},
+              data-temperature=#{report.performance.temperature},
+              data-average-efficiency=#{report.performance.averageEfficiency},
+              data-availability=#{report.performance.availability},
+              data-average-temperature=#{report.performance.averageTemperature},
+              data-count-unit=#{report.common.units},
+              data-total-equipment=#{report.performance.totalEquipment},
+              data-status-normal=#{report.common.normal},
+              data-status-attention=#{report.common.attention},
+              data-status-fault=#{report.common.fault},
+              data-status-inspection=#{report.common.underInspection},
+              data-energy=#{report.ess.energy},
+              data-charge-amount=#{report.ess.chargeAmount},
+              data-discharge-amount=#{report.ess.dischargeAmount},
+              data-average-soc=#{report.ess.averageSoc},
+              data-hour-unit=#{report.common.hours},
+              data-total-operating-hours=#{report.ess.totalOperatingHours},
+              data-charge=#{report.ess.charge},
+              data-discharge=#{report.ess.discharge},
+              data-standby=#{report.ess.standby},
+              data-inspection=#{report.ess.inspection},
+              data-other=#{report.common.other},
+              data-occurrence-count=#{report.events.occurrenceCount},
+              data-total-events=#{report.events.totalEvents},
+              data-event-count-unit=#{report.common.cases},
+              data-event-fault=#{report.events.fault},
+              data-event-warning=#{report.events.warning},
+              data-event-information=#{report.events.information},
+              data-inverter=#{report.common.inverter}"></div>
+</body>
+</html>

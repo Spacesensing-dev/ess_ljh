@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="발전소별 발전량, 목표 달성률, 성능비 및 발전 기여도를 조회하고 보고서로 내려받습니다.">
-    <title>발전량 보고서 | ESS 모니터링</title>
+    <link rel="icon" type="image/x-icon" th:href="@{/assets/images/favicon/favicon.ico}" href="/assets/images/favicon/favicon.ico">
+    <meta name="description" content="Analyze generation, target achievement, performance ratio, and plant contribution." th:content="#{report.generation.metaDescription}">
+    <title th:text="#{report.generation.title}">발전량 보고서 | ESS 모니터링</title>
     <link rel="stylesheet" th:href="@{/assets/vendor/fontawesome/css/fontawesome.min.css}" href="/assets/vendor/fontawesome/css/fontawesome.min.css">
     <link rel="stylesheet" th:href="@{/assets/vendor/fontawesome/css/solid.min.css}" href="/assets/vendor/fontawesome/css/solid.min.css">
     <link rel="stylesheet" th:href="@{/assets/css/app.css}" href="/assets/css/app.css">
@@ -19,51 +20,52 @@
     <div class="flex min-h-0 flex-1 items-stretch overflow-hidden">
         <aside th:replace="~{components/common/sidebar :: sidebar('report')}"></aside>
         <main class="monitoring-compact min-h-0 min-w-0 flex-1 overflow-y-auto px-5 pb-5 pt-20 sm:px-8 sm:pb-8 sm:pt-20 lg:p-5">
+            <div th:replace="~{components/common/report-messages :: reportMessages}"></div>
             <header class="mb-4 flex flex-col gap-3 xl:flex-row xl:items-end xl:justify-between">
-                <div th:replace="~{components/common/page-heading :: pageHeading('보고서', '발전량 보고서', '기간별 발전 성과와 목표 달성률, 발전소별 기여도를 분석하고 보고서로 내려받습니다.')}"></div>
-                <span th:replace="~{components/common/badge :: statusBadge(label='2026년 5월 기준', status='info', size='md', icon=true)}"></span>
+                <div th:replace="~{components/common/page-heading :: pageHeading(#{report.common.section}, #{report.generation.heading}, #{report.generation.description})}"></div>
+                <span th:replace="~{components/common/badge :: statusBadge(label=#{report.common.asOfMay2026}, status='info', size='md', icon=true)}"></span>
             </header>
 
-            <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" aria-label="발전량 보고서 조회 조건">
+            <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" aria-label="발전량 보고서 조회 조건" th:aria-label="#{report.generation.filtersLabel}">
                 <div class="grid items-end gap-3 md:grid-cols-2 xl:grid-cols-[minmax(260px,1.4fr)_minmax(130px,.7fr)_minmax(120px,.65fr)_minmax(145px,.75fr)_minmax(180px,1fr)_auto_auto_auto]">
-                    <div th:replace="~{components/common/form-control :: dateRangeField(label='조회 기간', startName='generationStartDate', startValue='2026-05-01', endName='generationEndDate', endValue='2026-05-31')}"></div>
-                    <div th:replace="~{components/common/form-control :: selectField(label='발전소', name='generationPlant', options=${generationPlantOptions}, selected='전체 발전소')}"></div>
-                    <div th:replace="~{components/common/form-control :: selectField(label='집계 단위', name='generationPeriod', options=${generationPeriodOptions}, selected='월간')}"></div>
-                    <div th:replace="~{components/common/form-control :: selectField(label='비교 기준', name='generationComparison', options=${generationComparisonOptions}, selected='전체 비교')}"></div>
-                    <div th:replace="~{components/common/form-control :: textField(label='검색', name='generationKeyword', placeholder='발전소명 검색', value='', icon=true)}"></div>
-                    <button th:replace="~{components/common/action-button :: actionButton(label='새로 고침', variant='secondary', icon='fa-rotate-right', compact=true, disabled=false)}"></button>
-                    <button th:replace="~{components/common/pdf-download-button :: pdfDownloadButton('PDF 다운로드')}"></button>
-                    <button th:replace="~{components/common/excel-download-button :: excelDownloadButton('엑셀 다운로드')}"></button>
+                    <div th:replace="~{components/common/form-control :: dateRangeField(label=#{report.common.dateRange}, startName='generationStartDate', startValue='2026-05-01', endName='generationEndDate', endValue='2026-05-31')}"></div>
+                    <div th:replace="~{components/common/form-control :: selectField(label=#{report.common.plant}, name='generationPlant', options=${generationPlantOptions}, selected=#{report.common.allPlants})}"></div>
+                    <div th:replace="~{components/common/form-control :: selectField(label=#{report.common.aggregationPeriod}, name='generationPeriod', options=${generationPeriodOptions}, selected=#{report.common.monthly})}"></div>
+                    <div th:replace="~{components/common/form-control :: selectField(label=#{report.generation.comparisonBasis}, name='generationComparison', options=${generationComparisonOptions}, selected=#{report.generation.allComparisons})}"></div>
+                    <div th:replace="~{components/common/form-control :: textField(label=#{report.common.search}, name='generationKeyword', placeholder=#{report.generation.searchPlaceholder}, value='', icon=true)}"></div>
+                    <button th:replace="~{components/common/action-button :: actionButton(label=#{report.common.refresh}, variant='secondary', icon='fa-rotate-right', compact=true, disabled=false)}"></button>
+                    <button th:replace="~{components/common/pdf-download-button :: pdfDownloadButton(#{report.common.downloadPdf})}"></button>
+                    <button th:replace="~{components/common/excel-download-button :: excelDownloadButton(#{report.common.downloadExcel})}"></button>
                 </div>
             </section>
 
-            <section class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6" aria-label="발전량 핵심 지표">
-                <article th:replace="~{components/common/metric-card :: metricCard('월간 발전량', '24.5', 'MWh', 'fa-solid fa-gauge-high', 'bg-blue-50 text-brand', '목표 24.9 MWh 대비')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('일 평균 발전량', '0.79', 'MWh', 'fa-solid fa-chart-column', 'bg-emerald-50 text-emerald-600', '가동일 31일 기준')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('목표 달성률', '98.5', '%', 'fa-solid fa-bolt', 'bg-orange-50 text-orange-600', '전월 대비 +1.2%p')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('평균 PR', '97.8', '%', 'fa-solid fa-chart-simple', 'bg-violet-50 text-violet-600', '목표 PR 97.0%')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('예상 수익', '3,250,000', '원', 'fa-solid fa-coins', 'bg-amber-50 text-amber-600', 'SMP·REC 추정 합계')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('CO₂ 절감', '14.2', 'tCO₂', 'fa-solid fa-leaf', 'bg-teal-50 text-teal-600', '화석연료 발전 대비')}"></article>
+            <section class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6" aria-label="발전량 핵심 지표" th:aria-label="#{report.generation.metricsLabel}">
+                <article th:replace="~{components/common/metric-card :: metricCard(#{report.generation.monthlyGeneration}, '24.5', 'MWh', 'fa-solid fa-gauge-high', 'bg-blue-50 text-brand', #{report.generation.vsTarget24_9})}"></article>
+                <article th:replace="~{components/common/metric-card :: metricCard(#{report.generation.dailyAverageGeneration}, '0.79', 'MWh', 'fa-solid fa-chart-column', 'bg-emerald-50 text-emerald-600', #{report.generation.basedOn31OperatingDays})}"></article>
+                <article th:replace="~{components/common/metric-card :: metricCard(#{report.generation.targetAchievementRate}, '98.5', '%', 'fa-solid fa-bolt', 'bg-orange-50 text-orange-600', #{report.generation.up1_2PpFromPreviousMonth})}"></article>
+                <article th:replace="~{components/common/metric-card :: metricCard(#{report.generation.averagePr}, '97.8', '%', 'fa-solid fa-chart-simple', 'bg-violet-50 text-violet-600', #{report.generation.targetPr97})}"></article>
+                <article th:replace="~{components/common/metric-card :: metricCard(#{report.generation.estimatedRevenue}, '3,250,000', #{report.common.currencyWon}, 'fa-solid fa-coins', 'bg-amber-50 text-amber-600', #{report.generation.estimatedSmpRecTotal})}"></article>
+                <article th:replace="~{components/common/metric-card :: metricCard(#{report.generation.co2Reduction}, '14.2', 'tCO₂', 'fa-solid fa-leaf', 'bg-teal-50 text-teal-600', #{report.generation.vsFossilFuelGeneration})}"></article>
             </section>
 
             <section class="mt-4 grid items-stretch gap-4 2xl:grid-cols-[minmax(0,1fr)_400px]">
                 <article class="flex min-h-[390px] min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                     <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                        <div><h2 class="font-bold">일별 발전량 추이</h2><p class="mt-1 text-xs text-slate-500">2026년 5월 · 단위: MWh</p></div>
-                        <div class="flex flex-wrap gap-3 text-[11px] font-semibold text-slate-500"><span><i class="fa-solid fa-square mr-1 text-brand" aria-hidden="true"></i>실제 발전량</span><span><i class="fa-solid fa-minus mr-1 text-emerald-500" aria-hidden="true"></i>목표 발전량</span><span><i class="fa-solid fa-minus mr-1 text-slate-400" aria-hidden="true"></i>전월 발전량</span></div>
+                        <div><h2 class="font-bold" th:text="#{report.generation.dailyTrend}">일별 발전량 추이</h2><p class="mt-1 text-xs text-slate-500" th:text="#{report.generation.may2026UnitMwh}">2026년 5월 · 단위: MWh</p></div>
+                        <div class="flex flex-wrap gap-3 text-[11px] font-semibold text-slate-500"><span><i class="fa-solid fa-square mr-1 text-brand" aria-hidden="true"></i><span th:text="#{report.generation.actualGeneration}">실제 발전량</span></span><span><i class="fa-solid fa-minus mr-1 text-emerald-500" aria-hidden="true"></i><span th:text="#{report.generation.targetGeneration}">목표 발전량</span></span><span><i class="fa-solid fa-minus mr-1 text-slate-400" aria-hidden="true"></i><span th:text="#{report.generation.previousMonthGeneration}">전월 발전량</span></span></div>
                     </div>
-                    <div id="generationTrendChart" class="mt-3 min-h-72 flex-1" role="img" aria-label="5월 일별 실제 발전량, 목표 발전량, 전월 발전량 추이 차트"></div>
+                    <div id="generationTrendChart" class="mt-3 min-h-72 flex-1" role="img" aria-label="5월 일별 실제 발전량, 목표 발전량, 전월 발전량 추이 차트" th:aria-label="#{report.generation.trendChartLabel}"></div>
                 </article>
 
                 <article class="flex min-h-[390px] flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                    <div><h2 class="font-bold">발전소별 발전 기여도</h2><p class="mt-1 text-xs text-slate-500">월간 총 발전량 24.5 MWh 기준</p></div>
-                    <div id="generationContributionChart" class="mt-2 min-h-56 flex-1" role="img" aria-label="발전소별 월간 발전량 기여도 도넛 차트"></div>
+                    <div><h2 class="font-bold" th:text="#{report.generation.contributionTitle}">발전소별 발전 기여도</h2><p class="mt-1 text-xs text-slate-500" th:text="#{report.generation.contributionSubtitle}">월간 총 발전량 24.5 MWh 기준</p></div>
+                    <div id="generationContributionChart" class="mt-2 min-h-56 flex-1" role="img" aria-label="발전소별 월간 발전량 기여도 도넛 차트" th:aria-label="#{report.generation.contributionChartLabel}"></div>
                     <div class="mt-3 border-t border-slate-100 pt-3">
-                        <h3 class="text-xs font-bold text-slate-700"><i class="fa-solid fa-wand-magic-sparkles mr-1.5 text-amber-500" aria-hidden="true"></i>발전량 인사이트</h3>
+                        <h3 class="text-xs font-bold text-slate-700"><i class="fa-solid fa-wand-magic-sparkles mr-1.5 text-amber-500" aria-hidden="true"></i><span th:text="#{report.generation.insights}">발전량 인사이트</span></h3>
                         <ul class="mt-2 space-y-1.5 text-xs text-slate-500">
-                            <li><i class="fa-solid fa-arrow-trend-up mr-2 text-brand" aria-hidden="true"></i>Plant A가 전체 발전량의 <strong class="text-slate-700">38.0%</strong> 기여</li>
-                            <li><i class="fa-solid fa-calendar-check mr-2 text-emerald-500" aria-hidden="true"></i>5월 18일 최대 발전량 <strong class="text-slate-700">1.16 MWh</strong></li>
-                            <li><i class="fa-solid fa-triangle-exclamation mr-2 text-amber-500" aria-hidden="true"></i>Plant D 목표 달성률 및 PR 점검 필요</li>
+                            <li><i class="fa-solid fa-arrow-trend-up mr-2 text-brand" aria-hidden="true"></i>[[#{report.generation.insightPlantAPrefix}]] <strong class="text-slate-700">38.0%</strong> [[#{report.generation.insightContributionSuffix}]]</li>
+                            <li><i class="fa-solid fa-calendar-check mr-2 text-emerald-500" aria-hidden="true"></i>[[#{report.generation.insightPeakPrefix}]] <strong class="text-slate-700">1.16 MWh</strong></li>
+                            <li><i class="fa-solid fa-triangle-exclamation mr-2 text-amber-500" aria-hidden="true"></i><span th:text="#{report.generation.insightPlantD}">Plant D 목표 달성률 및 PR 점검 필요</span></li>
                         </ul>
                     </div>
                 </article>
@@ -71,17 +73,17 @@
 
             <section class="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <div class="flex flex-col gap-2 border-b border-slate-100 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
-                    <div><h2 class="font-bold">발전량 상세 목록 <span class="font-medium text-slate-400">(5)</span></h2><p class="mt-0.5 text-xs text-slate-500">발전소별 월간 발전 성과와 목표 달성 상태를 비교합니다.</p></div>
-                    <span class="text-xs text-slate-400">최종 집계 2026-05-31 23:59</span>
+                    <div><h2 class="font-bold"><span th:text="#{report.generation.detailTitle}">발전량 상세 목록</span> <span class="font-medium text-slate-400">(5)</span></h2><p class="mt-0.5 text-xs text-slate-500" th:text="#{report.generation.detailDescription}">발전소별 월간 발전 성과와 목표 달성 상태를 비교합니다.</p></div>
+                    <span class="text-xs text-slate-400" th:text="#{report.common.finalAggregation}">최종 집계 2026-05-31 23:59</span>
                 </div>
-                <div th:replace="~{components/common/data-table :: dataTable('발전소별 발전량 상세 목록', 'min-w-[1100px]', ~{:: #generationTableHead}, ~{:: #generationTableBody})}">
-                    <th:block id="generationTableHead"><tr><th class="px-3 py-3" scope="col">발전소명</th><th class="px-3 py-3" scope="col">지역</th><th class="px-3 py-3" scope="col">설비 용량</th><th class="px-3 py-3" scope="col">금일 발전량</th><th class="px-3 py-3" scope="col">월간 발전량</th><th class="px-3 py-3" scope="col">누적 발전량</th><th class="px-3 py-3" scope="col">PR</th><th class="px-3 py-3" scope="col">목표 달성률</th><th class="px-3 py-3" scope="col">상태</th><th class="px-3 py-3" scope="col">최종 업데이트</th></tr></th:block>
+                <div th:replace="~{components/common/data-table :: dataTable(#{report.generation.tableLabel}, 'min-w-[1100px]', ~{:: #generationTableHead}, ~{:: #generationTableBody})}">
+                    <th:block id="generationTableHead"><tr><th class="px-3 py-3" scope="col">[[#{report.generation.plantName}]]</th><th class="px-3 py-3" scope="col">[[#{report.common.region}]]</th><th class="px-3 py-3" scope="col">[[#{report.generation.installedCapacity}]]</th><th class="px-3 py-3" scope="col">[[#{report.generation.todayGeneration}]]</th><th class="px-3 py-3" scope="col">[[#{report.generation.monthlyGeneration}]]</th><th class="px-3 py-3" scope="col">[[#{report.generation.cumulativeGeneration}]]</th><th class="px-3 py-3" scope="col">PR</th><th class="px-3 py-3" scope="col">[[#{report.generation.targetAchievementRate}]]</th><th class="px-3 py-3" scope="col">[[#{report.common.status}]]</th><th class="px-3 py-3" scope="col">[[#{report.common.lastUpdated}]]</th></tr></th:block>
                     <th:block id="generationTableBody">
-                        <tr><td class="px-3 py-3 font-bold text-brand">Plant A</td><td>전라남도 나주시</td><td>1.2 MWp</td><td class="font-semibold">0.82 MWh</td><td class="font-bold">9.31 MWh</td><td>124.65 MWh</td><td>98.6%</td><td>98.4%</td><td><span th:replace="~{components/common/badge :: statusBadge(label='정상', status='success', size='sm', icon=false)}"></span></td><td class="font-mono text-slate-500">05-31 23:59</td></tr>
-                        <tr><td class="px-3 py-3 font-bold text-brand">Plant B</td><td>경기도 평택시</td><td>1.0 MWp</td><td class="font-semibold">0.54 MWh</td><td class="font-bold">6.37 MWh</td><td>98.21 MWh</td><td>97.2%</td><td>97.1%</td><td><span th:replace="~{components/common/badge :: statusBadge(label='정상', status='success', size='sm', icon=false)}"></span></td><td class="font-mono text-slate-500">05-31 23:59</td></tr>
-                        <tr><td class="px-3 py-3 font-bold text-brand">Plant C</td><td>충청북도 음성군</td><td>0.8 MWp</td><td class="font-semibold">0.38 MWh</td><td class="font-bold">4.90 MWh</td><td>76.12 MWh</td><td>96.9%</td><td>95.8%</td><td><span th:replace="~{components/common/badge :: statusBadge(label='정상', status='success', size='sm', icon=false)}"></span></td><td class="font-mono text-slate-500">05-31 23:58</td></tr>
-                        <tr><td class="px-3 py-3 font-bold text-brand">Plant D</td><td>경상북도 경산시</td><td>0.6 MWp</td><td class="font-semibold">0.29 MWh</td><td class="font-bold">3.92 MWh</td><td>58.77 MWh</td><td class="font-semibold text-amber-600">95.4%</td><td class="font-semibold text-amber-600">96.0%</td><td><span th:replace="~{components/common/badge :: statusBadge(label='주의', status='warning', size='sm', icon=false)}"></span></td><td class="font-mono text-slate-500">05-31 23:58</td></tr>
-                        <tr><td class="px-3 py-3 font-bold text-brand">Plant E</td><td>강원특별자치도 홍천군</td><td>0.5 MWp</td><td class="font-semibold">0.21 MWh</td><td class="font-bold">2.00 MWh</td><td>32.48 MWh</td><td>94.1%</td><td>93.0%</td><td><span th:replace="~{components/common/badge :: statusBadge(label='정상', status='success', size='sm', icon=false)}"></span></td><td class="font-mono text-slate-500">05-31 23:57</td></tr>
+                        <tr><td class="px-3 py-3 font-bold text-brand">Plant A</td><td>[[#{report.location.naju}]]</td><td>1.2 MWp</td><td class="font-semibold">0.82 MWh</td><td class="font-bold">9.31 MWh</td><td>124.65 MWh</td><td>98.6%</td><td>98.4%</td><td><span th:replace="~{components/common/badge :: statusBadge(label=#{report.common.normal}, status='success', size='sm', icon=false)}"></span></td><td class="font-mono text-slate-500">05-31 23:59</td></tr>
+                        <tr><td class="px-3 py-3 font-bold text-brand">Plant B</td><td>[[#{report.location.pyeongtaek}]]</td><td>1.0 MWp</td><td class="font-semibold">0.54 MWh</td><td class="font-bold">6.37 MWh</td><td>98.21 MWh</td><td>97.2%</td><td>97.1%</td><td><span th:replace="~{components/common/badge :: statusBadge(label=#{report.common.normal}, status='success', size='sm', icon=false)}"></span></td><td class="font-mono text-slate-500">05-31 23:59</td></tr>
+                        <tr><td class="px-3 py-3 font-bold text-brand">Plant C</td><td>[[#{report.location.eumseong}]]</td><td>0.8 MWp</td><td class="font-semibold">0.38 MWh</td><td class="font-bold">4.90 MWh</td><td>76.12 MWh</td><td>96.9%</td><td>95.8%</td><td><span th:replace="~{components/common/badge :: statusBadge(label=#{report.common.normal}, status='success', size='sm', icon=false)}"></span></td><td class="font-mono text-slate-500">05-31 23:58</td></tr>
+                        <tr><td class="px-3 py-3 font-bold text-brand">Plant D</td><td>[[#{report.location.gyeongsan}]]</td><td>0.6 MWp</td><td class="font-semibold">0.29 MWh</td><td class="font-bold">3.92 MWh</td><td>58.77 MWh</td><td class="font-semibold text-amber-600">95.4%</td><td class="font-semibold text-amber-600">96.0%</td><td><span th:replace="~{components/common/badge :: statusBadge(label=#{report.common.attention}, status='warning', size='sm', icon=false)}"></span></td><td class="font-mono text-slate-500">05-31 23:58</td></tr>
+                        <tr><td class="px-3 py-3 font-bold text-brand">Plant E</td><td>[[#{report.location.hongcheon}]]</td><td>0.5 MWp</td><td class="font-semibold">0.21 MWh</td><td class="font-bold">2.00 MWh</td><td>32.48 MWh</td><td>94.1%</td><td>93.0%</td><td><span th:replace="~{components/common/badge :: statusBadge(label=#{report.common.normal}, status='success', size='sm', icon=false)}"></span></td><td class="font-mono text-slate-500">05-31 23:57</td></tr>
                     </th:block>
                 </div>
             </section>
