@@ -1,6 +1,10 @@
 (() => {
     const buttonBase = 'grid size-8 place-items-center rounded-lg border text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40';
 
+    function formatMessage(template, values) {
+        return Object.entries(values).reduce((result, [key, value]) => result.replaceAll(`{${key}}`, value), template);
+    }
+
     function renderPagination(container) {
         const section = container.closest('[data-demo-paginated-table]');
         if (!section) return;
@@ -34,12 +38,16 @@
         const start = rows.length ? (page - 1) * pageSize + 1 : 0;
         const end = Math.min(page * pageSize, rows.length);
         const pages = Array.from({ length: pageCount }, (_, index) => index + 1);
+        const labels = section.closest('main')?.dataset || {};
+        const summary = formatMessage(labels.paginationSummary || '로컬 데모 {count}건 · {start}–{end} 표시', {count: rows.length, start, end});
+        const paginationLabel = formatMessage(labels.paginationLabel || '{label} 페이지', {label: section.dataset.paginationLabel || '데이터 목록'});
+        const pageNumber = number => formatMessage(labels.pageNumber || '{page}페이지', {page: number});
         container.innerHTML = `
-            <span>로컬 데모 ${rows.length}건 · ${start}–${end} 표시</span>
-            <nav class="flex items-center gap-1" aria-label="${section.dataset.paginationLabel || '데이터 목록'} 페이지">
-                <button class="${buttonBase} ${page === 1 ? 'border-slate-200 text-slate-300' : 'border-slate-200 text-slate-600 hover:border-brand hover:text-brand'}" type="button" data-page-action="previous" aria-label="이전 페이지" ${page === 1 ? 'disabled' : ''}><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
-                ${pages.map(number => `<button class="${buttonBase} ${number === page ? 'border-brand bg-brand text-white' : 'border-slate-200 text-slate-600 hover:border-brand hover:text-brand'}" type="button" data-page-number="${number}" ${number === page ? 'aria-current="page"' : ''} aria-label="${number}페이지">${number}</button>`).join('')}
-                <button class="${buttonBase} ${page === pageCount ? 'border-slate-200 text-slate-300' : 'border-slate-200 text-slate-600 hover:border-brand hover:text-brand'}" type="button" data-page-action="next" aria-label="다음 페이지" ${page === pageCount ? 'disabled' : ''}><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+            <span>${summary}</span>
+            <nav class="flex items-center gap-1" aria-label="${paginationLabel}">
+                <button class="${buttonBase} ${page === 1 ? 'border-slate-200 text-slate-300' : 'border-slate-200 text-slate-600 hover:border-brand hover:text-brand'}" type="button" data-page-action="previous" aria-label="${labels.previousPage || '이전 페이지'}" ${page === 1 ? 'disabled' : ''}><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+                ${pages.map(number => `<button class="${buttonBase} ${number === page ? 'border-brand bg-brand text-white' : 'border-slate-200 text-slate-600 hover:border-brand hover:text-brand'}" type="button" data-page-number="${number}" ${number === page ? 'aria-current="page"' : ''} aria-label="${pageNumber(number)}">${number}</button>`).join('')}
+                <button class="${buttonBase} ${page === pageCount ? 'border-slate-200 text-slate-300' : 'border-slate-200 text-slate-600 hover:border-brand hover:text-brand'}" type="button" data-page-action="next" aria-label="${labels.nextPage || '다음 페이지'}" ${page === pageCount ? 'disabled' : ''}><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
             </nav>`;
     }
 
@@ -98,16 +106,17 @@
 
     function showEnvironmentLocationDrawer(trigger) {
         const root = document.getElementById('environmentLocationDrawer');
-        if (!root || !window.AppDrawer) return;
+        const page = document.getElementById('environmentPage');
+        if (!root || !page || !window.AppDrawer) return;
         const selectedId = document.querySelector('input[name="environmentSelection"]:checked')?.closest('tr')?.cells[1]?.textContent.trim()
-            || Array.from(document.querySelectorAll('h2')).find(node => node.textContent.includes('선택 센서 상세'))?.parentElement?.querySelector('strong')?.textContent.trim()
+            || page.querySelector('[data-environment-detail-header] strong')?.textContent.trim()
             || 'ENV-001';
         const suffix = Number(selectedId.match(/\d+/)?.[0] || 1);
-        const zones = ['A구역 · 스트링 3 인근', 'B구역 · PCS동 남측', '옥상 · 기상 관측대'];
+        const zones = [page.dataset.zoneA, page.dataset.zoneB, page.dataset.zoneRoof];
         root.querySelector('[data-environment-drawer-id]').textContent = selectedId;
         root.querySelector('[data-environment-drawer-zone]').textContent = zones[(suffix - 1) % zones.length];
         root.querySelector('[data-environment-drawer-coordinates]').textContent = `${(35.12345 + suffix * 0.00031).toFixed(5)}, ${(128.56789 + suffix * 0.00027).toFixed(5)}`;
-        root.querySelector('[data-environment-drawer-status]').textContent = suffix % 6 === 0 ? '점검 필요' : '정상';
+        root.querySelector('[data-environment-drawer-status]').textContent = suffix % 6 === 0 ? page.dataset.inspectionRequired : page.dataset.normal;
         root.querySelector('[data-environment-drawer-status]').className = suffix % 6 === 0 ? 'font-bold text-amber-600' : 'font-bold text-emerald-600';
 
         window.AppDrawer.open('environmentLocationDrawer', trigger);
@@ -141,7 +150,7 @@
         document.querySelectorAll('button').forEach(button => {
             const label = button.textContent.trim();
             if (button.dataset.secondaryActionBound || button.dataset.anomalyOpen) return;
-            if (!/더보기|전체 보기|자세히 보기|위치 보기|갤러리 보기/.test(label)) return;
+            if (!/더보기|전체 보기|자세히 보기|위치 보기|갤러리 보기|View More|View All|View Details|View Location|View Gallery/i.test(label) && !button.dataset.environmentLocationOpen) return;
             button.dataset.secondaryActionBound = 'true';
             button.classList.add('focus-visible:outline-none', 'focus-visible:ring-2', 'focus-visible:ring-brand/40');
 
@@ -155,7 +164,7 @@
                     ]);
                     return;
                 }
-                if (path === '/equipment/environment' && (label.includes('위치') || cardTitle.includes('센서 위치도'))) {
+                if (path === '/equipment/environment' && button.dataset.environmentLocationOpen !== undefined) {
                     showEnvironmentLocationDrawer(button);
                     return;
                 }
@@ -221,15 +230,18 @@
 
     window.initializeCombinerSelection = () => {
         if (window.location.pathname !== '/equipment/communications') return;
-        const table = Array.from(document.querySelectorAll('table')).find(item => item.querySelector('caption')?.textContent.includes('접속반 목록'));
+        const page = document.getElementById('communicationsPage');
+        const table = page?.querySelector('[data-combiner-sort]')?.closest('section')?.querySelector('table');
         const rows = Array.from(table?.querySelectorAll('tbody > tr') || []);
-        const detailHeader = Array.from(document.querySelectorAll('h2')).find(node => node.textContent.includes('선택된 접속반 상세'))?.parentElement;
+        const detailHeader = page?.querySelector('[data-combiner-detail-title]')?.parentElement;
         rows.forEach((row, index) => {
             const cell = row.cells[0];
             if (!cell) return;
             let radio = cell.querySelector('input[type="radio"]');
             if (!radio) {
-                cell.innerHTML = `<label class="grid place-items-center"><input class="size-4 accent-[#346FB2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40" type="radio" name="combinerSelection" aria-label="${row.cells[2].textContent.trim()} 선택" ${index === 0 ? 'checked' : ''}></label>`;
+                const name = row.cells[2].textContent.trim();
+                const ariaLabel = (page?.dataset.selectCombiner || 'Select {name}').replace('{name}', name);
+                cell.innerHTML = `<label class="grid place-items-center"><input class="size-4 accent-[#346FB2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40" type="radio" name="combinerSelection" aria-label="${ariaLabel}" ${index === 0 ? 'checked' : ''}></label>`;
                 radio = cell.querySelector('input');
             }
             if (radio.dataset.bound) return;
@@ -246,7 +258,7 @@
         });
         initializeTableRadioRows(table);
 
-        const sortButton = Array.from(table?.closest('section')?.querySelectorAll('button') || []).find(button => button.textContent.trim().startsWith('상태순'));
+        const sortButton = page?.querySelector('[data-combiner-sort]');
         if (sortButton && !sortButton.dataset.sortBound) {
             sortButton.dataset.sortBound = 'true';
             sortButton.setAttribute('aria-haspopup', 'menu');
@@ -257,12 +269,14 @@
             menu.hidden = true;
             menu.className = 'absolute right-0 top-full z-30 mt-2 w-48 overflow-hidden rounded-xl border border-slate-200 bg-white p-1 shadow-xl';
             menu.setAttribute('role', 'menu');
-            menu.setAttribute('aria-label', '접속반 정렬 기준');
+            menu.setAttribute('aria-label', page.dataset.sortAria);
+            const statusPriority = {[page.dataset.failure]: 0, [page.dataset.warning]: 1, [page.dataset.normal]: 2};
+            const locale = document.documentElement.lang || 'en';
             const options = [
-                { label: '상태순', compare: (a, b) => ({ 고장: 0, 주의: 1, 정상: 2 }[a.cells[13]?.textContent.trim()] ?? 3) - ({ 고장: 0, 주의: 1, 정상: 2 }[b.cells[13]?.textContent.trim()] ?? 3) },
-                { label: 'ID 오름차순', compare: (a, b) => a.cells[1].textContent.localeCompare(b.cells[1].textContent, 'ko', { numeric: true }) },
-                { label: '전류 편차 높은순', compare: (a, b) => parseFloat(b.cells[8]?.textContent) - parseFloat(a.cells[8]?.textContent) },
-                { label: '최근 수신순', compare: (a, b) => b.cells[12]?.textContent.localeCompare(a.cells[12]?.textContent) }
+                { label: page.dataset.sortStatus, compare: (a, b) => (statusPriority[a.cells[13]?.textContent.trim()] ?? 3) - (statusPriority[b.cells[13]?.textContent.trim()] ?? 3) },
+                { label: page.dataset.sortId, compare: (a, b) => a.cells[1].textContent.localeCompare(b.cells[1].textContent, locale, { numeric: true }) },
+                { label: page.dataset.sortDeviation, compare: (a, b) => parseFloat(b.cells[8]?.textContent) - parseFloat(a.cells[8]?.textContent) },
+                { label: page.dataset.sortRecent, compare: (a, b) => b.cells[12]?.textContent.localeCompare(a.cells[12]?.textContent) }
             ];
             options.forEach(option => {
                 const item = document.createElement('button');
@@ -295,16 +309,18 @@
 
     window.initializeEnvironmentSelection = () => {
         if (window.location.pathname !== '/equipment/environment') return;
-        const table = Array.from(document.querySelectorAll('table')).find(item => item.querySelector('caption')?.textContent.includes('환경 센서 목록'));
+        const page = document.getElementById('environmentPage');
+        const table = page?.querySelector('[data-demo-paginated-table] table');
         const rows = Array.from(table?.querySelectorAll('tbody > tr:not([data-pagination-spacer])') || []);
-        const detailHeader = Array.from(document.querySelectorAll('h2')).find(node => node.textContent.includes('선택 센서 상세'))?.parentElement;
+        const detailHeader = page?.querySelector('[data-environment-detail-header]');
         rows.forEach((row, index) => {
             const cell = row.cells[0];
             if (!cell) return;
             let radio = cell.querySelector('input[type="radio"]');
             if (!radio) {
-                const sensorId = row.cells[1]?.textContent.trim() || `센서 ${index + 1}`;
-                cell.innerHTML = `<label class="grid place-items-center"><input class="size-4 accent-[#346FB2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40" type="radio" name="environmentSelection" aria-label="${sensorId} 선택" ${index === 0 ? 'checked' : ''}></label>`;
+                const sensorId = row.cells[1]?.textContent.trim() || `ENV-${String(index + 1).padStart(3, '0')}`;
+                const ariaLabel = (page?.dataset.selectSensor || 'Select {id}').replace('{id}', sensorId);
+                cell.innerHTML = `<label class="grid place-items-center"><input class="size-4 accent-[#346FB2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40" type="radio" name="environmentSelection" aria-label="${ariaLabel}" ${index === 0 ? 'checked' : ''}></label>`;
                 radio = cell.querySelector('input');
             }
             if (radio.dataset.bound) return;
@@ -320,7 +336,7 @@
                 const id = detailHeader.querySelector('strong');
                 const time = detailHeader.querySelector('time');
                 if (id) id.textContent = row.cells[1]?.textContent.trim();
-                if (time) time.textContent = `${row.cells[11]?.textContent.trim()} 기준`;
+                if (time) time.textContent = (page?.dataset.asOf || '{time} as of').replace('{time}', row.cells[11]?.textContent.trim());
             });
         });
         initializeTableRadioRows(table);
@@ -335,17 +351,24 @@
         const filterButton = document.getElementById('regionalFilterButton');
         const status = document.getElementById('regionalFilterStatus');
         if (!controls || !todayButton || !filterButton) return;
+        const labels = controls.dataset;
+        const regions = [
+            {value: 'all', label: labels.regionAll || '전체'},
+            {value: 'jeonbuk', label: labels.regionJeonbuk || '전북'},
+            {value: 'jeonnam', label: labels.regionJeonnam || '전남'},
+            {value: 'gwangju', label: labels.regionGwangju || '광주'}
+        ];
 
         const controller = new AbortController();
         const listenerOptions = {signal: controller.signal};
         window._regionalStatusAbortController = controller;
         document.getElementById('regionalFilterPanel')?.remove();
-        todayButton.title = '오늘 기준 로컬 데모 데이터가 적용됨';
+        todayButton.title = labels.todayDemo || '오늘 기준 로컬 데모 데이터가 적용되어 있습니다.';
         const panel = document.createElement('div');
         panel.id = 'regionalFilterPanel';
         panel.hidden = true;
         panel.className = 'absolute right-0 top-full z-30 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-3 shadow-xl';
-        panel.innerHTML = '<p class="text-xs font-bold text-slate-500">표시 지역</p><div class="mt-2 grid gap-1" role="radiogroup" aria-label="지역 선택">' + ['전체', '전북', '전남', '광주'].map((region, index) => `<label class="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-slate-50"><input class="accent-[#346FB2]" type="radio" name="regionalDemoFilter" value="${region}" ${index === 0 ? 'checked' : ''}>${region}</label>`).join('') + '</div><p class="mt-2 text-[10px] text-slate-400">로컬 데모 데이터에만 적용됩니다.</p>';
+        panel.innerHTML = `<p class="text-xs font-bold text-slate-500">${labels.displayRegion || '표시 지역'}</p><div class="mt-2 grid gap-1" role="radiogroup" aria-label="${labels.selectRegion || '지역 선택'}">` + regions.map((region, index) => `<label class="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-slate-50"><input class="accent-[#346FB2]" type="radio" name="regionalDemoFilter" value="${region.value}" ${index === 0 ? 'checked' : ''}>${region.label}</label>`).join('') + `</div><p class="mt-2 text-[10px] text-slate-400">${labels.demoOnly || '로컬 데모 데이터에만 적용됩니다.'}</p>`;
         controls.append(panel);
 
         const closePanel = ({restoreFocus = false} = {}) => {
@@ -363,20 +386,20 @@
         }, listenerOptions);
         todayButton.addEventListener('click', () => {
             todayButton.setAttribute('aria-pressed', 'true');
-            todayButton.title = '오늘 기준 로컬 데모 데이터가 적용됨';
+            todayButton.title = labels.todayDemo || '오늘 기준 로컬 데모 데이터가 적용되어 있습니다.';
             todayButton.classList.add('ring-2', 'ring-brand/20');
-            if (status) status.textContent = '오늘 기준 로컬 데모 데이터가 적용되었습니다.';
+            if (status) status.textContent = labels.todayDemo || '오늘 기준 로컬 데모 데이터가 적용되어 있습니다.';
             window.setTimeout(() => todayButton.classList.remove('ring-2', 'ring-brand/20'), 500);
         }, listenerOptions);
         panel.addEventListener('change', event => {
-            const region = event.target.value;
-            const regionalTables = Array.from(document.querySelectorAll('table')).filter(table => /지역별 발전소 상태 분포|지역 상세 지표/.test(table.querySelector('caption')?.textContent || ''));
-            regionalTables.flatMap(table => Array.from(table.querySelectorAll('tbody > tr'))).forEach(row => {
-                row.hidden = region !== '전체' && row.cells[0]?.textContent.trim() !== region;
+            const regionKey = event.target.value;
+            const region = regions.find(item => item.value === regionKey) || regions[0];
+            document.querySelectorAll('[data-regional-filter-table] tbody > tr').forEach(row => {
+                row.hidden = regionKey !== 'all' && row.dataset.region !== regionKey;
             });
             const buttonLabel = filterButton.querySelector('span');
-            if (buttonLabel) buttonLabel.textContent = region === '전체' ? '지역 필터' : region;
-            if (status) status.textContent = `${region} 지역 필터가 적용되었습니다.`;
+            if (buttonLabel) buttonLabel.textContent = regionKey === 'all' ? (labels.filterLabel || '지역 필터') : region.label;
+            if (status) status.textContent = (labels.filterApplied || '{region} 지역 필터가 적용되었습니다.').replace('{region}', region.label);
             closePanel();
         }, listenerOptions);
         document.addEventListener('pointerdown', event => {

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <body>
-<div th:fragment="dataTable(caption, minWidth, headContent, bodyContent)" class="overflow-x-auto">
+<div th:fragment="dataTable(caption, minWidth, headContent, bodyContent)" class="theme-table-shell overflow-x-auto">
     <table class="data-table w-full text-center text-xs" th:classappend="${minWidth}">
         <caption class="sr-only" th:text="${caption}">데이터 목록</caption>
         <thead class="data-table-header">
@@ -12,7 +12,7 @@
         </tbody>
     </table>
 </div>
-<div th:fragment="dataTableWithFooter(caption, minWidth, headContent, bodyContent, footContent)" class="overflow-x-auto">
+<div th:fragment="dataTableWithFooter(caption, minWidth, headContent, bodyContent, footContent)" class="theme-table-shell overflow-x-auto">
     <table class="data-table w-full text-center text-xs" th:classappend="${minWidth}">
         <caption class="sr-only" th:text="${caption}">데이터 목록</caption>
         <thead class="data-table-header">

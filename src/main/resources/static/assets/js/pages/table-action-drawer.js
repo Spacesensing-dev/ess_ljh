@@ -30,19 +30,22 @@
         });
     }
 
-    function rowFields(trigger) {
+    function rowFields(trigger, drawer) {
         var row = trigger.closest('tr');
         var table = trigger.closest('table');
-        var headings = Array.from(table?.querySelectorAll('thead th') || []).map(function (cell) { return cell.textContent.trim() || '상세'; });
+        var fallbackHeading = drawer.dataset.fallbackHeading || 'Details';
+        var itemLabel = drawer.dataset.itemLabel || 'Item {index}';
+        var headings = Array.from(table?.querySelectorAll('thead th') || []).map(function (cell) { return cell.textContent.trim() || fallbackHeading; });
         return Array.from(row?.cells || []).slice(0, -1).map(function (cell, index) {
             var visibleText = typeof cell.innerText === 'string' ? cell.innerText : cell.textContent;
-            return {label: headings[index] || '항목 ' + (index + 1), value: visibleText.trim().replace(/\s+/g, ' ') || '-'};
+            return {label: headings[index] || itemLabel.replace('{index}', index + 1), value: visibleText.trim().replace(/\s+/g, ' ') || '-'};
         });
     }
 
-    function primaryLabel(trigger, fields) {
-        var label = trigger.getAttribute('aria-label') || fields[0]?.value || '선택 항목';
-        return label.replace(/\s*(상세|상세 보기|추이|추이 보기).*$/, '').trim() || fields[0]?.value || '선택 항목';
+    function primaryLabel(trigger, fields, drawer) {
+        var fallback = drawer.dataset.selectedItem || 'Selected Item';
+        var label = trigger.getAttribute('aria-label') || fields[0]?.value || fallback;
+        return label.replace(/^\s*View\s+/i, '').replace(/\s*(details?|trend|상세|상세 보기|추이|추이 보기).*$/i, '').trim() || fields[0]?.value || fallback;
     }
 
     function deterministicValues(seedText) {
@@ -58,7 +61,7 @@
         chart = null;
         if (element && window.echarts) {
             chart = window.echarts.init(element, null, {renderer: 'canvas'});
-            chart.setOption({animationDuration: 350, grid: {left: 38, right: 14, top: 24, bottom: 30}, tooltip: {trigger: 'axis'}, xAxis: {type: 'category', data: Array.from({length: 12}, function (_, index) { return String(index * 2).padStart(2, '0') + '시'; }), axisLabel: {fontSize: 10}}, yAxis: {type: 'value', axisLabel: {fontSize: 10}}, series: [{type: 'line', smooth: true, symbolSize: 6, data: values, lineStyle: {width: 3, color: '#346FB2'}, itemStyle: {color: '#346FB2'}, areaStyle: {color: 'rgba(52,111,178,.12)'}}]});
+            chart.setOption({animationDuration: 350, grid: {left: 38, right: 14, top: 24, bottom: 30}, tooltip: {trigger: 'axis'}, xAxis: {type: 'category', data: Array.from({length: 12}, function (_, index) { return String(index * 2).padStart(2, '0') + ':00'; }), axisLabel: {fontSize: 10}}, yAxis: {type: 'value', axisLabel: {fontSize: 10}}, series: [{type: 'line', smooth: true, symbolSize: 6, data: values, lineStyle: {width: 3, color: '#346FB2'}, itemStyle: {color: '#346FB2'}, areaStyle: {color: 'rgba(52,111,178,.12)'}}]});
             observer = new ResizeObserver(function () { chart?.resize(); });
             observer.observe(element);
         }
@@ -71,11 +74,11 @@
     function render(drawer, trigger) {
         prepareButtons(document);
         var action = trigger.dataset.tableAction || actionFor(trigger);
-        var fields = rowFields(trigger);
-        var label = primaryLabel(trigger, fields);
+        var fields = rowFields(trigger, drawer);
+        var label = primaryLabel(trigger, fields, drawer);
         var isTrend = action === 'trend';
-        drawer.querySelector('[data-drawer-title]').textContent = label + (isTrend ? ' 추이' : ' 상세');
-        drawer.querySelector('[data-table-drawer-eyebrow]').textContent = isTrend ? '설비 추이 분석' : '선택 항목 상세';
+        drawer.querySelector('[data-drawer-title]').textContent = label + ' ' + (isTrend ? drawer.dataset.trendSuffix : drawer.dataset.detailSuffix);
+        drawer.querySelector('[data-table-drawer-eyebrow]').textContent = isTrend ? drawer.dataset.trendEyebrow : drawer.dataset.detailEyebrow;
         drawer.querySelector('[data-table-drawer-detail]').classList.toggle('hidden', isTrend);
         drawer.querySelector('[data-table-drawer-trend]').classList.toggle('hidden', !isTrend);
         if (isTrend) renderTrend(drawer, label);

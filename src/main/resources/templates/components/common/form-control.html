@@ -1,29 +1,29 @@
 <!doctype html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <body>
-<label th:fragment="selectField(label, name, options, selected)" class="block min-w-0 text-xs font-semibold text-slate-500">
+<label th:fragment="selectField(label, name, options, selected)" class="theme-form-label block min-w-0 text-xs font-semibold text-slate-500">
     <span th:text="${label}">선택</span>
     <span class="relative mt-1.5 block">
-        <select class="h-10 w-full appearance-none rounded-lg border border-slate-200 bg-white py-2 pl-3 pr-10 text-sm font-medium text-slate-700 outline-none transition hover:border-slate-300 focus:border-brand focus:ring-2 focus:ring-brand/10" th:name="${name}">
+        <select class="theme-field h-10 w-full appearance-none rounded-lg border border-slate-200 bg-white py-2 pl-3 pr-10 text-sm font-medium text-slate-700 outline-none transition hover:border-slate-300 focus:border-brand focus:ring-2 focus:ring-brand/10" th:name="${name}">
             <option th:each="option : ${options}" th:value="${option}" th:text="${option}" th:selected="${option == selected}">옵션</option>
         </select>
         <i aria-hidden="true" class="fa-solid fa-chevron-down pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400"></i>
     </span>
 </label>
-<label th:fragment="textField(label, name, placeholder, value, icon)" class="block min-w-0 text-xs font-semibold text-slate-500">
+<label th:fragment="textField(label, name, placeholder, value, icon)" class="theme-form-label block min-w-0 text-xs font-semibold text-slate-500">
     <span th:text="${label}">입력</span>
     <span class="relative mt-1.5 block">
         <i th:if="${icon}" aria-hidden="true" class="fa-solid fa-magnifying-glass pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>
-        <input class="h-10 w-full rounded-lg border border-slate-200 bg-white py-2 pr-3 text-sm font-medium text-slate-700 outline-none transition placeholder:font-normal placeholder:text-slate-400 hover:border-slate-300 focus:border-brand focus:ring-2 focus:ring-brand/10"
+        <input class="theme-field h-10 w-full rounded-lg border border-slate-200 bg-white py-2 pr-3 text-sm font-medium text-slate-700 outline-none transition placeholder:font-normal placeholder:text-slate-400 hover:border-slate-300 focus:border-brand focus:ring-2 focus:ring-brand/10"
                th:classappend="${icon} ? 'pl-9' : 'pl-3'" th:name="${name}" th:placeholder="${placeholder}" th:value="${value}" type="text">
     </span>
 </label>
-<label th:fragment="dateRangeField(label, startName, startValue, endName, endValue)" class="block min-w-0 text-xs font-semibold text-slate-500">
+<label th:fragment="dateRangeField(label, startName, startValue, endName, endValue)" class="theme-form-label block min-w-0 text-xs font-semibold text-slate-500">
     <span th:text="${label}">조회 기간</span>
-    <span class="mt-1.5 grid h-10 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 transition focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/10">
-        <input class="min-w-0 bg-transparent text-sm font-medium text-slate-700 outline-none" type="date" th:name="${startName}" th:value="${startValue}" th:aria-label="${label + ' 시작일'}">
+    <span class="theme-field mt-1.5 grid h-10 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 transition focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/10">
+        <input class="min-w-0 bg-transparent text-sm font-medium text-slate-700 outline-none" type="date" th:name="${startName}" th:value="${startValue}" th:aria-label="${label + ' ' + #messages.msg('common.form.startDate')}">
         <span class="text-slate-300" aria-hidden="true">~</span>
-        <input class="min-w-0 bg-transparent text-sm font-medium text-slate-700 outline-none" type="date" th:name="${endName}" th:value="${endValue}" th:aria-label="${label + ' 종료일'}">
+        <input class="min-w-0 bg-transparent text-sm font-medium text-slate-700 outline-none" type="date" th:name="${endName}" th:value="${endValue}" th:aria-label="${label + ' ' + #messages.msg('common.form.endDate')}">
     </span>
 </label>
 </body>
