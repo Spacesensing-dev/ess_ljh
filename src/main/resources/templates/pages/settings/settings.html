@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="ESS 모니터링 계정, 화면 갱신, 알림 수신과 보안 환경을 설정합니다.">
-    <title>설정 | ESS 모니터링</title>
+    <link rel="icon" type="image/x-icon" th:href="@{/assets/images/favicon/favicon.ico}" href="/assets/images/favicon/favicon.ico">
+    <meta name="description" content="ESS 모니터링 계정, 화면 갱신, 알림 수신과 보안 환경을 설정합니다." th:content="#{settings.metaDescription}">
+    <title th:text="#{settings.title}">설정 | ESS 모니터링</title>
     <link rel="stylesheet" th:href="@{/assets/vendor/fontawesome/css/fontawesome.min.css}" href="/assets/vendor/fontawesome/css/fontawesome.min.css">
     <link rel="stylesheet" th:href="@{/assets/vendor/fontawesome/css/solid.min.css}" href="/assets/vendor/fontawesome/css/solid.min.css">
     <link rel="stylesheet" th:href="@{/assets/css/app.css}" href="/assets/css/app.css">
@@ -17,116 +18,117 @@
     <header th:replace="~{components/common/header :: header(true)}"></header>
     <div class="flex min-h-0 flex-1 items-stretch overflow-hidden">
         <aside th:replace="~{components/common/sidebar :: sidebar('settings')}"></aside>
-        <main id="settingsPage" class="monitoring-compact min-h-0 min-w-0 flex-1 overflow-y-auto px-5 pb-5 pt-20 sm:px-8 sm:pb-8 sm:pt-20 lg:p-5">
+        <main id="settingsPage" class="monitoring-compact min-h-0 min-w-0 flex-1 overflow-y-auto px-5 pb-5 pt-20 sm:px-8 sm:pb-8 sm:pt-20 lg:p-5"
+              th:attr="data-password-show=#{settings.passwordShow},data-password-hide=#{settings.passwordHide},data-enabled=#{settings.enabled},data-disabled=#{settings.disabled},data-save-preview=#{settings.savePreview},data-password-invalid=#{settings.passwordInvalid},data-password-valid=#{settings.passwordValid}">
             <header class="mb-4 flex flex-col gap-3 xl:flex-row xl:items-end xl:justify-between">
-                <div th:replace="~{components/common/page-heading :: pageHeading('시스템 관리', '설정', '계정, 모니터링 화면, 알림 수신과 보안 환경을 사용자별로 관리합니다.')}"></div>
+                <div th:replace="~{components/common/page-heading :: pageHeading(#{settings.section}, #{settings.heading}, #{settings.description})}"></div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <span th:replace="~{components/common/badge :: statusBadge(label='저장 API 연동 예정', status='warning', size='md', icon=true)}"></span>
-                    <button class="settings-save-button inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-brand px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-brand/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30" type="button"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>변경사항 적용</button>
+                    <span th:replace="~{components/common/badge :: statusBadge(label=#{settings.apiPending}, status='warning', size='md', icon=true)}"></span>
+                    <button class="settings-save-button inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-brand px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-brand/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30" type="button"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>[[#{settings.applyChanges}]]</button>
                 </div>
             </header>
 
             <div>
                 <section class="grid items-stretch gap-4 2xl:grid-cols-2">
                     <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                        <div class="flex items-center justify-between"><div><h2 class="font-bold"><i class="fa-solid fa-user-gear mr-2 text-brand" aria-hidden="true"></i>계정 및 연락처</h2><p class="mt-1 text-xs text-slate-500">로그인 사용자와 장애 발생 시 연락 정보를 관리합니다.</p></div><span th:replace="~{components/common/badge :: statusBadge(label='마스터', status='info', size='sm', icon=false)}"></span></div>
+                        <div class="flex items-center justify-between"><div><h2 class="font-bold"><i class="fa-solid fa-user-gear mr-2 text-brand" aria-hidden="true"></i>[[#{settings.accountContact}]]</h2><p class="mt-1 text-xs text-slate-500">[[#{settings.accountDescription}]]</p></div><span th:replace="~{components/common/badge :: statusBadge(label=#{settings.master}, status='info', size='sm', icon=false)}"></span></div>
                         <div class="mt-4 grid gap-5 lg:grid-cols-[190px_minmax(0,1fr)]">
                             <div class="flex flex-col items-center justify-center rounded-xl bg-slate-50 p-4 text-center">
                                 <div class="grid size-20 place-items-center rounded-full border-4 border-white bg-brand/10 text-3xl text-brand shadow-sm"><i class="fa-solid fa-user" aria-hidden="true"></i></div>
                                 <strong class="mt-3 text-lg">Noah</strong>
                                 <span class="mt-1 text-xs text-slate-500">admin@spacesensing.com</span>
-                                <dl class="mt-4 grid w-full grid-cols-2 gap-2 border-t border-slate-200 pt-3 text-xs"><div><dt class="text-slate-400">소속 회사</dt><dd class="mt-1 font-bold">Company A</dd></div><div><dt class="text-slate-400">담당 발전소</dt><dd class="mt-1 font-bold">Plant A</dd></div></dl>
+                                <dl class="mt-4 grid w-full grid-cols-2 gap-2 border-t border-slate-200 pt-3 text-xs"><div><dt class="text-slate-400">[[#{settings.company}]]</dt><dd class="mt-1 font-bold">Company A</dd></div><div><dt class="text-slate-400">[[#{settings.assignedPlant}]]</dt><dd class="mt-1 font-bold">Plant A</dd></div></dl>
                             </div>
                             <div class="grid content-start gap-3 sm:grid-cols-2">
-                                <label class="block text-xs font-semibold text-slate-500"><span>사용자명</span><input class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/10" type="text" value="Noah"></label>
-                                <label class="block text-xs font-semibold text-slate-500"><span>권한</span><input class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-500" type="text" value="마스터 관리자" disabled></label>
-                                <label class="block text-xs font-semibold text-slate-500 sm:col-span-2"><span>이메일</span><input class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/10" type="email" value="admin@spacesensing.com"></label>
-                                <label class="block text-xs font-semibold text-slate-500"><span>전화번호</span><input class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/10" type="tel" value="010-1234-5678"></label>
-                                <label class="block text-xs font-semibold text-slate-500"><span>비상 연락처</span><input class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/10" type="tel" value="010-9876-5432"></label>
+                                <label class="block text-xs font-semibold text-slate-500"><span>[[#{settings.username}]]</span><input class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/10" type="text" value="Noah"></label>
+                                <label class="block text-xs font-semibold text-slate-500"><span>[[#{settings.role}]]</span><input class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-500" type="text" value="마스터 관리자" th:value="#{settings.masterAdministrator}" disabled></label>
+                                <label class="block text-xs font-semibold text-slate-500 sm:col-span-2"><span>[[#{settings.email}]]</span><input class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/10" type="email" value="admin@spacesensing.com"></label>
+                                <label class="block text-xs font-semibold text-slate-500"><span>[[#{settings.phone}]]</span><input class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/10" type="tel" value="010-1234-5678"></label>
+                                <label class="block text-xs font-semibold text-slate-500"><span>[[#{settings.emergencyContact}]]</span><input class="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/10" type="tel" value="010-9876-5432"></label>
                             </div>
                         </div>
                     </article>
 
                     <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                        <div><h2 class="font-bold"><i class="fa-solid fa-desktop mr-2 text-brand" aria-hidden="true"></i>모니터링 기본 환경</h2><p class="mt-1 text-xs text-slate-500">로그인 후 처음 표시할 화면과 사용자 화면 갱신 방식을 설정합니다.</p></div>
+                        <div><h2 class="font-bold"><i class="fa-solid fa-desktop mr-2 text-brand" aria-hidden="true"></i>[[#{settings.monitoringDefaults}]]</h2><p class="mt-1 text-xs text-slate-500">[[#{settings.monitoringDescription}]]</p></div>
                         <div class="mt-4 grid gap-3 sm:grid-cols-2">
-                            <div th:replace="~{components/common/form-control :: selectField(label='기본 발전소', name='settingsPlant', options=${settingsPlantOptions}, selected='마지막 선택 유지')}"></div>
-                            <div th:replace="~{components/common/form-control :: selectField(label='로그인 후 초기 화면', name='settingsStartPage', options=${settingsStartPageOptions}, selected='메인 대시보드')}"></div>
-                            <div th:replace="~{components/common/form-control :: selectField(label='화면 데이터 갱신 주기', name='settingsRefresh', options=${settingsRefreshOptions}, selected='10초')}"></div>
-                            <div th:replace="~{components/common/form-control :: selectField(label='시간대', name='settingsTimeZone', options=${settingsTimeZoneOptions}, selected='Asia/Seoul (UTC+09:00)')}"></div>
+                            <div th:replace="~{components/common/form-control :: selectField(label=#{settings.defaultPlant}, name='settingsPlant', options=${settingsPlantOptions}, selected=#{settings.keepLastSelection})}"></div>
+                            <div th:replace="~{components/common/form-control :: selectField(label=#{settings.startPage}, name='settingsStartPage', options=${settingsStartPageOptions}, selected=#{settings.mainDashboard})}"></div>
+                            <div th:replace="~{components/common/form-control :: selectField(label=#{settings.refreshInterval}, name='settingsRefresh', options=${settingsRefreshOptions}, selected=#{settings.tenSeconds})}"></div>
+                            <div th:replace="~{components/common/form-control :: selectField(label=#{settings.timeZone}, name='settingsTimeZone', options=${settingsTimeZoneOptions}, selected='Asia/Seoul (UTC+09:00)')}"></div>
                         </div>
                         <div class="mt-4 grid gap-3 sm:grid-cols-2">
-                            <label th:replace="~{components/common/toggle-control :: toggleCard(label='실시간 자동 갱신', description='화면이 활성 상태일 때만 갱신', checked=true)}"></label>
-                            <label th:replace="~{components/common/toggle-control :: toggleCard(label='콤팩트 테이블', description='한 화면에 더 많은 데이터 표시', checked=true)}"></label>
+                            <label th:replace="~{components/common/toggle-control :: toggleCard(label=#{settings.autoRefresh}, description=#{settings.activeOnly}, checked=true)}"></label>
+                            <label th:replace="~{components/common/toggle-control :: toggleCard(label=#{settings.compactTable}, description=#{settings.moreData}, checked=true)}"></label>
                         </div>
-                        <div class="mt-4 rounded-xl border border-blue-100 bg-blue-50/60 p-3 text-xs leading-5 text-slate-600"><i class="fa-solid fa-circle-info mr-2 text-brand" aria-hidden="true"></i>화면 갱신 주기는 서버의 실제 데이터 수집 주기를 변경하지 않습니다.</div>
+                        <div class="mt-4 rounded-xl border border-blue-100 bg-blue-50/60 p-3 text-xs leading-5 text-slate-600"><i class="fa-solid fa-circle-info mr-2 text-brand" aria-hidden="true"></i>[[#{settings.refreshNotice}]]</div>
                     </article>
                 </section>
 
                 <section class="mt-4 grid items-stretch gap-4 2xl:grid-cols-2">
                     <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                        <div><h2 class="font-bold"><i class="fa-solid fa-bell mr-2 text-brand" aria-hidden="true"></i>알림 채널 및 업무 알림</h2><p class="mt-1 text-xs text-slate-500">알림을 받을 채널과 운영 업무 유형을 선택합니다.</p></div>
+                        <div><h2 class="font-bold"><i class="fa-solid fa-bell mr-2 text-brand" aria-hidden="true"></i>[[#{settings.notificationChannelsTasks}]]</h2><p class="mt-1 text-xs text-slate-500">[[#{settings.notificationDescription}]]</p></div>
                         <div class="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-2">
                             <div>
-                                <h3 class="mb-2 text-xs font-bold text-slate-400">알림 채널</h3>
+                                <h3 class="mb-2 text-xs font-bold text-slate-400">[[#{settings.notificationChannels}]]</h3>
                                 <div class="space-y-2">
-                                    <label th:replace="~{components/common/toggle-control :: toggleRow(label='이메일 알림', icon='fa-envelope', checked=true)}"></label>
-                                    <label th:replace="~{components/common/toggle-control :: toggleRow(label='SMS 알림', icon='fa-mobile-screen', checked=true)}"></label>
-                                    <label th:replace="~{components/common/toggle-control :: toggleRow(label='화면 알림', icon='fa-desktop', checked=true)}"></label>
+                                    <label th:replace="~{components/common/toggle-control :: toggleRow(label=#{settings.emailNotifications}, icon='fa-envelope', checked=true)}"></label>
+                                    <label th:replace="~{components/common/toggle-control :: toggleRow(label=#{settings.smsNotifications}, icon='fa-mobile-screen', checked=true)}"></label>
+                                    <label th:replace="~{components/common/toggle-control :: toggleRow(label=#{settings.screenNotifications}, icon='fa-desktop', checked=true)}"></label>
                                 </div>
                             </div>
                             <div>
-                                <h3 class="mb-2 text-xs font-bold text-slate-400">업무 알림</h3>
+                                <h3 class="mb-2 text-xs font-bold text-slate-400">[[#{settings.taskNotifications}]]</h3>
                                 <div class="space-y-2">
-                                    <label th:replace="~{components/common/toggle-control :: toggleRow(label='유지보수 일정', icon='fa-calendar-check', checked=true)}"></label>
-                                    <label th:replace="~{components/common/toggle-control :: toggleRow(label='보고서 생성', icon='fa-file-lines', checked=true)}"></label>
-                                    <label th:replace="~{components/common/toggle-control :: toggleRow(label='장애·경고 이벤트', icon='fa-triangle-exclamation', checked=true)}"></label>
+                                    <label th:replace="~{components/common/toggle-control :: toggleRow(label=#{settings.maintenanceSchedule}, icon='fa-calendar-check', checked=true)}"></label>
+                                    <label th:replace="~{components/common/toggle-control :: toggleRow(label=#{settings.reportGeneration}, icon='fa-file-lines', checked=true)}"></label>
+                                    <label th:replace="~{components/common/toggle-control :: toggleRow(label=#{settings.faultWarningEvents}, icon='fa-triangle-exclamation', checked=true)}"></label>
                                 </div>
                             </div>
                         </div>
                     </article>
 
                     <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                        <div><h2 class="font-bold"><i class="fa-solid fa-shield-halved mr-2 text-brand" aria-hidden="true"></i>보안 및 세션</h2><p class="mt-1 text-xs text-slate-500">비밀번호와 로그인 세션 보호 수준을 관리합니다.</p></div>
+                        <div><h2 class="font-bold"><i class="fa-solid fa-shield-halved mr-2 text-brand" aria-hidden="true"></i>[[#{settings.securitySession}]]</h2><p class="mt-1 text-xs text-slate-500">[[#{settings.securityDescription}]]</p></div>
                         <div class="mt-4 grid gap-3 sm:grid-cols-2">
-                            <label class="block text-xs font-semibold text-slate-500 sm:col-span-2"><span>현재 비밀번호</span><span class="relative mt-1.5 block"><input id="currentPassword" class="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 pr-10 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/10" type="password" placeholder="현재 비밀번호를 입력하세요"><button class="password-visibility-button absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-brand" type="button" data-password-target="currentPassword" aria-label="현재 비밀번호 표시"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></span></label>
-                            <label class="block text-xs font-semibold text-slate-500"><span>새 비밀번호</span><span class="relative mt-1.5 block"><input id="newPassword" class="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 pr-10 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/10" type="password" placeholder="8자 이상 입력"><button class="password-visibility-button absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-brand" type="button" data-password-target="newPassword" aria-label="새 비밀번호 표시"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></span></label>
-                            <label class="block text-xs font-semibold text-slate-500"><span>새 비밀번호 확인</span><span class="relative mt-1.5 block"><input id="confirmPassword" class="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 pr-10 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/10" type="password" placeholder="새 비밀번호 재입력"><button class="password-visibility-button absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-brand" type="button" data-password-target="confirmPassword" aria-label="새 비밀번호 확인 표시"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></span></label>
-                            <div th:replace="~{components/common/form-control :: selectField(label='미사용 세션 만료', name='settingsSession', options=${settingsSessionOptions}, selected='1시간')}"></div>
-                            <div class="flex items-end pb-1"><label th:replace="~{components/common/toggle-control :: toggleInline(label='2단계 인증', description='인증 기능 연동 예정', checked=false)}"></label></div>
+                            <label class="block text-xs font-semibold text-slate-500 sm:col-span-2"><span>[[#{settings.currentPassword}]]</span><span class="relative mt-1.5 block"><input id="currentPassword" class="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 pr-10 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/10" type="password" placeholder="현재 비밀번호를 입력하세요" th:placeholder="#{settings.currentPasswordPlaceholder}"><button class="password-visibility-button absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-brand" type="button" data-password-target="currentPassword" aria-label="현재 비밀번호 표시" th:aria-label="#{settings.showCurrentPassword}"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></span></label>
+                            <label class="block text-xs font-semibold text-slate-500"><span>[[#{settings.newPassword}]]</span><span class="relative mt-1.5 block"><input id="newPassword" class="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 pr-10 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/10" type="password" placeholder="8자 이상 입력" th:placeholder="#{settings.newPasswordPlaceholder}"><button class="password-visibility-button absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-brand" type="button" data-password-target="newPassword" aria-label="새 비밀번호 표시" th:aria-label="#{settings.showNewPassword}"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></span></label>
+                            <label class="block text-xs font-semibold text-slate-500"><span>[[#{settings.confirmPassword}]]</span><span class="relative mt-1.5 block"><input id="confirmPassword" class="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 pr-10 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/10" type="password" placeholder="새 비밀번호 재입력" th:placeholder="#{settings.confirmPasswordPlaceholder}"><button class="password-visibility-button absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-brand" type="button" data-password-target="confirmPassword" aria-label="새 비밀번호 확인 표시" th:aria-label="#{settings.showConfirmPassword}"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></span></label>
+                            <div th:replace="~{components/common/form-control :: selectField(label=#{settings.sessionTimeout}, name='settingsSession', options=${settingsSessionOptions}, selected=#{settings.oneHour})}"></div>
+                            <div class="flex items-end pb-1"><label th:replace="~{components/common/toggle-control :: toggleInline(label=#{settings.twoFactor}, description=#{settings.authenticationPending}, checked=false)}"></label></div>
                         </div>
-                        <div class="mt-3 flex flex-col gap-2 rounded-xl bg-slate-50 p-3 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between"><span><i class="fa-solid fa-circle-check mr-1.5 text-emerald-500" aria-hidden="true"></i>8자 이상 · 영문 대소문자 및 특수문자 권장</span><button id="passwordChangeButton" class="h-9 rounded-lg bg-brand px-3.5 font-semibold text-white" type="button">비밀번호 변경</button></div>
+                        <div class="mt-3 flex flex-col gap-2 rounded-xl bg-slate-50 p-3 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between"><span><i class="fa-solid fa-circle-check mr-1.5 text-emerald-500" aria-hidden="true"></i>[[#{settings.passwordRecommendation}]]</span><button id="passwordChangeButton" class="h-9 rounded-lg bg-brand px-3.5 font-semibold text-white" type="button">[[#{settings.changePassword}]]</button></div>
                     </article>
                 </section>
 
                 <section class="mt-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                    <div><h2 class="font-bold"><i class="fa-solid fa-filter mr-2 text-brand" aria-hidden="true"></i>알람 수신 정책</h2><p class="mt-1 text-xs text-slate-500">수신할 심각도, 알림 시간과 미조치 반복 알림 방식을 설정합니다.</p></div>
-                    <div class="mt-4 grid gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(0,.8fr)_minmax(0,.8fr)] xl:divide-x xl:divide-slate-100">
-                        <fieldset class="min-w-0"><legend class="text-xs font-bold text-slate-500">수신 심각도</legend><div class="mt-2 grid gap-2 sm:grid-cols-4">
-                            <label class="flex cursor-pointer items-center justify-between rounded-xl border border-blue-200 bg-blue-50/60 p-3 text-blue-700"><span><b class="block text-sm">정보</b><small class="text-[10px]">Info</small></span><input class="size-4 accent-blue-600" type="checkbox" checked></label>
-                            <label class="flex cursor-pointer items-center justify-between rounded-xl border border-amber-200 bg-amber-50/60 p-3 text-amber-700"><span><b class="block text-sm">주의</b><small class="text-[10px]">Warning</small></span><input class="size-4 accent-amber-600" type="checkbox" checked></label>
-                            <label class="flex cursor-pointer items-center justify-between rounded-xl border border-orange-200 bg-orange-50/60 p-3 text-orange-700"><span><b class="block text-sm">경고</b><small class="text-[10px]">Alarm</small></span><input class="size-4 accent-orange-600" type="checkbox" checked></label>
-                            <label class="flex cursor-pointer items-center justify-between rounded-xl border border-rose-200 bg-rose-50/60 p-3 text-rose-700"><span><b class="block text-sm">장애</b><small class="text-[10px]">Critical</small></span><input class="size-4 accent-rose-600" type="checkbox" checked></label>
-                        </div><p class="mt-2 text-[11px] text-slate-400"><i class="fa-solid fa-circle-info mr-1" aria-hidden="true"></i>장애 알람은 수신 시간 외에도 긴급 알림을 허용할 수 있습니다.</p></fieldset>
-                        <div class="min-w-0 xl:pl-5"><h3 class="text-xs font-bold text-slate-500">일반 알림 수신 시간</h3><div class="mt-2 flex items-center gap-2"><label class="sr-only" for="notificationStartTime">수신 시작 시간</label><input id="notificationStartTime" class="h-10 min-w-0 flex-1 rounded-lg border border-slate-200 px-3 text-sm font-medium outline-none focus:border-brand" type="time" value="09:00"><span class="text-slate-300">~</span><label class="sr-only" for="notificationEndTime">수신 종료 시간</label><input id="notificationEndTime" class="h-10 min-w-0 flex-1 rounded-lg border border-slate-200 px-3 text-sm font-medium outline-none focus:border-brand" type="time" value="18:00"></div><div class="mt-3"><label th:replace="~{components/common/toggle-control :: toggleInline(label='야간 장애 긴급 알림 허용', description='', checked=true)}"></label></div></div>
-                        <div class="min-w-0 xl:pl-5"><div th:replace="~{components/common/form-control :: selectField(label='미조치 반복 알림', name='settingsRepeat', options=${settingsRepeatOptions}, selected='10분')}"></div><div class="mt-3"><label th:replace="~{components/common/toggle-control :: toggleInline(label='조치 담당자에게 단계적 재알림', description='', checked=true)}"></label></div></div>
+                    <div><h2 class="font-bold"><i class="fa-solid fa-filter mr-2 text-brand" aria-hidden="true"></i>[[#{settings.alarmPolicy}]]</h2><p class="mt-1 text-xs text-slate-500">[[#{settings.alarmPolicyDescription}]]</p></div>
+                    <div class="mt-4 grid gap-5 xl:grid-cols-3 xl:gap-0">
+                        <fieldset class="min-w-0 xl:pr-5"><legend class="text-xs font-bold text-slate-500">[[#{settings.receivedSeverity}]]</legend><div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                            <label class="severity-info flex cursor-pointer items-center justify-between rounded-xl border border-blue-200 bg-blue-50/60 p-2.5 text-blue-700"><span><b class="block text-sm">[[#{settings.information}]]</b><small class="text-[10px]">Info</small></span><input class="size-4 accent-blue-600" type="checkbox" checked></label>
+                            <label class="severity-warning flex cursor-pointer items-center justify-between rounded-xl border border-amber-200 bg-amber-50/60 p-2.5 text-amber-700"><span><b class="block text-sm">[[#{settings.warning}]]</b><small class="text-[10px]">Warning</small></span><input class="size-4 accent-yellow-500" type="checkbox" checked></label>
+                            <label class="severity-alarm flex cursor-pointer items-center justify-between rounded-xl border border-orange-200 bg-orange-50/60 p-2.5 text-orange-700"><span><b class="block text-sm">[[#{settings.alarm}]]</b><small class="text-[10px]">Alarm</small></span><input class="size-4 accent-orange-600" type="checkbox" checked></label>
+                            <label class="severity-critical flex cursor-pointer items-center justify-between rounded-xl border border-rose-200 bg-rose-50/60 p-2.5 text-rose-700"><span><b class="block text-sm">[[#{settings.critical}]]</b><small class="text-[10px]">Critical</small></span><input class="size-4 accent-rose-600" type="checkbox" checked></label>
+                        </div><p class="mt-2 text-[11px] text-slate-400"><i class="fa-solid fa-circle-info mr-1" aria-hidden="true"></i>[[#{settings.criticalOutsideHours}]]</p></fieldset>
+                        <div class="min-w-0 xl:border-l xl:border-slate-100 xl:px-5"><h3 class="text-xs font-bold text-slate-500">[[#{settings.notificationHours}]]</h3><div class="mt-2 flex items-center gap-2"><label class="sr-only" for="notificationStartTime">[[#{settings.notificationStart}]]</label><input id="notificationStartTime" class="h-10 min-w-0 flex-1 rounded-lg border border-slate-200 px-3 text-sm font-medium outline-none focus:border-brand" type="time" value="09:00"><span class="text-slate-300">~</span><label class="sr-only" for="notificationEndTime">[[#{settings.notificationEnd}]]</label><input id="notificationEndTime" class="h-10 min-w-0 flex-1 rounded-lg border border-slate-200 px-3 text-sm font-medium outline-none focus:border-brand" type="time" value="18:00"></div><div class="mt-3"><label th:replace="~{components/common/toggle-control :: toggleInline(label=#{settings.allowNightCritical}, description='', checked=true)}"></label></div></div>
+                        <div class="min-w-0 xl:border-l xl:border-slate-100 xl:pl-5"><div th:replace="~{components/common/form-control :: selectField(label=#{settings.repeatUnresolved}, name='settingsRepeat', options=${settingsRepeatOptions}, selected=#{settings.tenMinutes})}"></div><div class="mt-3"><label th:replace="~{components/common/toggle-control :: toggleInline(label=#{settings.escalateReminder}, description='', checked=true)}"></label></div></div>
                     </div>
                 </section>
 
                 <section class="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                    <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3.5"><div><h2 class="font-bold"><i class="fa-solid fa-clock-rotate-left mr-2 text-brand" aria-hidden="true"></i>최근 설정 변경 기록</h2><p class="mt-0.5 text-xs text-slate-500">사용자 환경과 보안 설정 변경 이력입니다.</p></div><button class="text-xs font-semibold text-brand" type="button">전체 보기 <i class="fa-solid fa-chevron-right ml-1 text-[9px]" aria-hidden="true"></i></button></div>
-                    <div th:replace="~{components/common/data-table :: dataTable('최근 설정 변경 기록', 'min-w-[760px]', ~{:: #settingsHistoryHead}, ~{:: #settingsHistoryBody})}">
-                        <th:block id="settingsHistoryHead"><tr><th class="px-3 py-3" scope="col">변경 항목</th><th class="px-3 py-3" scope="col">변경 내용</th><th class="px-3 py-3" scope="col">접속 환경</th><th class="px-3 py-3" scope="col">변경 일시</th></tr></th:block>
+                    <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3.5"><div><h2 class="font-bold"><i class="fa-solid fa-clock-rotate-left mr-2 text-brand" aria-hidden="true"></i>[[#{settings.recentChanges}]]</h2><p class="mt-0.5 text-xs text-slate-500">[[#{settings.recentChangesDescription}]]</p></div><button class="text-xs font-semibold text-brand" type="button">[[#{settings.viewAll}]] <i class="fa-solid fa-chevron-right ml-1 text-[9px]" aria-hidden="true"></i></button></div>
+                    <div th:replace="~{components/common/data-table :: dataTable(#{settings.recentChanges}, 'min-w-[760px]', ~{:: #settingsHistoryHead}, ~{:: #settingsHistoryBody})}">
+                        <th:block id="settingsHistoryHead"><tr><th class="px-3 py-3" scope="col">[[#{settings.changedItem}]]</th><th class="px-3 py-3" scope="col">[[#{settings.changeDetails}]]</th><th class="px-3 py-3" scope="col">[[#{settings.accessEnvironment}]]</th><th class="px-3 py-3" scope="col">[[#{settings.changedAt}]]</th></tr></th:block>
                         <th:block id="settingsHistoryBody">
-                            <tr><td class="px-3 py-3 font-semibold"><i class="fa-solid fa-lock mr-2 text-brand" aria-hidden="true"></i>비밀번호 변경</td><td>계정 보안 정보 갱신</td><td>Web · Windows</td><td class="font-mono text-slate-500">2026-05-15 14:32</td></tr>
-                            <tr><td class="px-3 py-3 font-semibold"><i class="fa-solid fa-envelope mr-2 text-brand" aria-hidden="true"></i>이메일 수정</td><td>알림 수신 이메일 변경</td><td>Web · Windows</td><td class="font-mono text-slate-500">2026-05-10 09:18</td></tr>
-                            <tr><td class="px-3 py-3 font-semibold"><i class="fa-solid fa-bell mr-2 text-brand" aria-hidden="true"></i>알림 설정 변경</td><td>야간 장애 긴급 알림 활성화</td><td>Web · Windows</td><td class="font-mono text-slate-500">2026-05-05 16:05</td></tr>
-                            <tr><td class="px-3 py-3 font-semibold"><i class="fa-solid fa-desktop mr-2 text-brand" aria-hidden="true"></i>화면 환경 변경</td><td>데이터 갱신 주기 10초 적용</td><td>Web · Windows</td><td class="font-mono text-slate-500">2026-05-02 11:24</td></tr>
+                            <tr><td class="px-3 py-3 font-semibold"><i class="fa-solid fa-lock mr-2 text-brand" aria-hidden="true"></i>[[#{settings.changePassword}]]</td><td>[[#{settings.historySecurityUpdate}]]</td><td>Web · Windows</td><td class="font-mono text-slate-500">2026-05-15 14:32</td></tr>
+                            <tr><td class="px-3 py-3 font-semibold"><i class="fa-solid fa-envelope mr-2 text-brand" aria-hidden="true"></i>[[#{settings.historyEmailEdit}]]</td><td>[[#{settings.historyEmailChange}]]</td><td>Web · Windows</td><td class="font-mono text-slate-500">2026-05-10 09:18</td></tr>
+                            <tr><td class="px-3 py-3 font-semibold"><i class="fa-solid fa-bell mr-2 text-brand" aria-hidden="true"></i>[[#{settings.historyNotificationChange}]]</td><td>[[#{settings.historyNightAlert}]]</td><td>Web · Windows</td><td class="font-mono text-slate-500">2026-05-05 16:05</td></tr>
+                            <tr><td class="px-3 py-3 font-semibold"><i class="fa-solid fa-desktop mr-2 text-brand" aria-hidden="true"></i>[[#{settings.historyDisplayChange}]]</td><td>[[#{settings.historyRefreshChange}]]</td><td>Web · Windows</td><td class="font-mono text-slate-500">2026-05-02 11:24</td></tr>
                         </th:block>
                     </div>
                 </section>
 
-                <div id="settingsToast" class="pointer-events-none fixed bottom-5 right-5 z-50 translate-y-3 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white opacity-0 shadow-xl transition duration-200" role="status" aria-live="polite">화면 미리보기에 설정을 반영했습니다. 서버 저장은 연동 예정입니다.</div>
+                <div id="settingsToast" class="pointer-events-none fixed bottom-5 right-5 z-50 translate-y-3 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white opacity-0 shadow-xl transition duration-200" role="status" aria-live="polite">[[#{settings.savePreview}]]</div>
             </div>
         </main>
     </div>
