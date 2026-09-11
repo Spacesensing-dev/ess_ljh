@@ -2,8 +2,8 @@
     'use strict';
 
     var anomalyRecords = {
-        'CH-07': {equipment: '접속반 1-3 (CB-01-03)', channel: 'CH-07', status: '수신 중 · 주의', badge: '주의', tone: 'warning', received: '2026-05-27 10:24:08', error: '스트링 전류 편차 48.5% 감지', recommendation: 'CH-07 단자 체결 상태와 스트링 퓨즈를 현장에서 점검하고 인접 채널 전류를 비교하세요.'},
-        'CH-18': {equipment: '접속반 2-1 (CB-02-01)', channel: 'CH-18', status: '수신 중 · 고장', badge: '고장', tone: 'danger', received: '2026-05-27 10:24:05', error: '스트링 전류 0.00 A 지속 감지', recommendation: 'CH-18 퓨즈 단선과 케이블 이탈 여부를 현장에서 확인한 뒤 절연 상태를 점검하세요.'}
+        'CH-07': {equipmentName: '1-3', equipmentId: 'CB-01-03', channel: 'CH-07', tone: 'warning', received: '2026-05-27 10:24:08', suffix: '07'},
+        'CH-18': {equipmentName: '2-1', equipmentId: 'CB-02-01', channel: 'CH-18', tone: 'danger', received: '2026-05-27 10:24:05', suffix: '18'}
     };
 
     function setText(root, selector, value) {
@@ -12,15 +12,17 @@
     }
 
     function renderRecord(root, record) {
-        setText(root, '[data-anomaly-title]', record.channel + ' 채널 상세');
-        setText(root, '[data-anomaly-equipment]', record.equipment);
+        var data = root.dataset;
+        var format = function (template, key, value) { return (template || '').replace('{' + key + '}', value); };
+        setText(root, '[data-anomaly-title]', format(data.titleTemplate, 'channel', record.channel));
+        setText(root, '[data-anomaly-equipment]', format(data.nameTemplate, 'name', record.equipmentName) + ' (' + record.equipmentId + ')');
         setText(root, '[data-anomaly-channel]', record.channel);
-        setText(root, '[data-anomaly-status]', record.status);
+        setText(root, '[data-anomaly-status]', record.tone === 'danger' ? data.receivingFailure : data.receivingWarning);
         setText(root, '[data-anomaly-received]', record.received);
-        setText(root, '[data-anomaly-error]', record.error);
-        setText(root, '[data-anomaly-recommendation]', record.recommendation);
+        setText(root, '[data-anomaly-error]', data['error' + record.suffix]);
+        setText(root, '[data-anomaly-recommendation]', data['recommendation' + record.suffix]);
         var badge = root.querySelector('[data-anomaly-badge]');
-        badge.textContent = record.badge;
+        badge.textContent = record.tone === 'danger' ? data.failure : data.warning;
         badge.className = 'inline-flex items-center rounded-full px-3 py-1 text-xs font-bold ' + (record.tone === 'danger' ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-700');
     }
 
