@@ -15,7 +15,7 @@
         observers.push(observer);
     }
 
-    function drawOutputChart() {
+    function drawOutputChart(root) {
         var times = ['10:00', '10:05', '10:10', '10:15', '10:20', '10:25', '10:30', '10:35', '10:40', '10:45', '10:50', '10:55', '11:00', '11:05', '11:10'];
         createChart('inverterRealtimeOutputChart', {
             animationDuration: 450,
@@ -24,7 +24,7 @@
             legend: {top: 0, right: 0, itemWidth: 12, itemHeight: 4, textStyle: {color: '#64748B', fontSize: 10}},
             tooltip: {trigger: 'axis', valueFormatter: function (value) { return value + ' kW'; }},
             xAxis: {type: 'category', boundaryGap: false, data: times, axisTick: {show: false}, axisLine: {lineStyle: {color: '#CBD5E1'}}, axisLabel: {color: '#94A3B8', fontSize: 9, interval: 6}},
-            yAxis: {type: 'value', name: '출력 (kW)', min: 0, max: 600, splitNumber: 4, nameTextStyle: {color: '#64748B', fontSize: 10}, axisLabel: {color: '#94A3B8', fontSize: 9}, splitLine: {lineStyle: {color: '#E2E8F0'}}},
+            yAxis: {type: 'value', name: root.dataset.yAxis || 'Output (kW)', min: 0, max: 600, splitNumber: 4, nameTextStyle: {color: '#64748B', fontSize: 10}, axisLabel: {color: '#94A3B8', fontSize: 9}, splitLine: {lineStyle: {color: '#E2E8F0'}}},
             series: [
                 {name: 'INV-01', type: 'line', smooth: 0.2, showSymbol: false, lineStyle: {width: 2.5}, data: [312, 318, 286, 290, 326, 281, 292, 330, 286, 274, 322, 280, 272, 310, 286]},
                 {name: 'INV-02', type: 'line', smooth: 0.2, showSymbol: false, lineStyle: {width: 2.5}, data: [268, 258, 214, 220, 250, 210, 256, 205, 244, 242, 218, 260, 211, 238, 240]},
@@ -34,10 +34,10 @@
         });
     }
 
-    function drawStatusChart() {
+    function drawStatusChart(root) {
         createChart('inverterRealtimeStatusChart', {
             animationDuration: 450,
-            tooltip: {trigger: 'item', formatter: '{b}: {c}대 ({d}%)'},
+            tooltip: {trigger: 'item', formatter: function (params) { return (root.dataset.statusTooltip || '{name}: {value} Units ({percent}%)').replace('{name}', params.name).replace('{value}', params.value).replace('{percent}', params.percent); }},
             series: [{
                 type: 'pie',
                 radius: ['62%', '82%'],
@@ -45,20 +45,22 @@
                 label: {show: false},
                 itemStyle: {borderColor: '#FFFFFF', borderWidth: 3},
                 data: [
-                    {value: 22, name: '운전 중', itemStyle: {color: '#22C55E'}},
-                    {value: 3, name: '주의', itemStyle: {color: '#F59E0B'}},
-                    {value: 1, name: '고장', itemStyle: {color: '#EF4444'}},
-                    {value: 2, name: '대기', itemStyle: {color: '#94A3B8'}}
+                    {value: 22, name: root.dataset.running || 'Running', itemStyle: {color: '#22C55E'}},
+                    {value: 3, name: root.dataset.warning || 'Warning', itemStyle: {color: '#F59E0B'}},
+                    {value: 1, name: root.dataset.fault || 'Fault', itemStyle: {color: '#EF4444'}},
+                    {value: 2, name: root.dataset.standby || 'Standby', itemStyle: {color: '#94A3B8'}}
                 ]
             }]
         });
     }
 
     window.initializeInverterRealtimeCharts = function () {
+        var root = document.getElementById('inverterRealtimePage');
+        if (!root) return;
         observers.forEach(function (observer) { observer.disconnect(); });
         observers = [];
-        drawOutputChart();
-        drawStatusChart();
+        drawOutputChart(root);
+        drawStatusChart(root);
     };
 
     document.addEventListener('DOMContentLoaded', window.initializeInverterRealtimeCharts);

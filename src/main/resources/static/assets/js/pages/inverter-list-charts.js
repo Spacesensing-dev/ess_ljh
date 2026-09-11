@@ -1,7 +1,7 @@
 (function () {
     var resizeObserver;
 
-    function initializeOutputChart() {
+    function initializeOutputChart(root) {
         var element = document.getElementById('inverterOutputChart');
         if (!element || typeof window.echarts === 'undefined') return;
 
@@ -35,7 +35,7 @@
                 splitLine: {lineStyle: {color: '#E2E8F0', type: 'dashed'}}
             },
             series: [{
-                name: '출력',
+                name: root.dataset.output || 'Output',
                 type: 'line',
                 smooth: 0.25,
                 symbol: 'circle',
@@ -52,7 +52,9 @@
     }
 
     window.initializeInverterListCharts = function () {
-        initializeOutputChart();
+        var root = document.getElementById('inverterListPage');
+        if (!root) return;
+        initializeOutputChart(root);
     };
 
     document.addEventListener('DOMContentLoaded', window.initializeInverterListCharts);
