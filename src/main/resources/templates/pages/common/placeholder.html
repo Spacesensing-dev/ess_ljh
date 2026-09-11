@@ -1,8 +1,9 @@
 <!doctype html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/x-icon" th:href="@{/assets/images/favicon/favicon.ico}" href="/assets/images/favicon/favicon.ico">
     <meta name="description" th:content="${pageDescription}" content="SPACESENSING 운영 화면">
     <title th:text="${pageTitle + ' | SPACESENSING'}">SPACESENSING</title>
     <link rel="stylesheet" th:href="@{/assets/css/app.css}" href="/assets/css/app.css">

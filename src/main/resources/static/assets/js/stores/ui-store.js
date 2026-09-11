@@ -11,6 +11,114 @@ const directPaths = ['/dashboard', '/calendar', '/maintenance', '/emergency', '/
 const applicationPaths = new Set([...submenuPaths, ...directPaths]);
 let navigationInProgress = false;
 
+window.getThemePalette = function () {
+    const styles = window.getComputedStyle(document.documentElement);
+    const read = name => styles.getPropertyValue(name).trim();
+    return {
+        background: read('--theme-background'),
+        surface: read('--theme-surface'),
+        surfaceContainer: read('--theme-surface-container'),
+        surfaceElevated: read('--theme-surface-elevated'),
+        outline: read('--theme-outline'),
+        divider: read('--theme-divider'),
+        text: read('--theme-on-surface'),
+        textMuted: read('--theme-on-surface-muted'),
+        primary: read('--theme-primary')
+    };
+};
+
+function cloneChartOption(value) {
+    if (Array.isArray(value)) return value.map(cloneChartOption);
+    if (!value || typeof value !== 'object' || Object.getPrototypeOf(value) !== Object.prototype) return value;
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, cloneChartOption(item)]));
+}
+
+window.applyThemeToChartOption = function (sourceOption) {
+    const option = cloneChartOption(sourceOption || {});
+    const palette = window.getThemePalette();
+    const axes = ['xAxis', 'yAxis', 'radiusAxis', 'angleAxis', 'singleAxis'];
+    const asList = value => Array.isArray(value) ? value : value ? [value] : [];
+
+    option.backgroundColor = 'transparent';
+    option.textStyle = {...option.textStyle, color: palette.textMuted};
+    asList(option.title).forEach(title => {
+        title.textStyle = {...title.textStyle, color: palette.text};
+        title.subtextStyle = {...title.subtextStyle, color: palette.textMuted};
+    });
+    asList(option.legend).forEach(legend => {
+        legend.textStyle = {...legend.textStyle, color: palette.textMuted};
+        legend.pageTextStyle = {...legend.pageTextStyle, color: palette.textMuted};
+    });
+    asList(option.tooltip).forEach(tooltip => {
+        tooltip.backgroundColor = palette.surfaceElevated;
+        tooltip.borderColor = palette.outline;
+        tooltip.borderWidth = 1;
+        tooltip.textStyle = {...tooltip.textStyle, color: palette.text};
+    });
+    axes.forEach(axisName => asList(option[axisName]).forEach(axis => {
+        axis.axisLine = {...axis.axisLine, lineStyle: {...axis.axisLine?.lineStyle, color: palette.outline}};
+        axis.axisLabel = {...axis.axisLabel, color: palette.textMuted};
+        axis.nameTextStyle = {...axis.nameTextStyle, color: palette.textMuted};
+        axis.splitLine = {...axis.splitLine, lineStyle: {...axis.splitLine?.lineStyle, color: palette.divider}};
+    }));
+    asList(option.radar).forEach(radar => {
+        radar.axisName = {...radar.axisName, color: palette.textMuted};
+        radar.name = {...radar.name, textStyle: {...radar.name?.textStyle, color: palette.textMuted}};
+        radar.axisLine = {...radar.axisLine, lineStyle: {...radar.axisLine?.lineStyle, color: palette.outline}};
+        radar.splitLine = {...radar.splitLine, lineStyle: {...radar.splitLine?.lineStyle, color: palette.divider}};
+        radar.splitArea = {...radar.splitArea, areaStyle: {...radar.splitArea?.areaStyle, color: ['transparent']}};
+    });
+    asList(option.visualMap).forEach(visualMap => {
+        visualMap.textStyle = {...visualMap.textStyle, color: palette.textMuted};
+    });
+    asList(option.series).forEach(series => {
+        if (series?.type === 'pie') {
+            series.itemStyle = {...series.itemStyle, borderColor: palette.surface};
+        }
+        if (series?.label?.show) {
+            series.label = {...series.label, color: document.documentElement.classList.contains('dark') ? '#FFFFFF' : palette.text};
+        }
+        if (series?.showBackground) {
+            series.backgroundStyle = {...series.backgroundStyle, color: palette.surfaceContainer};
+        }
+    });
+    asList(option.graphic).forEach(graphic => {
+        const children = graphic?.children || [];
+        children.forEach((child, index) => {
+            if (child?.type !== 'text') return;
+            child.style = {...child.style, fill: index === 0 ? palette.text : palette.textMuted};
+        });
+        if (graphic?.type === 'text') graphic.style = {...graphic.style, fill: palette.textMuted};
+    });
+    return option;
+};
+
+window.initializeChartThemeBridge = function () {
+    if (!window.echarts || window.echarts.__essThemeBridgeInstalled) return;
+    const originalInit = window.echarts.init.bind(window.echarts);
+    const themedCharts = new Set();
+    window.echarts.init = function (...args) {
+        const chart = originalInit(...args);
+        if (chart.__essThemeAware) return chart;
+        chart.__essThemeAware = true;
+        chart.__essSetOption = chart.setOption.bind(chart);
+        chart.setOption = function (option, ...setOptionArgs) {
+            return chart.__essSetOption(window.applyThemeToChartOption(option), ...setOptionArgs);
+        };
+        const originalDispose = chart.dispose.bind(chart);
+        chart.dispose = function () {
+            themedCharts.delete(chart);
+            return originalDispose();
+        };
+        themedCharts.add(chart);
+        return chart;
+    };
+    window.echarts.__essThemeBridgeInstalled = true;
+    window.echarts.__essThemedCharts = themedCharts;
+};
+
+document.addEventListener('DOMContentLoaded', window.initializeChartThemeBridge);
+
 window.prepareDonutChartOption = function (element, option) {
     const series = Array.isArray(option?.series) ? option.series : [];
     const donut = series.find(item => item?.type === 'pie' && Array.isArray(item.radius));
@@ -20,6 +128,7 @@ window.prepareDonutChartOption = function (element, option) {
         const center = Array.isArray(donut.center) ? donut.center : ['50%', '50%'];
         const centerX = Number.parseFloat(center[0]) || 50;
         const centerY = Number.parseFloat(center[1]) || 50;
+        const palette = window.getThemePalette();
         const mainFontSize = requestedCenter.mainFontSize || 20;
         const mainLineHeight = requestedCenter.mainLineHeight || mainFontSize;
         const subtitleFontSize = requestedCenter.subtitleFontSize || 10;
@@ -36,13 +145,13 @@ window.prepareDonutChartOption = function (element, option) {
                     type: 'text',
                     x: 0,
                     y: 0,
-                    style: {text: requestedCenter.value, fill: requestedCenter.color || '#0F172A', fontSize: mainFontSize, fontWeight: 800, lineHeight: mainLineHeight, textAlign: 'center', textVerticalAlign: 'middle'}
+                    style: {text: requestedCenter.value, fill: requestedCenter.color || palette.text, fontSize: mainFontSize, fontWeight: 800, lineHeight: mainLineHeight, textAlign: 'center', textVerticalAlign: 'middle'}
                 },
                 {
                     type: 'text',
                     x: 0,
                     y: mainLineHeight / 2 + 4,
-                    style: {text: requestedCenter.subtitle, fill: requestedCenter.subtitleColor || '#94A3B8', fontSize: subtitleFontSize, textAlign: 'center', textVerticalAlign: 'top'}
+                    style: {text: requestedCenter.subtitle, fill: requestedCenter.subtitleColor || palette.textMuted, fontSize: subtitleFontSize, textAlign: 'center', textVerticalAlign: 'top'}
                 }
             ]
         });
@@ -54,8 +163,9 @@ window.prepareDonutChartOption = function (element, option) {
     const center = Array.isArray(donut.center) ? donut.center : ['50%', '50%'];
     const centerY = Number.parseFloat(center[1]) || 50;
     const displayTotal = Number.isInteger(total) ? total.toLocaleString('ko-KR') : total.toLocaleString('ko-KR', {maximumFractionDigits: 1});
-    option.title = {text: displayTotal, left: center[0], top: center[1], padding: 0, textAlign: 'center', textVerticalAlign: 'middle', textStyle: {color: '#0F172A', fontSize: 18, fontWeight: 800, lineHeight: 20}};
-    option.graphic = (option.graphic || []).concat({type: 'text', left: center[0], top: (centerY + 9) + '%', silent: true, style: {text: '전체', fill: '#94A3B8', fontSize: 10, textAlign: 'center', textVerticalAlign: 'top'}});
+    const palette = window.getThemePalette();
+    option.title = {text: displayTotal, left: center[0], top: center[1], padding: 0, textAlign: 'center', textVerticalAlign: 'middle', textStyle: {color: palette.text, fontSize: 18, fontWeight: 800, lineHeight: 20}};
+    option.graphic = (option.graphic || []).concat({type: 'text', left: center[0], top: (centerY + 9) + '%', silent: true, style: {text: '전체', fill: palette.textMuted, fontSize: 10, textAlign: 'center', textVerticalAlign: 'top'}});
     return option;
 };
 
@@ -67,11 +177,36 @@ window.resizeDonutCenterLabel = function (element, chart) {
 
 document.addEventListener('alpine:init', () => {
     Alpine.store('ui', {
-        darkMode: false,
-        toggleTheme() {
-            this.darkMode = !this.darkMode;
+        darkMode: document.documentElement.dataset.theme === 'dark',
+        setTheme(theme) {
+            const nextTheme = theme === 'dark' ? 'dark' : 'light';
+            this.darkMode = nextTheme === 'dark';
+            document.documentElement.dataset.theme = nextTheme;
             document.documentElement.classList.toggle('dark', this.darkMode);
+            try {
+                window.localStorage.setItem('ess-theme', nextTheme);
+            } catch (error) {
+                // Storage can be unavailable in privacy-restricted contexts.
+            }
+            window.dispatchEvent(new CustomEvent('themechange', {detail: {theme: nextTheme}}));
+        },
+        toggleTheme() {
+            this.setTheme(this.darkMode ? 'light' : 'dark');
         }
+    });
+});
+
+window.addEventListener('themechange', event => {
+    const uiStore = window.Alpine?.store?.('ui');
+    if (uiStore) uiStore.darkMode = event.detail?.theme === 'dark';
+    window.initializeChartThemeBridge();
+    window.requestAnimationFrame(() => {
+        window.echarts?.__essThemedCharts?.forEach(chart => {
+            if (chart.isDisposed?.()) return;
+            const currentOption = chart.getOption?.();
+            if (currentOption) chart.__essSetOption(window.applyThemeToChartOption(currentOption), {notMerge: false, lazyUpdate: false});
+            chart.resize?.();
+        });
     });
 });
 

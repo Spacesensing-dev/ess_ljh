@@ -18,6 +18,7 @@
         var root = document.getElementById('settingsPage');
         if (!root || root.dataset.initialized === 'true') return;
         root.dataset.initialized = 'true';
+        var labels = root.dataset;
 
         root.querySelectorAll('.password-visibility-button').forEach(function (button) {
             button.addEventListener('click', function () {
@@ -25,7 +26,7 @@
                 if (!input) return;
                 var visible = input.type === 'text';
                 input.type = visible ? 'password' : 'text';
-                button.setAttribute('aria-label', visible ? '비밀번호 표시' : '비밀번호 숨기기');
+                button.setAttribute('aria-label', visible ? labels.passwordShow : labels.passwordHide);
                 button.querySelector('i')?.classList.toggle('fa-eye', visible);
                 button.querySelector('i')?.classList.toggle('fa-eye-slash', !visible);
             });
@@ -35,7 +36,7 @@
             checkbox.addEventListener('change', function () {
                 var status = checkbox.closest('label')?.querySelector('[data-toggle-status]');
                 if (!status) return;
-                status.textContent = checkbox.checked ? '활성' : '비활성';
+                status.textContent = checkbox.checked ? labels.enabled : labels.disabled;
                 status.classList.toggle('text-brand', checkbox.checked);
                 status.classList.toggle('text-slate-400', !checkbox.checked);
             });
@@ -43,7 +44,7 @@
 
         root.querySelectorAll('.settings-save-button').forEach(function (button) {
             button.addEventListener('click', function () {
-                showToast(root, '화면 미리보기에 설정을 반영했습니다. 서버 저장은 연동 예정입니다.');
+                showToast(root, labels.savePreview);
             });
         });
 
@@ -52,10 +53,10 @@
             var next = root.querySelector('#newPassword').value;
             var confirm = root.querySelector('#confirmPassword').value;
             if (!current || next.length < 8 || next !== confirm) {
-                showToast(root, '현재 비밀번호와 8자 이상의 일치하는 새 비밀번호를 확인해 주세요.', 'danger');
+                showToast(root, labels.passwordInvalid, 'danger');
                 return;
             }
-            showToast(root, '비밀번호 형식을 확인했습니다. 실제 변경 API는 연동 예정입니다.');
+            showToast(root, labels.passwordValid);
         });
     };
 

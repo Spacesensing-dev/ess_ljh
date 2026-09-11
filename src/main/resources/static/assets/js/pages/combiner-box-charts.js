@@ -22,7 +22,7 @@
         return value;
     }
 
-    function drawStringCurrentChart() {
+    function drawStringCurrentChart(root) {
         var channels = Array.from({length: 20}, function (_, index) { return String(index + 1).padStart(2, '0'); });
         var averages = [8.14, 7.92, 8.26, 8.54, 8.91, 9.28, 6.18, 8.47, 8.20, 8.72, 9.01, 8.66, 8.11, 8.42, 8.76, 9.05, 8.83, 0.00, 8.10, 8.36];
         var maximums = [9.62, 9.21, 9.74, 9.88, 10.12, 10.36, 8.11, 9.79, 9.54, 10.05, 10.23, 9.98, 9.46, 9.75, 10.02, 10.18, 9.92, 0.00, 9.43, 9.67];
@@ -36,15 +36,17 @@
             xAxis: {type: 'category', data: channels, axisTick: {show: false}, axisLine: {lineStyle: {color: '#CBD5E1'}}, axisLabel: {color: '#94A3B8', fontSize: 8}},
             yAxis: {type: 'value', name: 'A', min: 0, max: 12, splitNumber: 4, nameTextStyle: {color: '#94A3B8', fontSize: 9}, axisLabel: {color: '#94A3B8', fontSize: 9}, splitLine: {lineStyle: {color: '#E2E8F0', type: 'dashed'}}},
             series: [
-                {name: '최대 전류', type: 'bar', barWidth: 14, barGap: '-100%', data: maximums, itemStyle: {color: '#DBEAFE', borderRadius: [3, 3, 0, 0]}},
-                {name: '평균 전류', type: 'bar', barWidth: 8, barGap: '-100%', data: averages.map(function (value, index) { return coloredValue(value, index + 1); }), itemStyle: {color: '#346FB2', borderRadius: [2, 2, 0, 0]}, z: 3},
-                {name: '최소 전류', type: 'scatter', symbolSize: 5, data: minimums, itemStyle: {color: '#64748B'}, z: 4}
+                {name: root.dataset.maximumCurrent || 'Maximum Current (A)', type: 'bar', barWidth: 14, barGap: '-100%', data: maximums, itemStyle: {color: '#DBEAFE', borderRadius: [3, 3, 0, 0]}},
+                {name: root.dataset.averageCurrent || 'Average Current (A)', type: 'bar', barWidth: 8, barGap: '-100%', data: averages.map(function (value, index) { return coloredValue(value, index + 1); }), itemStyle: {color: '#346FB2', borderRadius: [2, 2, 0, 0]}, z: 3},
+                {name: root.dataset.minimumCurrent || 'Minimum Current (A)', type: 'scatter', symbolSize: 5, data: minimums, itemStyle: {color: '#64748B'}, z: 4}
             ]
         });
     }
 
     window.initializeCombinerBoxCharts = function () {
-        drawStringCurrentChart();
+        var root = document.getElementById('communicationsPage');
+        if (!root) return;
+        drawStringCurrentChart(root);
     };
 
     document.addEventListener('DOMContentLoaded', window.initializeCombinerBoxCharts);

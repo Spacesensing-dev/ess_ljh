@@ -13,7 +13,7 @@
     function setBackgroundDisabled(root, disabled) {
         const targets = [
             root.querySelector('[data-emergency-page-content]'),
-            document.querySelector('aside[aria-label="주요 메뉴"]'),
+            document.querySelector('aside[x-ref="sidebar"]'),
             document.querySelector('header.site-header')
         ].filter(Boolean);
 
@@ -60,7 +60,8 @@
     function appendHistory(root) {
         const history = root.querySelector('.data-table-body');
         const row = document.createElement('tr');
-        const values = ['방금 전', 'Company A / Plant A', '긴급 정지 모의 실행', 'Noah', '데모 완료'];
+        const labels = root.dataset;
+        const values = [labels.justNow, 'Company A / Plant A', labels.simulation, 'Noah', labels.demoComplete];
         values.forEach((value, index) => {
             const cell = document.createElement('td');
             cell.className = index === 0 ? 'px-3 py-3 font-mono text-slate-500' : 'font-semibold';
@@ -80,7 +81,7 @@
 
     function renderStatus(root) {
         const status = root.querySelector('[data-operating-status]');
-        status.textContent = '위험 감지';
+        status.textContent = root.dataset.riskDetected;
         status.className = 'inline-flex h-7 items-center rounded-full bg-rose-100 px-3 text-xs font-bold text-rose-700';
     }
 

@@ -31,8 +31,8 @@ function drawSocChart() {
             label: { show: false },
             itemStyle: { borderWidth: 0 },
             data: [
-                { value: 72, name: '현재 SOC', itemStyle: { color: '#346FB2' } },
-                { value: 28, name: '잔여 용량', itemStyle: { color: '#DBEAFE' } }
+                { value: 72, name: chartElement.dataset.chartCurrentSoc || '현재 SOC', itemStyle: { color: '#346FB2' } },
+                { value: 28, name: chartElement.dataset.chartRemaining || '잔여 용량', itemStyle: { color: '#DBEAFE' } }
             ]
         }]
     });
@@ -60,7 +60,7 @@ window.initializeGenerationChart = () => {
         animationEasing: 'cubicOut',
         aria: {
             enabled: true,
-            description: '실시간, 예상, 어제 발전량을 시간대별로 비교한 선 그래프입니다.'
+            description: chartElement.getAttribute('aria-label')
         },
         color: ['#346FB2', '#39A96B', '#A8B3C2'],
         grid: {
@@ -131,7 +131,7 @@ window.initializeGenerationChart = () => {
         },
         series: [
             {
-                name: '실시간',
+                name: chartElement.dataset.chartActual || '실시간',
                 type: 'line',
                 data: [0, 0.05, 0.42, 1.08, 1.96, 2.92, 3.74, 3.21, null, null, null, null, null, null, null],
                 smooth: 0.35,
@@ -160,7 +160,7 @@ window.initializeGenerationChart = () => {
                 }
             },
             {
-                name: '예상',
+                name: chartElement.dataset.chartForecast || '예상',
                 type: 'line',
                 data: [0, 0.06, 0.45, 1.18, 2.08, 3.08, 3.89, 3.47, 2.65, 1.62, 0.72, 0.2, 0.02, 0, 0],
                 smooth: 0.35,
@@ -173,7 +173,7 @@ window.initializeGenerationChart = () => {
                 itemStyle: { color: '#39A96B' }
             },
             {
-                name: '어제',
+                name: chartElement.dataset.chartYesterday || '어제',
                 type: 'line',
                 data: [0, 0.04, 0.38, 1.0, 1.86, 2.8, 3.62, 3.1, 2.46, 1.4, 0.6, 0.14, 0.01, 0, 0],
                 smooth: 0.35,
