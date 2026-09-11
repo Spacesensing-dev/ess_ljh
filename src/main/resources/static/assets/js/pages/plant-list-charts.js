@@ -10,18 +10,20 @@
         if (existingChart) existingChart.dispose();
 
         var chart = window.echarts.init(element, null, {renderer: 'canvas'});
+        var description = element.dataset.chartDescription || '금일 목표 달성률은 Plant A 102퍼센트, Plant B 98퍼센트, Plant C 81퍼센트로 확인 필요, Plant D 94퍼센트입니다.';
+        var reviewRequired = element.dataset.reviewRequired || '확인 필요';
         chart.setOption({
             animationDuration: 400,
             aria: {
                 enabled: true,
-                description: '금일 목표 달성률은 Plant A 102퍼센트, Plant B 98퍼센트, Plant C 81퍼센트로 확인 필요, Plant D 94퍼센트입니다.'
+                description: description
             },
             tooltip: {
                 trigger: 'axis',
                 axisPointer: {type: 'shadow'},
                 formatter: function (params) {
                     var point = params[0];
-                    return point.name + '<br><strong>' + point.value + '%</strong>' + (point.name === 'Plant C' ? ' · 확인 필요' : '');
+                    return point.name + '<br><strong>' + point.value + '%</strong>' + (point.name === 'Plant C' ? ' · ' + reviewRequired : '');
                 }
             },
             grid: {left: 62, right: 88, top: 8, bottom: 10},
@@ -45,7 +47,7 @@
                     color: '#334155',
                     fontSize: 11,
                     fontWeight: 700,
-                    formatter: function (params) { return params.value + '%' + (params.name === 'Plant C' ? ' · 확인 필요' : ''); }
+                    formatter: function (params) { return params.value + '%' + (params.name === 'Plant C' ? ' · ' + reviewRequired : ''); }
                 },
                 itemStyle: {borderRadius: 6},
                 data: [
