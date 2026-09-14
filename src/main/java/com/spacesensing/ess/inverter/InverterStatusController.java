@@ -1,9 +1,7 @@
 package com.spacesensing.ess.inverter;
 
 import java.util.List;
-import java.util.Locale;
 
-import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -11,18 +9,12 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class InverterStatusController {
 
-    private final MessageSource messageSource;
-
-    public InverterStatusController(MessageSource messageSource) {
-        this.messageSource = messageSource;
-    }
-
     @GetMapping("/inverters")
-    public String inverterList(Model model, Locale locale) {
-        model.addAttribute("inverterPlantOptions", messages(locale, "inverter.common.allPlants", "equipment.plantA", "equipment.plantB", "equipment.plantC", "equipment.plantD"));
-        model.addAttribute("inverterStatusOptions", messages(locale, "inverter.common.allStatuses", "inverter.common.normal", "inverter.common.warning", "inverter.common.fault", "inverter.common.communicationError"));
-        model.addAttribute("inverterMakerOptions", messages(locale, "inverter.common.allManufacturers", "inverter.maker.sungrow", "equipment.maker.ls", "inverter.maker.huawei", "inverter.maker.sma"));
-        model.addAttribute("inverterCapacityOptions", messages(locale, "inverter.common.allCapacities", "inverter.common.capacityUnder100", "inverter.common.capacity100To300", "inverter.common.capacity300To500", "inverter.common.capacityOver500"));
+    public String inverterList(Model model) {
+        model.addAttribute("inverterPlantOptions", List.of("전체 발전소", "Plant A", "Plant B", "Plant C", "Plant D"));
+        model.addAttribute("inverterStatusOptions", List.of("전체 상태", "정상", "주의", "고장", "통신 오류"));
+        model.addAttribute("inverterMakerOptions", List.of("전체 제조사", "Sungrow", "LS ELECTRIC", "Huawei", "SMA"));
+        model.addAttribute("inverterCapacityOptions", List.of("전체 용량", "100 kW 이하", "100 ~ 300 kW", "300 ~ 500 kW", "500 kW 이상"));
         return "pages/inverters/list";
     }
 
@@ -32,17 +24,11 @@ public class InverterStatusController {
     }
 
     @GetMapping("/inverters/faults")
-    public String inverterFaults(Model model, Locale locale) {
-        model.addAttribute("faultPlantOptions", messages(locale, "inverter.common.allPlants", "equipment.plantA", "equipment.plantB", "equipment.plantC", "equipment.plantD"));
-        model.addAttribute("faultSeverityOptions", messages(locale, "inverter.faults.allSeverities", "inverter.faults.critical", "inverter.faults.alert"));
-        model.addAttribute("faultTypeOptions", messages(locale, "inverter.faults.allFaultTypes", "inverter.faults.unableToOutput", "inverter.faults.communicationLoss", "inverter.faults.overheatWarning", "inverter.faults.insulationFault", "inverter.faults.efficiencyDrop", "inverter.faults.fanFault"));
-        model.addAttribute("faultStatusOptions", messages(locale, "inverter.faults.allActionStatuses", "inverter.faults.inProgress", "inverter.faults.awaitingInspection", "inverter.faults.causeAnalysis", "inverter.faults.onsiteDispatch", "inverter.faults.completed"));
+    public String inverterFaults(Model model) {
+        model.addAttribute("faultPlantOptions", List.of("전체 발전소", "Plant A", "Plant B", "Plant C", "Plant D"));
+        model.addAttribute("faultSeverityOptions", List.of("전체 심각도", "심각", "경고"));
+        model.addAttribute("faultTypeOptions", List.of("전체 고장 유형", "출력 불능", "통신 두절", "과열 경고", "절연 이상", "효율 저하", "팬 이상"));
+        model.addAttribute("faultStatusOptions", List.of("전체 조치 상태", "조치 중", "점검 대기", "원인 분석", "현장 출동", "조치 완료"));
         return "pages/inverters/faults";
-    }
-
-    private List<String> messages(Locale locale, String... keys) {
-        return List.of(keys).stream()
-                .map(key -> messageSource.getMessage(key, null, locale))
-                .toList();
     }
 }

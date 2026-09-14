@@ -176,8 +176,7 @@
         border-color: var(--theme-outline);
     }
 
-    .dark .site-header .theme-toggle:hover,
-    .dark .site-header .language-toggle:hover {
+    .dark .site-header .theme-toggle:hover {
         background-color: var(--theme-surface-container);
     }
 
@@ -244,11 +243,6 @@
     .dark .theme-page-heading .text-slate-500,
     .dark .theme-form-label {
         color: var(--theme-on-surface-muted);
-    }
-
-    .dark #language-menu a:hover,
-    .dark #language-menu a:focus-visible {
-        background-color: var(--theme-surface-container);
     }
 
     .dark .theme-field {

@@ -21,9 +21,9 @@
 <label th:fragment="dateRangeField(label, startName, startValue, endName, endValue)" class="theme-form-label block min-w-0 text-xs font-semibold text-slate-500">
     <span th:text="${label}">조회 기간</span>
     <span class="theme-field mt-1.5 grid h-10 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 transition focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/10">
-        <input class="min-w-0 bg-transparent text-sm font-medium text-slate-700 outline-none" type="date" th:name="${startName}" th:value="${startValue}" th:aria-label="${label + ' ' + #messages.msg('common.form.startDate')}">
+        <input class="min-w-0 bg-transparent text-sm font-medium text-slate-700 outline-none" type="date" th:name="${startName}" th:value="${startValue}" th:aria-label="${label + ' ' + '시작일'}">
         <span class="text-slate-300" aria-hidden="true">~</span>
-        <input class="min-w-0 bg-transparent text-sm font-medium text-slate-700 outline-none" type="date" th:name="${endName}" th:value="${endValue}" th:aria-label="${label + ' ' + #messages.msg('common.form.endDate')}">
+        <input class="min-w-0 bg-transparent text-sm font-medium text-slate-700 outline-none" type="date" th:name="${endName}" th:value="${endValue}" th:aria-label="${label + ' ' + '종료일'}">
     </span>
 </label>
 </body>

@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ko" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/x-icon" th:href="@{/assets/images/favicon/favicon.ico}" href="/assets/images/favicon/favicon.ico">
-    <meta name="description" content="Spacesensing 태양광 관제 모니터링 시스템 로그인" th:content="#{login.metaDescription}">
+    <meta name="description" content="Spacesensing 태양광 관제 모니터링 시스템 로그인" th:content="'Spacesensing 태양광 관제 모니터링 시스템 로그인'">
     <title>Solar Monitoring | SPACESENSING</title>
     <link rel="stylesheet" th:href="@{/assets/css/app.css}" href="/assets/css/app.css">
     <link rel="stylesheet" th:href="@{/assets/vendor/fontawesome/css/fontawesome.min.css}" href="/assets/vendor/fontawesome/css/fontawesome.min.css">
@@ -27,73 +27,73 @@
                     Next Generation Energy Solution
                 </p>
                 <h1 class="text-3xl font-black leading-tight tracking-tight sm:text-5xl">
-                    <span th:text="#{login.heroLine1}">태양광 관제</span><br>
-                    <span class="text-cyan-300" th:text="#{login.heroLine2}">모니터링 시스템</span>
+                    <span th:text="'태양광 관제'">태양광 관제</span><br>
+                    <span class="text-cyan-300" th:text="'모니터링 시스템'">모니터링 시스템</span>
                 </h1>
-                <p class="mt-4 text-sm font-medium text-slate-100/90" th:text="#{login.heroDescription}">실시간 데이터 기반의 스마트 에너지 운영 솔루션</p>
+                <p class="mt-4 text-sm font-medium text-slate-100/90" th:text="'실시간 데이터 기반의 스마트 에너지 운영 솔루션'">실시간 데이터 기반의 스마트 에너지 운영 솔루션</p>
 
                 <div class="login-features mt-12 grid gap-x-10 gap-y-7 sm:grid-cols-2">
                     <article class="flex items-center gap-4">
                         <div class="grid size-14 shrink-0 place-items-center rounded-xl border-2 border-white/80 bg-white/10">
                             <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 20v-4M12 20V9M19 20V4"/></svg>
                         </div>
-                        <div><h2 class="font-bold sm:text-lg" th:text="#{login.feature.realtime.title}">실시간 모니터링</h2><p class="mt-1 text-xs text-slate-100/85" th:text="#{login.feature.realtime.description}">설비 상태를 실시간으로 확인</p></div>
+                        <div><h2 class="font-bold sm:text-lg" th:text="'실시간 모니터링'">실시간 모니터링</h2><p class="mt-1 text-xs text-slate-100/85" th:text="'설비 상태를 실시간으로 확인'">설비 상태를 실시간으로 확인</p></div>
                     </article>
                     <article class="flex items-center gap-4">
                         <div class="grid size-14 shrink-0 place-items-center rounded-xl border-2 border-white/80 bg-white/10">
                             <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h2v5H8zm5 0h3v3h-3z"/></svg>
                         </div>
-                        <div><h2 class="font-bold sm:text-lg" th:text="#{login.feature.analytics.title}">데이터 분석</h2><p class="mt-1 text-xs text-slate-100/85" th:text="#{login.feature.analytics.description}">정확한 분석과 인사이트 제공</p></div>
+                        <div><h2 class="font-bold sm:text-lg" th:text="'데이터 분석'">데이터 분석</h2><p class="mt-1 text-xs text-slate-100/85" th:text="'정확한 분석과 인사이트 제공'">정확한 분석과 인사이트 제공</p></div>
                     </article>
                     <article class="flex items-center gap-4">
                         <div class="grid size-14 shrink-0 place-items-center rounded-xl border-2 border-white/80 bg-white/10">
                             <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
                         </div>
-                        <div><h2 class="font-bold sm:text-lg" th:text="#{login.feature.alerts.title}">이상 알림</h2><p class="mt-1 text-xs text-slate-100/85" th:text="#{login.feature.alerts.description}">이상 발생 시 즉시 알림 제공</p></div>
+                        <div><h2 class="font-bold sm:text-lg" th:text="'이상 알림'">이상 알림</h2><p class="mt-1 text-xs text-slate-100/85" th:text="'이상 발생 시 즉시 알림 제공'">이상 발생 시 즉시 알림 제공</p></div>
                     </article>
                     <article class="flex items-center gap-4">
                         <div class="grid size-14 shrink-0 place-items-center rounded-xl border-2 border-white/80 bg-white/10">
                             <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
                         </div>
-                        <div><h2 class="font-bold sm:text-lg" th:text="#{login.feature.reliable.title}">안정적 관제</h2><p class="mt-1 text-xs text-slate-100/85" th:text="#{login.feature.reliable.description}">안정적이고 신뢰성 높은 시스템</p></div>
+                        <div><h2 class="font-bold sm:text-lg" th:text="'안정적 관제'">안정적 관제</h2><p class="mt-1 text-xs text-slate-100/85" th:text="'안정적이고 신뢰성 높은 시스템'">안정적이고 신뢰성 높은 시스템</p></div>
                     </article>
                 </div>
 
                 <div class="login-highlights mt-12 grid gap-3 sm:grid-cols-3">
-                    <div class="login-highlight rounded-3xl border border-white/45 bg-white/10 px-4 py-5 text-center"><i class="fa-solid fa-shield-halved text-2xl text-[#43C591]" aria-hidden="true"></i><p class="mt-2 text-sm font-bold" th:text="#{login.highlight.integrated.title}">통합 집중 관리</p><p class="mt-1 text-xs text-slate-100/80" th:text="#{login.highlight.integrated.description}">4개 발전소 통합 모니터링</p></div>
-                    <div class="login-highlight rounded-3xl border border-white/45 bg-white/10 px-4 py-5 text-center"><i class="fa-solid fa-robot text-2xl text-brand-soft" aria-hidden="true"></i><p class="mt-2 text-sm font-bold" th:text="#{login.highlight.ai.title}">AI 위험도 분석</p><p class="mt-1 text-xs text-slate-100/80" th:text="#{login.highlight.ai.description}">데이터 기반 위험 지원</p></div>
-                    <div class="login-highlight rounded-3xl border border-white/45 bg-white/10 px-4 py-5 text-center"><i class="fa-solid fa-bolt text-2xl text-[#DC4745]" aria-hidden="true"></i><p class="mt-2 text-sm font-bold" th:text="#{login.highlight.emergency.title}">긴급 제어</p><p class="mt-1 text-xs text-slate-100/80" th:text="#{login.highlight.emergency.description}">이상 상황 즉시 대응</p></div>
+                    <div class="login-highlight rounded-3xl border border-white/45 bg-white/10 px-4 py-5 text-center"><i class="fa-solid fa-shield-halved text-2xl text-[#43C591]" aria-hidden="true"></i><p class="mt-2 text-sm font-bold" th:text="'통합 집중 관리'">통합 집중 관리</p><p class="mt-1 text-xs text-slate-100/80" th:text="'4개 발전소 통합 모니터링'">4개 발전소 통합 모니터링</p></div>
+                    <div class="login-highlight rounded-3xl border border-white/45 bg-white/10 px-4 py-5 text-center"><i class="fa-solid fa-robot text-2xl text-brand-soft" aria-hidden="true"></i><p class="mt-2 text-sm font-bold" th:text="'AI 위험도 분석'">AI 위험도 분석</p><p class="mt-1 text-xs text-slate-100/80" th:text="'데이터 기반 위험 지원'">데이터 기반 위험 지원</p></div>
+                    <div class="login-highlight rounded-3xl border border-white/45 bg-white/10 px-4 py-5 text-center"><i class="fa-solid fa-bolt text-2xl text-[#DC4745]" aria-hidden="true"></i><p class="mt-2 text-sm font-bold" th:text="'긴급 제어'">긴급 제어</p><p class="mt-1 text-xs text-slate-100/80" th:text="'이상 상황 즉시 대응'">이상 상황 즉시 대응</p></div>
                 </div>
             </div>
 
             <section class="login-card flex flex-col rounded-[28px] border border-white/50 bg-slate-950/35 p-8 shadow-xl backdrop-blur-md sm:p-12" aria-labelledby="login-title">
                 <div class="text-center">
-                    <img class="mx-auto size-12 rounded-xl bg-white/90 p-1 shadow-sm" th:src="@{/assets/images/logo/logo.webp}" src="/assets/images/logo/logo.webp" alt="Spacesensing 로고" th:alt="#{brand.logo}">
+                    <img class="mx-auto size-12 rounded-xl bg-white/90 p-1 shadow-sm" th:src="@{/assets/images/logo/logo.webp}" src="/assets/images/logo/logo.webp" alt="Spacesensing 로고" th:alt="'Spacesensing 로고'">
                     <h2 id="login-title" class="mt-4 font-mono text-3xl font-bold tracking-wide sm:text-4xl">Solar Monitoring</h2>
-                    <p class="mt-2 text-sm text-slate-100/90" th:text="#{login.subtitle}">태양광 관제 모니터링 시스템</p>
+                    <p class="mt-2 text-sm text-slate-100/90" th:text="'태양광 관제 모니터링 시스템'">태양광 관제 모니터링 시스템</p>
                 </div>
 
                 <form class="login-form mt-14 space-y-6" th:action="@{/login}" action="/login" method="post">
                     <p th:if="${loginError}" role="alert"
                        class="rounded-xl border border-rose-500/60 bg-rose-500/20 px-4 py-3 text-sm font-semibold text-white">
-                        <span th:text="#{login.error}">아이디 또는 비밀번호가 올바르지 않습니다.</span>
+                        <span th:text="'아이디 또는 비밀번호가 올바르지 않습니다.'">아이디 또는 비밀번호가 올바르지 않습니다.</span>
                     </p>
                     <label class="block">
                         <span class="mb-2 block font-mono text-sm tracking-wide text-white">ID</span>
                         <span class="theme-login-field flex items-center rounded-full bg-white px-5 py-3 text-slate-700 shadow-md ring-1 ring-black/5 focus-within:ring-2 focus-within:ring-brand">
                             <svg class="mr-3 size-5 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm-8 9a8 8 0 0 1 16 0H4Z"/></svg>
-                            <input class="w-full bg-transparent text-sm outline-none placeholder:text-slate-400" type="text" name="username" autocomplete="username" placeholder="아이디를 입력해주세요." th:placeholder="#{login.username.placeholder}" required>
+                            <input class="w-full bg-transparent text-sm outline-none placeholder:text-slate-400" type="text" name="username" autocomplete="username" placeholder="아이디를 입력해주세요." th:placeholder="'아이디를 입력해주세요.'" required>
                         </span>
                     </label>
                     <label class="block">
                         <span class="mb-2 block font-mono text-sm tracking-wide text-white">PASSWORD</span>
                         <span class="theme-login-field flex items-center rounded-full bg-white px-5 py-3 text-slate-700 shadow-md ring-1 ring-black/5 focus-within:ring-2 focus-within:ring-brand">
                             <svg class="mr-3 size-5 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-                            <input class="w-full bg-transparent text-sm outline-none placeholder:text-slate-400" type="password" name="password" autocomplete="current-password" placeholder="비밀번호를 입력해주세요." th:placeholder="#{login.password.placeholder}" required>
+                            <input class="w-full bg-transparent text-sm outline-none placeholder:text-slate-400" type="password" name="password" autocomplete="current-password" placeholder="비밀번호를 입력해주세요." th:placeholder="'비밀번호를 입력해주세요.'" required>
                         </span>
                     </label>
-                    <div class="flex justify-end gap-5 text-xs text-slate-100/90"><a href="#" class="hover:text-white hover:underline" th:text="#{login.findUsername}">아이디 찾기</a><a href="#" class="hover:text-white hover:underline" th:text="#{login.findPassword}">비밀번호 찾기</a></div>
-                    <button class="theme-login-submit w-full rounded-full bg-brand px-6 py-3 text-base font-bold tracking-widest text-white shadow-lg shadow-blue-950/30 transition hover:bg-brand-hover focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-slate-800" type="submit" th:text="#{login.submit}">Login</button>
+                    <div class="flex justify-end gap-5 text-xs text-slate-100/90"><a href="#" class="hover:text-white hover:underline" th:text="'아이디 찾기'">아이디 찾기</a><a href="#" class="hover:text-white hover:underline" th:text="'비밀번호 찾기'">비밀번호 찾기</a></div>
+                    <button class="theme-login-submit w-full rounded-full bg-brand px-6 py-3 text-base font-bold tracking-widest text-white shadow-lg shadow-blue-950/30 transition hover:bg-brand-hover focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-slate-800" type="submit" th:text="'로그인'">Login</button>
                 </form>
                 <p class="login-card-copyright mt-auto pt-12 text-center font-mono text-[10px] tracking-wide text-slate-100/85">Copyright © 2026. Spacesensing Corp. All Right Reserved</p>
             </section>
