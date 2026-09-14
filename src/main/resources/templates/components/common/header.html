@@ -1,33 +1,33 @@
 <!doctype html>
-<html lang="ko" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
     <body>
         <header th:fragment="header(authenticated)" class="site-header flex h-16 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-5 shadow-sm sm:px-8">
             <script th:src="@{/assets/js/theme-init.js}" src="/assets/js/theme-init.js"></script>
-            <a class="site-logo inline-flex items-center rounded-lg px-2 py-1" href="/" aria-label="Spacesensing 홈" th:aria-label="#{brand.home}">
+            <a class="site-logo inline-flex items-center rounded-lg px-2 py-1" href="/" aria-label="Spacesensing 홈" th:aria-label="'Spacesensing 홈'">
                 <img class="site-logo-light h-10 w-auto object-contain" th:src="@{/assets/images/logo/logo_long.webp}" src="/assets/images/logo/logo_long.webp"
                      alt="SPACESENSING"/>
                 <img class="site-logo-dark hidden h-10 w-auto object-contain" th:src="@{/assets/images/logo/logo_long_dark_mode.png}" src="/assets/images/logo/logo_long_dark_mode.png"
                      alt="SPACESENSING"/>
             </a>
 
-            <div th:if="${authenticated}" th:attr="data-locale=${#locale.toLanguageTag()}" x-data="{ currentTime: '', timer: null, updateTime() { this.currentTime = new Intl.DateTimeFormat(this.$el.dataset.locale, { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()).replace(/\. /g, '-').replace('.', '') }, init() { this.updateTime(); this.timer = setInterval(() => this.updateTime(), 1000) }, destroy() { clearInterval(this.timer) } }"
+            <div th:if="${authenticated}" x-data="{ currentTime: '', timer: null, updateTime() { this.currentTime = new Intl.DateTimeFormat('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()).replace(/\. /g, '-').replace('.', '') }, init() { this.updateTime(); this.timer = setInterval(() => this.updateTime(), 1000) }, destroy() { clearInterval(this.timer) } }"
                  class="hidden flex-1 items-center justify-center px-6 xl:flex">
                 <dl class="flex h-10 items-stretch divide-x divide-slate-200 text-[14px] text-slate-500">
                     <div class="flex min-w-32 items-center gap-2 px-5">
                         <i class="fa-solid fa-clock text-sm text-sky-400" aria-hidden="true"></i>
-                        <div><dt th:text="#{header.currentTime}">현재 시간</dt><dd class="font-mono font-semibold text-slate-700" x-text="currentTime"></dd></div>
+                        <div><dt th:text="'현재 시간'">현재 시간</dt><dd class="font-mono font-semibold text-slate-700" x-text="currentTime"></dd></div>
                     </div>
                     <div class="flex min-w-32 items-center gap-2 px-5">
                         <i class="fa-solid fa-rotate text-sm text-orange-400" aria-hidden="true"></i>
-                        <div><dt th:text="#{header.lastCollected}">마지막 수집</dt><dd class="font-semibold text-slate-700" th:text="#{header.secondsAgo(10)}">10초 전</dd></div>
+                        <div><dt th:text="'마지막 수집'">마지막 수집</dt><dd class="font-semibold text-slate-700" th:text="'10초 전'">10초 전</dd></div>
                     </div>
                     <div class="flex min-w-32 items-center gap-2 px-5">
                         <i class="fa-solid fa-sun text-sm text-rose-400" aria-hidden="true"></i>
-                        <div><dt th:text="#{header.weatherToday}">오늘의 날씨</dt><dd class="font-semibold text-slate-700" th:text="#{header.weather.clear}">맑음</dd></div>
+                        <div><dt th:text="'오늘의 날씨'">오늘의 날씨</dt><dd class="font-semibold text-slate-700" th:text="'맑음'">맑음</dd></div>
                     </div>
                     <div class="flex min-w-32 items-center gap-2 px-5">
                         <i class="fa-solid fa-gear text-sm text-emerald-400" aria-hidden="true"></i>
-                        <div><dt th:text="#{header.systemAvailability}">시스템 가동률</dt><dd class="font-semibold text-slate-700">98.5 %</dd></div>
+                        <div><dt th:text="'시스템 가동률'">시스템 가동률</dt><dd class="font-semibold text-slate-700">98.5 %</dd></div>
                     </div>
                 </dl>
             </div>
@@ -35,34 +35,12 @@
             <div class="flex items-center gap-1 text-slate-900 sm:gap-2">
                 <button class="theme-toggle grid size-10 place-items-center rounded-full transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40" type="button"
                         aria-label="다크 모드로 전환" aria-pressed="false" title="다크 모드로 전환" data-theme-toggle
-                        th:attr="aria-label=#{theme.toDark},title=#{theme.toDark},data-theme-dark-label=#{theme.toDark},data-theme-light-label=#{theme.toLight}">
+                        th:attr="aria-label='다크 모드로 전환',title='다크 모드로 전환',data-theme-dark-label='다크 모드로 전환',data-theme-light-label='라이트 모드로 전환'">
                     <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" data-theme-icon-light>
                         <path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/>
                     </svg>
                     <i class="fa-solid fa-sun text-lg" aria-hidden="true" data-theme-icon-dark hidden></i>
                 </button>
-                <div class="relative" x-data="{ languageOpen: false }" @click.outside="languageOpen = false">
-                    <button class="language-toggle grid size-10 place-items-center rounded-full transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40" type="button"
-                            aria-label="언어 선택" th:aria-label="#{locale.select}" aria-haspopup="menu" aria-controls="language-menu"
-                            :aria-expanded="languageOpen" @click="languageOpen = !languageOpen">
-                        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <circle cx="12" cy="12" r="9"/>
-                            <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>
-                        </svg>
-                    </button>
-                    <section id="language-menu" class="theme-card absolute right-0 top-full z-50 mt-2 w-40 rounded-xl border border-slate-200 bg-white p-2 text-sm text-slate-800 shadow-lg"
-                             role="menu" x-cloak x-show="languageOpen" x-transition.origin.top.right>
-                        <p class="px-3 pb-1.5 pt-1 text-[11px] font-semibold text-slate-400" th:text="#{locale.current}">현재 언어</p>
-                        <a class="flex items-center justify-between rounded-lg px-3 py-2 font-semibold hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
-                           href="?lang=ko" role="menuitem" th:attr="aria-current=${#locale.language == 'ko'} ? 'true' : null">
-                            <span th:text="#{locale.korean}">한국어</span><i th:if="${#locale.language == 'ko'}" class="fa-solid fa-check text-brand" aria-hidden="true"></i>
-                        </a>
-                        <a class="flex items-center justify-between rounded-lg px-3 py-2 font-semibold hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
-                           href="?lang=en" role="menuitem" th:attr="aria-current=${#locale.language == 'en'} ? 'true' : null">
-                            <span th:text="#{locale.english}">English</span><i th:if="${#locale.language == 'en'}" class="fa-solid fa-check text-brand" aria-hidden="true"></i>
-                        </a>
-                    </section>
-                </div>
                 <div th:if="${authenticated}" class="relative hidden sm:block" x-data="{ profileOpen: false }" @click.outside="profileOpen = false">
                     <button class="theme-header-auth-action flex items-center gap-2 rounded-full bg-brand py-1.5 pl-2 pr-3 text-sm font-bold text-white shadow-sm transition hover:bg-brand-hover"
                             type="button" :aria-expanded="profileOpen" aria-controls="profile-menu" @click="profileOpen = !profileOpen">
@@ -74,17 +52,17 @@
                              x-cloak x-show="profileOpen" x-transition.origin.top.right>
                         <div class="flex items-center gap-3">
                             <span class="grid size-11 shrink-0 place-items-center rounded-full bg-brand text-white"><i class="fa-solid fa-user" aria-hidden="true"></i></span>
-                            <div><p class="font-bold text-brand">Noah</p><p class="text-xs text-slate-500" th:text="#{auth.role}">권한: 최고 관리자</p></div>
+                            <div><p class="font-bold text-brand">Noah</p><p class="text-xs text-slate-500" th:text="'권한: 최고 관리자'">권한: 최고 관리자</p></div>
                         </div>
                         <a class="theme-header-auth-action mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-hover"
-                           th:href="@{/login}" href="/login" aria-label="로그아웃" th:aria-label="#{auth.logout}">
-                            <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> <span th:text="#{auth.logout}">로그아웃</span>
+                           th:href="@{/login}" href="/login" aria-label="로그아웃" th:aria-label="'로그아웃'">
+                            <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> <span th:text="'로그아웃'">로그아웃</span>
                         </a>
                     </section>
                 </div>
                 <a th:unless="${authenticated}" class="theme-header-auth-action hidden items-center gap-2 rounded-full bg-brand px-7 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-brand-hover sm:inline-flex"
-                   th:href="@{/login}" href="/login" aria-label="로그인" th:aria-label="#{auth.login}">
-                    <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i><span th:text="#{auth.login}">로그인</span>
+                   th:href="@{/login}" href="/login" aria-label="로그인" th:aria-label="'로그인'">
+                    <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i><span th:text="'로그인'">로그인</span>
                 </a>
             </div>
         </header>
