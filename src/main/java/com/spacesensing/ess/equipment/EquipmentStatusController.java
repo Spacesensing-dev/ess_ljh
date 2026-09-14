@@ -1,9 +1,7 @@
 package com.spacesensing.ess.equipment;
 
 import java.util.List;
-import java.util.Locale;
 
-import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -11,34 +9,28 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class EquipmentStatusController {
 
-    private final MessageSource messageSource;
-
-    public EquipmentStatusController(MessageSource messageSource) {
-        this.messageSource = messageSource;
-    }
-
     @GetMapping("/equipment")
-    public String equipmentList(Model model, Locale locale) {
-        model.addAttribute("equipmentTypeOptions", messages(locale, "equipment.option.allTypes", "equipment.type.pv", "equipment.type.pcs", "equipment.type.bms", "equipment.type.powerMeter", "equipment.type.environment", "equipment.type.combiner"));
-        model.addAttribute("equipmentStatusOptions", messages(locale, "equipment.option.allStatuses", "equipment.common.normal", "equipment.common.warning", "equipment.common.fault", "equipment.common.maintenance"));
-        model.addAttribute("equipmentPlantOptions", messages(locale, "equipment.option.allPlants", "equipment.plantA", "equipment.plantB", "equipment.plantC", "equipment.plantD"));
-        model.addAttribute("equipmentMakerOptions", messages(locale, "equipment.option.allMakers", "equipment.maker.ls", "equipment.maker.hd", "equipment.maker.samsung", "equipment.maker.schneider"));
+    public String equipmentList(Model model) {
+        model.addAttribute("equipmentTypeOptions", List.of("전체 유형", "PV", "PCS", "BMS", "전력량계", "환경모듈", "접속반"));
+        model.addAttribute("equipmentStatusOptions", List.of("전체 상태", "정상", "주의", "장애", "유지보수"));
+        model.addAttribute("equipmentPlantOptions", List.of("전체 발전소", "Plant A", "Plant B", "Plant C", "Plant D"));
+        model.addAttribute("equipmentMakerOptions", List.of("전체 제조사", "LS ELECTRIC", "HD현대일렉트릭", "SAMSUNG SDI", "Schneider"));
         return "pages/equipment/list";
     }
 
     @GetMapping("/equipment/pv")
-    public String pvStatus(Model model, Locale locale) {
-        model.addAttribute("pvPlantOptions", messages(locale, "equipment.option.allPlants", "equipment.plantA", "equipment.plantB", "equipment.plantC", "equipment.plantD"));
-        model.addAttribute("pvArrayOptions", messages(locale, "equipment.option.allArrays", "equipment.arrayA1", "equipment.arrayA2", "equipment.arrayB1", "equipment.arrayB2"));
-        model.addAttribute("pvStatusOptions", messages(locale, "equipment.option.allStatuses", "equipment.common.normal", "equipment.common.warning", "equipment.common.abnormal"));
+    public String pvStatus(Model model) {
+        model.addAttribute("pvPlantOptions", List.of("전체 발전소", "Plant A", "Plant B", "Plant C", "Plant D"));
+        model.addAttribute("pvArrayOptions", List.of("전체 어레이", "Array A1", "Array A2", "Array B1", "Array B2"));
+        model.addAttribute("pvStatusOptions", List.of("전체 상태", "정상", "주의", "이상"));
         return "pages/equipment/pv";
     }
 
     @GetMapping("/equipment/pcs")
-    public String pcsStatus(Model model, Locale locale) {
-        model.addAttribute("pcsPlantOptions", messages(locale, "equipment.option.allPlants", "equipment.plantA", "equipment.plantB", "equipment.plantC", "equipment.plantD"));
-        model.addAttribute("pcsModeOptions", messages(locale, "equipment.option.allModes", "equipment.common.discharge", "equipment.common.charge", "equipment.common.standby"));
-        model.addAttribute("pcsStatusOptions", messages(locale, "equipment.option.allStatuses", "equipment.common.normal", "equipment.common.warning", "equipment.common.failure"));
+    public String pcsStatus(Model model) {
+        model.addAttribute("pcsPlantOptions", List.of("전체 발전소", "Plant A", "Plant B", "Plant C", "Plant D"));
+        model.addAttribute("pcsModeOptions", List.of("전체 운전 모드", "방전", "충전", "대기"));
+        model.addAttribute("pcsStatusOptions", List.of("전체 상태", "정상", "주의", "고장"));
         return "pages/equipment/pcs";
     }
 
@@ -53,32 +45,26 @@ public class EquipmentStatusController {
     }
 
     @GetMapping("/equipment/power-grid")
-    public String powerMeterStatus(Model model, Locale locale) {
-        model.addAttribute("powerMeterPlantOptions", messages(locale, "equipment.option.allPlants", "equipment.plantA", "equipment.plantB", "equipment.plantC", "equipment.plantD"));
-        model.addAttribute("powerMeterLocationOptions", messages(locale, "equipment.powerMeter.allLocations", "equipment.powerMeter.receivingPanel", "equipment.powerMeter.pcsBuilding", "equipment.powerMeter.combinerBox1", "equipment.powerMeter.combinerBox2"));
-        model.addAttribute("powerMeterStatusOptions", messages(locale, "equipment.option.allStatuses", "equipment.common.normal", "equipment.common.alarm", "equipment.powerMeter.disconnected"));
+    public String powerMeterStatus(Model model) {
+        model.addAttribute("powerMeterPlantOptions", List.of("전체 발전소", "Plant A", "Plant B", "Plant C", "Plant D"));
+        model.addAttribute("powerMeterLocationOptions", List.of("전체 위치", "수전반", "PCS동", "접속반 1", "접속반 2"));
+        model.addAttribute("powerMeterStatusOptions", List.of("전체 상태", "정상", "알람", "통신 끊김"));
         return "pages/equipment/power-meter";
     }
 
     @GetMapping("/equipment/environment")
-    public String environmentStatus(Model model, Locale locale) {
-        model.addAttribute("environmentPlantOptions", messages(locale, "equipment.option.allPlants", "equipment.plantA", "equipment.plantB", "equipment.plantC", "equipment.plantD"));
-        model.addAttribute("environmentSensorOptions", messages(locale, "equipment.environment.allSensorTypes", "equipment.environment.integratedWeatherSensor", "equipment.environment.irradianceSensor", "equipment.environment.temperatureHumiditySensor", "equipment.environment.windSensor", "equipment.environment.rainSensor"));
-        model.addAttribute("environmentStatusOptions", messages(locale, "equipment.option.allStatuses", "equipment.common.normal", "equipment.common.warning", "equipment.common.alarm", "equipment.powerMeter.disconnected"));
+    public String environmentStatus(Model model) {
+        model.addAttribute("environmentPlantOptions", List.of("전체 발전소", "Plant A", "Plant B", "Plant C", "Plant D"));
+        model.addAttribute("environmentSensorOptions", List.of("전체 센서 유형", "통합 기상센서", "일사량 센서", "온습도 센서", "풍향·풍속 센서", "강우량 센서"));
+        model.addAttribute("environmentStatusOptions", List.of("전체 상태", "정상", "주의", "알람", "통신 끊김"));
         return "pages/equipment/environment";
     }
 
     @GetMapping("/equipment/communications")
-    public String combinerBoxStatus(Model model, Locale locale) {
-        model.addAttribute("combinerPlantOptions", messages(locale, "equipment.option.allPlants", "equipment.plantA", "equipment.plantB", "equipment.plantC", "equipment.plantD"));
-        model.addAttribute("combinerStatusOptions", messages(locale, "equipment.option.allStatuses", "equipment.common.normal", "equipment.common.warning", "equipment.common.failure", "equipment.powerMeter.disconnected"));
-        model.addAttribute("combinerSpdOptions", messages(locale, "equipment.combiner.allSpdStatuses", "equipment.common.normal", "equipment.common.abnormal", "equipment.combiner.notReceived"));
+    public String combinerBoxStatus(Model model) {
+        model.addAttribute("combinerPlantOptions", List.of("전체 발전소", "Plant A", "Plant B", "Plant C", "Plant D"));
+        model.addAttribute("combinerStatusOptions", List.of("전체 상태", "정상", "주의", "고장", "통신 끊김"));
+        model.addAttribute("combinerSpdOptions", List.of("전체 SPD 상태", "정상", "이상", "미수신"));
         return "pages/equipment/combiner-box";
-    }
-
-    private List<String> messages(Locale locale, String... keys) {
-        return List.of(keys).stream()
-                .map(key -> messageSource.getMessage(key, null, locale))
-                .toList();
     }
 }

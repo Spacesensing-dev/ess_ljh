@@ -1,33 +1,22 @@
 package com.spacesensing.ess.settings;
 
 import java.util.List;
-import java.util.Locale;
 
-import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
 @Controller
 public class SettingsController {
-    private final MessageSource messageSource;
-
-    public SettingsController(MessageSource messageSource) {
-        this.messageSource = messageSource;
-    }
 
     @GetMapping("/settings")
-    public String settings(Model model, Locale locale) {
-        model.addAttribute("settingsPlantOptions", List.of(message("settings.keepLastSelection", locale), "Plant A", "Plant B", "Plant C", "Plant D"));
-        model.addAttribute("settingsStartPageOptions", List.of(message("settings.mainDashboard", locale), message("settings.plantStatus", locale), message("settings.allEquipment", locale), message("settings.allAlarms", locale)));
-        model.addAttribute("settingsRefreshOptions", List.of(message("settings.fiveSeconds", locale), message("settings.tenSeconds", locale), message("settings.thirtySeconds", locale), message("settings.oneMinute", locale), message("settings.noAutoRefresh", locale)));
+    public String settings(Model model) {
+        model.addAttribute("settingsPlantOptions", List.of("마지막 선택 유지", "Plant A", "Plant B", "Plant C", "Plant D"));
+        model.addAttribute("settingsStartPageOptions", List.of("메인 대시보드", "발전소 현황", "전체 설비", "전체 알람"));
+        model.addAttribute("settingsRefreshOptions", List.of("5초", "10초", "30초", "1분", "자동 갱신 안 함"));
         model.addAttribute("settingsTimeZoneOptions", List.of("Asia/Seoul (UTC+09:00)", "UTC", "Asia/Tokyo (UTC+09:00)"));
-        model.addAttribute("settingsSessionOptions", List.of(message("settings.thirtyMinutes", locale), message("settings.oneHour", locale), message("settings.twoHours", locale), message("settings.fourHours", locale)));
-        model.addAttribute("settingsRepeatOptions", List.of(message("settings.fiveMinutes", locale), message("settings.tenMinutes", locale), message("settings.thirtyMinutes", locale), message("settings.oneHour", locale), message("settings.noReminder", locale)));
+        model.addAttribute("settingsSessionOptions", List.of("30분", "1시간", "2시간", "4시간"));
+        model.addAttribute("settingsRepeatOptions", List.of("5분", "10분", "30분", "1시간", "재알림 안 함"));
         return "pages/settings/settings";
-    }
-
-    private String message(String key, Locale locale) {
-        return messageSource.getMessage(key, null, locale);
     }
 }
