@@ -149,7 +149,7 @@
 
         document.querySelectorAll('button').forEach(button => {
             const label = button.textContent.trim();
-            if (button.dataset.secondaryActionBound || button.dataset.anomalyOpen) return;
+            if (button.dataset.secondaryActionBound || button.dataset.anomalyOpen || button.dataset.drawerTarget) return;
             if (!/더보기|전체 보기|자세히 보기|위치 보기|갤러리 보기|View More|View All|View Details|View Location|View Gallery/i.test(label) && !button.dataset.environmentLocationOpen) return;
             button.dataset.secondaryActionBound = 'true';
             button.classList.add('focus-visible:outline-none', 'focus-visible:ring-2', 'focus-visible:ring-brand/40');
