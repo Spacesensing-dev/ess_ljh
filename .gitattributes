@@ -3,3 +3,4 @@
 *.jar binary
 src/main/resources/static/assets/css/app.css text eol=lf
 src/main/resources/static/assets/vendor/leaflet/** text eol=lf
+src/main/resources/static/assets/vendor/leaflet/images/*.png binary
