@@ -333,6 +333,16 @@
         background-color: var(--theme-surface);
     }
 
+    .dark main .theme-ai-insight-card {
+        border-color: color-mix(in srgb, var(--theme-primary) 28%, var(--theme-outline));
+        background: linear-gradient(135deg, var(--theme-surface), #203247);
+    }
+
+    .dark main .theme-ai-insight-detail {
+        border-color: var(--theme-outline);
+        background-color: var(--theme-surface-container);
+    }
+
     .dark main :is(.bg-slate-50, .bg-slate-100),
     .dark .theme-preview :is(.bg-slate-50, .bg-slate-100) {
         background-color: var(--theme-surface-container);
