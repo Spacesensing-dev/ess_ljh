@@ -190,13 +190,13 @@
             var weather = record ? weatherConfig(root)[record.weather] : null;
             var isOutside = date.getMonth() !== state.cursor.getMonth();
             var isSelected = dateKey === selectedKey;
-            var cellClass = 'group relative flex min-h-28 flex-col bg-white p-2 text-left transition-colors hover:bg-blue-50/60 focus-visible:z-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand';
+            var cellClass = 'calendar-month-cell group relative flex min-h-28 flex-col bg-white p-2 text-left transition-colors hover:bg-blue-50/60 focus-visible:z-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand';
             if (isOutside) cellClass += ' bg-slate-50/70 text-slate-300';
             if (isSelected) cellClass += ' z-10 bg-brand/5 ring-2 ring-inset ring-brand';
             var dayColor = date.getDay() === 0 ? 'text-rose-500' : date.getDay() === 6 ? 'text-blue-500' : 'text-slate-600';
-            var weatherMarkup = weather ? '<i class="fa-solid ' + weather.icon + ' ' + weather.iconClass + '" aria-label="' + weather.label + '"></i>' : '';
+            var weatherMarkup = weather ? '<i class="calendar-weather-icon fa-solid ' + weather.icon + ' ' + weather.iconClass + '" aria-label="' + weather.label + '"></i>' : '';
             var recordMarkup = record && !isOutside
-                ? '<dl class="mt-auto space-y-1 text-[10px]"><div class="flex items-center justify-between gap-1"><dt class="text-slate-400">' + labels.generation + '</dt><dd class="font-bold text-brand">' + record.generation.toFixed(1) + ' MWh</dd></div><div class="flex items-center justify-between gap-1"><dt class="text-slate-400">' + labels.revenue + '</dt><dd class="font-semibold text-slate-600">₩' + formatNumber(root, record.revenue) + '</dd></div></dl>'
+                ? '<dl class="calendar-record-detail mt-auto space-y-1 text-[10px]"><div class="flex items-center justify-between gap-1"><dt class="text-slate-400">' + labels.generation + '</dt><dd class="font-bold text-brand">' + record.generation.toFixed(1) + '<span class="calendar-generation-unit"> MWh</span></dd></div><div class="flex items-center justify-between gap-1"><dt class="text-slate-400">' + labels.revenue + '</dt><dd class="font-semibold text-slate-600">₩' + formatNumber(root, record.revenue) + '</dd></div></dl>'
                 : '';
             return '<button type="button" class="' + cellClass + '" data-calendar-date="' + dateKey + '" aria-label="' + dateKey + ' ' + labels.recordSelect + '"><span class="flex w-full items-center justify-between"><span class="flex items-center gap-1 text-xs font-bold ' + (isOutside ? 'text-slate-300' : dayColor) + '">' + date.getDate() + (dateKey === todayKey ? '<span class="size-1.5 rounded-full bg-brand"></span>' : '') + '</span>' + weatherMarkup + '</span>' + recordMarkup + '</button>';
         }).join('');
