@@ -27,7 +27,7 @@
             </header>
 
             <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" aria-label="ESS 충방전 보고서 조회 조건" th:aria-label="'ESS 운전 보고서 검색 조건'">
-                <div class="grid items-end gap-3 md:grid-cols-2 xl:grid-cols-[minmax(260px,1.35fr)_minmax(130px,.7fr)_minmax(130px,.7fr)_minmax(140px,.75fr)_minmax(200px,1fr)_auto_auto_auto]">
+                <div class="report-filter-grid grid items-end gap-3 md:grid-cols-2 xl:grid-cols-4">
                     <div th:replace="~{components/common/form-control :: dateRangeField(label='조회 기간', startName='essStartDate', startValue='2026-05-01', endName='essEndDate', endValue='2026-05-31')}"></div>
                     <div th:replace="~{components/common/form-control :: selectField(label='ESS 설비', name='essUnit', options=${essUnitOptions}, selected='전체 ESS')}"></div>
                     <div th:replace="~{components/common/form-control :: selectField(label='발전소', name='essPlant', options=${essPlantOptions}, selected='전체 발전소')}"></div>
