@@ -15,7 +15,7 @@
               x-data="{ period: 'today', metric: 'all', selectMetric(value) { this.metric = value; window.setPlantComparisonMetric?.(value); } }">
             <header class="mb-4 flex flex-col gap-3 xl:flex-row xl:items-end xl:justify-between"><div th:replace="~{components/common/page-heading :: pageHeading('발전소 현황', '발전소별 비교', '선택한 발전소의 핵심 성과와 운영 상태를 비교합니다.')}"></div><button class="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700" type="button"><i class="fa-solid fa-download"></i> <span th:text="'비교 리포트'">비교 리포트</span></button></header>
             <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                <div class="grid gap-4 min-[1180px]:grid-cols-[auto_1px_auto_1px_minmax(0,1fr)] min-[1180px]:items-start min-[1180px]:gap-5">
+                <div class="grid gap-4 min-[1024px]:max-[1439px]:grid-cols-2 min-[1024px]:items-start min-[1440px]:grid-cols-[auto_1px_auto_1px_minmax(0,1fr)] min-[1440px]:gap-5">
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="mr-1 text-sm font-bold text-slate-700" th:text="'비교 기간'">비교 기간</span>
                         <button type="button" class="rounded-lg px-3 py-2 text-sm font-semibold transition"
@@ -29,7 +29,7 @@
                                 :aria-pressed="period === 'month'" @click="period = 'month'" th:text="'최근 30일'">최근 30일</button>
                     </div>
 
-                    <span class="hidden h-8 w-px self-center bg-slate-200 min-[1180px]:block" aria-hidden="true"></span>
+                    <span class="hidden h-8 w-px self-center bg-slate-200 min-[1440px]:block" aria-hidden="true"></span>
 
                     <div class="flex flex-wrap items-center gap-1.5">
                         <span class="mr-1 inline-flex h-9 items-center text-sm font-bold text-slate-700" th:text="'비교 지표'">비교 지표</span>
@@ -39,9 +39,9 @@
                         <button type="button" class="rounded-lg px-2.5 py-2 text-sm font-semibold transition" :class="metric === 'pr' ? 'bg-brand text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'" @click="selectMetric('pr')" th:text="'성능비'">성능비</button>
                     </div>
 
-                    <span class="hidden h-8 w-px self-center bg-slate-200 min-[1180px]:block" aria-hidden="true"></span>
+                    <span class="hidden h-8 w-px self-center bg-slate-200 min-[1440px]:block" aria-hidden="true"></span>
 
-                    <div class="min-w-0">
+                    <div class="min-w-0 min-[1024px]:max-[1439px]:col-span-2">
                         <div class="flex flex-wrap items-center gap-2" role="group" aria-label="비교 발전소 선택" th:aria-label="'비교 발전소 선택'">
                             <span class="mr-1 inline-flex h-9 items-center text-sm font-bold text-slate-700" th:text="'비교 대상'">비교 대상</span>
                             <button class="inline-flex h-9 items-center gap-2 rounded-full border border-brand bg-brand px-3 text-sm font-bold text-white transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40" type="button" data-plant-option="Plant A" aria-pressed="true"><i class="fa-solid fa-check text-[10px]" data-plant-check aria-hidden="true"></i>Plant A</button>
