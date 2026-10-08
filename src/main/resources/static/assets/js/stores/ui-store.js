@@ -53,6 +53,16 @@ window.applyThemeToChartOption = function (sourceOption) {
         tooltip.backgroundColor = palette.surfaceElevated;
         tooltip.borderColor = palette.outline;
         tooltip.borderWidth = 1;
+        tooltip.confine = true;
+        tooltip.extraCssText = [
+            tooltip.extraCssText,
+            'box-sizing:border-box',
+            'max-width:min(18rem,calc(100vw - 2rem))',
+            'white-space:normal',
+            'overflow-wrap:anywhere',
+            'word-break:keep-all',
+            'line-height:1.45'
+        ].filter(Boolean).join(';');
         tooltip.textStyle = {...tooltip.textStyle, color: palette.text};
     });
     axes.forEach(axisName => asList(option[axisName]).forEach(axis => {
@@ -132,13 +142,15 @@ window.prepareDonutChartOption = function (element, option) {
         const mainFontSize = requestedCenter.mainFontSize || 20;
         const mainLineHeight = requestedCenter.mainLineHeight || mainFontSize;
         const subtitleFontSize = requestedCenter.subtitleFontSize || 10;
+        const offsetX = Number(requestedCenter.offsetX) || 0;
+        const offsetY = Number(requestedCenter.offsetY) || 0;
         delete option.centerLabel;
-        element._donutCenterLabel = {centerX, centerY};
+        element._donutCenterLabel = {centerX, centerY, offsetX, offsetY};
         option.graphic = (option.graphic || []).concat({
             id: 'donut-center-label',
             type: 'group',
-            x: Math.round(element.clientWidth * centerX / 100),
-            y: Math.round(element.clientHeight * centerY / 100),
+            x: Math.round(element.clientWidth * centerX / 100 + offsetX),
+            y: Math.round(element.clientHeight * centerY / 100 + offsetY),
             silent: true,
             children: [
                 {
@@ -172,7 +184,11 @@ window.prepareDonutChartOption = function (element, option) {
 window.resizeDonutCenterLabel = function (element, chart) {
     const config = element?._donutCenterLabel;
     if (!config || !chart || chart.isDisposed?.()) return;
-    chart.setOption({graphic: [{id: 'donut-center-label', x: Math.round(element.clientWidth * config.centerX / 100), y: Math.round(element.clientHeight * config.centerY / 100)}]});
+    chart.setOption({graphic: [{
+        id: 'donut-center-label',
+        x: Math.round(element.clientWidth * config.centerX / 100 + config.offsetX),
+        y: Math.round(element.clientHeight * config.centerY / 100 + config.offsetY)
+    }]});
 };
 
 document.addEventListener('alpine:init', () => {
@@ -388,8 +404,38 @@ async function navigateWithinApplication(url, replaceHistory = false) {
     }
 }
 
+let chartResizeFrame = null;
+
+function resizeVisiblePageCharts() {
+    chartResizeFrame = null;
+
+    if (typeof window.echarts === 'undefined') {
+        return;
+    }
+
+    document.querySelectorAll('main [_echarts_instance_]').forEach((chartElement) => {
+        const chart = window.echarts.getInstanceByDom(chartElement);
+        const width = Math.floor(chartElement.clientWidth);
+
+        if (chart && width > 0 && !chart.isDisposed()) {
+            chart.resize({ width });
+        }
+    });
+}
+
+function queueVisibleChartResize() {
+    if (chartResizeFrame !== null) {
+        cancelAnimationFrame(chartResizeFrame);
+    }
+
+    chartResizeFrame = requestAnimationFrame(() => {
+        chartResizeFrame = requestAnimationFrame(resizeVisiblePageCharts);
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     configureSidebarNavigation();
+    window.addEventListener('resize', queueVisibleChartResize, { passive: true });
 
     document.addEventListener('click', (event) => {
         const link = event.target.closest('nav[aria-label] a[href]');

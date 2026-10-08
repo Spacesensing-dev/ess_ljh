@@ -55,7 +55,10 @@
         var chart = window.echarts.init(element, null, {renderer: 'canvas'});
         chart.setOption(window.prepareDonutChartOption?.(element, option) || option);
         var observer = new ResizeObserver(function () {
-            if (document.body.contains(element) && !chart.isDisposed()) chart.resize();
+            if (document.body.contains(element) && !chart.isDisposed()) {
+                chart.resize();
+                window.resizeDonutCenterLabel?.(element, chart);
+            }
         });
         observer.observe(element);
         activeCharts.push({chart: chart, observer: observer});
@@ -204,7 +207,7 @@
         drawChart(comparisonElement, comparisonOption(items, root._plantComparisonState.metric));
         drawChart(statusElement, {
             color: ['#10B981', '#F59E0B'], tooltip: {trigger: 'item'}, legend: {bottom: 0, textStyle: {color: textColor}},
-            centerLabel: {value: String(items.length), subtitle: root.dataset.total || '합계'},
+            centerLabel: {value: String(items.length), subtitle: root.dataset.total || '합계', offsetY: -7},
             series: [{type: 'pie', radius: ['52%', '76%'], center: ['50%', '44%'], label: {show: false}, data: [
                 {value: items.filter(function (item) { return item.status === 'normal'; }).length, name: i18n.normal},
                 {value: items.filter(function (item) { return item.status === 'attention'; }).length, name: i18n.attention}
