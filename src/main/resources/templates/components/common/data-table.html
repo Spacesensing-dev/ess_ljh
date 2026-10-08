@@ -2,6 +2,7 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <body>
 <div th:fragment="dataTable(caption, minWidth, headContent, bodyContent)" class="theme-table-shell overflow-x-auto">
+    <p class="table-scroll-hint" aria-hidden="true"><i class="fa-solid fa-arrows-left-right"></i><span>좌우로 밀어 전체 항목 보기</span></p>
     <table class="data-table w-full text-center text-xs" th:classappend="${minWidth}">
         <caption class="sr-only" th:text="${caption}">데이터 목록</caption>
         <thead class="data-table-header">
@@ -13,6 +14,7 @@
     </table>
 </div>
 <div th:fragment="dataTableWithFooter(caption, minWidth, headContent, bodyContent, footContent)" class="theme-table-shell overflow-x-auto">
+    <p class="table-scroll-hint" aria-hidden="true"><i class="fa-solid fa-arrows-left-right"></i><span>좌우로 밀어 전체 항목 보기</span></p>
     <table class="data-table w-full text-center text-xs" th:classappend="${minWidth}">
         <caption class="sr-only" th:text="${caption}">데이터 목록</caption>
         <thead class="data-table-header">

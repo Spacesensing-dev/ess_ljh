@@ -105,6 +105,33 @@
     display: none !important;
 }
 
+html,
+body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+}
+
+body.h-dvh {
+    position: fixed;
+    inset: 0;
+}
+
+[data-app-drawer] {
+    contain: strict;
+    overflow: hidden;
+}
+
+main {
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+}
+
+main :is(.grid, .flex) > :is(article, section, aside, div) {
+    min-width: 0;
+}
+
 .sidebar-submenu-active-initial[x-cloak] {
     display: grid !important;
 }
@@ -180,9 +207,21 @@
         background-color: var(--theme-surface-container);
     }
 
-    .dark .site-header #profile-menu {
+    .dark .site-header #profile-menu,
+    .dark .site-header #compact-status-menu {
         border-color: var(--theme-outline);
         background-color: color-mix(in srgb, var(--theme-surface-elevated) 96%, transparent);
+        color: var(--theme-on-surface);
+    }
+
+    .theme-status-card {
+        border: 1px solid transparent;
+        transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+    }
+
+    .dark .site-header #compact-status-menu .theme-status-card {
+        border-color: var(--theme-outline);
+        background-color: var(--theme-surface-container);
         color: var(--theme-on-surface);
     }
 
@@ -553,7 +592,44 @@
         color: #FDE68A;
     }
 
+    .dark .theme-emergency-dialog-impact,
+    .dark .theme-emergency-dialog-impact p {
+        color: #FDE68A;
+    }
+
 @layer components {
+    .header-compact-menu {
+        width: min(20rem, calc(100vw - 2rem));
+    }
+
+    .table-scroll-hint {
+        position: sticky;
+        left: 0;
+        z-index: 5;
+        display: none;
+        width: max-content;
+        max-width: calc(100vw - 4rem);
+        align-items: center;
+        gap: 0.375rem;
+        margin: 0.5rem 0.75rem;
+        border-radius: 9999px;
+        background: #EFF6FF;
+        padding: 0.375rem 0.625rem;
+        color: #346FB2;
+        font-size: 0.6875rem;
+        font-weight: 700;
+    }
+
+    .dark .table-scroll-hint {
+        background: #203247;
+        color: var(--theme-primary);
+    }
+
+    .theme-table-shell {
+        max-width: 100%;
+        overscroll-behavior-x: contain;
+    }
+
     .excel-download-button {
         background-color: #107C41;
         color: #FFFFFF;
@@ -657,6 +733,14 @@
 
     .data-table-footer td {
         border-top: 1px solid #B7CEE3;
+    }
+
+    .regional-leaflet-map {
+        /* Leaflet panes use high internal z-index values. Contain them inside
+           the map so they cannot cover the tablet/mobile sidebar. */
+        position: relative;
+        z-index: 0;
+        isolation: isolate;
     }
 
     .regional-leaflet-map .leaflet-bar {
@@ -949,6 +1033,13 @@
 
     .plant-compact #regionalMapChart {
         height: 22rem;
+        min-height: 18rem;
+    }
+
+    @media (min-width: 40rem) {
+        .plant-compact #regionalMapChart {
+            min-height: 22rem;
+        }
     }
 
     @media (min-width: 96rem) {
@@ -965,6 +1056,24 @@
 
     .plant-compact #plantComparisonChart {
         height: 17rem;
+    }
+
+    /* ECharts canvases keep their previous desktop width during a live
+       breakpoint transition unless every grid item can shrink. */
+    #regionalStatusPage article {
+        min-width: 0;
+    }
+
+    #regionalStatusPage :is(#regionalStatusChart, #regionalOutputChart) {
+        min-width: 0;
+        max-width: 100%;
+        overflow: hidden;
+    }
+
+    #generationChart > div:first-child,
+    #generationChart canvas {
+        width: 100% !important;
+        max-width: 100%;
     }
 
     :is(.plant-compact, .monitoring-compact) table th,
@@ -1036,5 +1145,415 @@
 
     .login-card-copyright {
         padding-top: 2rem;
+    }
+}
+
+/* Responsive behavior overrides must stay unlayered so they win over
+   utility classes emitted from the server-rendered templates. */
+@media (max-width: 1023px) {
+    .login-body,
+    .login-page {
+        height: 100dvh;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .login-main {
+        min-height: 0;
+        padding: 0.75rem;
+    }
+
+    .login-panel {
+        min-height: 0;
+        max-height: 100%;
+        grid-template-columns: minmax(0, 0.9fr) minmax(20rem, 1.1fr);
+        gap: 0.75rem;
+        padding: 0.75rem;
+        border-radius: 1.5rem;
+    }
+
+    .login-intro,
+    .login-card {
+        min-height: 0;
+        padding: 1.5rem;
+        border-radius: 1.25rem;
+    }
+
+    .login-intro > p:first-child {
+        margin-bottom: 1rem;
+        font-size: 0.6875rem;
+        letter-spacing: 0.08em;
+    }
+
+    .login-intro > h1 {
+        font-size: clamp(1.75rem, 4vw, 2.5rem);
+    }
+
+    .login-intro > h1 + p {
+        margin-top: 0.75rem;
+        font-size: 0.75rem;
+    }
+
+    .login-features {
+        margin-top: 2rem;
+        gap: 1rem 0.75rem;
+    }
+
+    .login-features article {
+        gap: 0.625rem;
+    }
+
+    .login-features article > div:first-child {
+        width: 2.75rem;
+        height: 2.75rem;
+        border-width: 1px;
+    }
+
+    .login-features article > div:first-child svg {
+        width: 1.375rem;
+        height: 1.375rem;
+    }
+
+    .login-features h2 {
+        font-size: 0.875rem;
+    }
+
+    .login-features h2 + p {
+        display: none;
+    }
+
+    .login-highlights {
+        margin-top: 2rem;
+        gap: 0.5rem;
+    }
+
+    .login-highlight {
+        padding: 0.75rem 0.375rem;
+        border-radius: 1rem;
+    }
+
+    .login-highlight i {
+        font-size: 1.125rem;
+    }
+
+    .login-highlight p {
+        margin-top: 0.25rem;
+        font-size: 0.6875rem;
+    }
+
+    .login-highlight p:last-child {
+        display: none;
+    }
+
+    .login-card > div:first-child img {
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+
+    .login-card > div:first-child h2 {
+        margin-top: 0.75rem;
+        font-size: 1.75rem;
+    }
+
+    .login-card > div:first-child p {
+        margin-top: 0.375rem;
+        font-size: 0.75rem;
+    }
+
+    .login-form {
+        margin-top: 1.75rem;
+    }
+
+    .login-card-copyright {
+        display: none;
+    }
+
+    main button:not([data-calendar-date]) {
+        min-width: 2.75rem;
+        min-height: 2.75rem;
+    }
+
+    .table-scroll-hint {
+        display: inline-flex;
+    }
+
+    .data-table th:first-child,
+    .data-table td:first-child {
+        position: sticky;
+        left: 0;
+        z-index: 2;
+        background: #FFFFFF;
+        box-shadow: 1px 0 0 #E2E8F0;
+    }
+
+    .data-table-header th:first-child {
+        z-index: 3;
+        background: #D9E8F6;
+    }
+
+    .data-table-footer td:first-child {
+        background: #EEF4FA;
+    }
+
+    .dark .data-table th:first-child,
+    .dark .data-table td:first-child {
+        background: var(--theme-surface);
+        box-shadow: 1px 0 0 var(--theme-outline);
+    }
+
+    .dark .data-table-header th:first-child {
+        background: var(--theme-table-header);
+    }
+
+    .dark .data-table-footer td:first-child {
+        background: var(--theme-surface-container);
+    }
+
+    .data-table :is(button, a),
+    main button[aria-label*="상세"],
+    main button[aria-label*="추이"],
+    [data-event-severity],
+    .power-meter-period-button,
+    .password-visibility-button {
+        min-width: 2.75rem;
+        min-height: 2.75rem;
+    }
+
+    .data-table :is(button, a),
+    main button[aria-label*="상세"],
+    main button[aria-label*="추이"],
+    .password-visibility-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .password-visibility-button {
+        right: 0;
+    }
+
+    .regional-leaflet-map .leaflet-bar a {
+        width: 2.75rem;
+        height: 2.75rem;
+        line-height: 2.75rem;
+    }
+}
+
+@media (max-width: 639px) {
+    main :is(section, div):has(> .metric-card) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+    }
+
+    main :is(section, div):has(> .metric-card) > .metric-card:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
+
+    .metric-card {
+        min-width: 0;
+        min-height: 7rem;
+        padding: 0.75rem;
+        border-radius: 1rem;
+    }
+
+    .metric-card > div:first-child {
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+
+    .metric-card > div:first-child > p {
+        min-width: 0;
+        font-size: 0.75rem;
+        line-height: 1.25rem;
+        overflow-wrap: anywhere;
+        word-break: keep-all;
+    }
+
+    .metric-card > div:first-child > span {
+        width: 2rem;
+        height: 2rem;
+        border-radius: 0.625rem;
+        font-size: 0.75rem;
+    }
+
+    .metric-card > p:nth-child(2) {
+        display: flex;
+        min-width: 0;
+        align-items: baseline;
+        margin-top: 0.5rem;
+        overflow: hidden;
+        font-size: clamp(1.125rem, 5vw, 1.375rem);
+        line-height: 1.5rem;
+        white-space: nowrap;
+    }
+
+    .metric-card > p:nth-child(2) > span:first-child {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .metric-card > p:nth-child(2) > span:last-child {
+        flex-shrink: 0;
+        margin-left: 0.25rem;
+        font-size: 0.6875rem;
+    }
+
+    .metric-card > p:last-child {
+        display: -webkit-box;
+        margin-top: 0.25rem;
+        overflow: hidden;
+        font-size: 0.6875rem;
+        line-height: 1rem;
+        overflow-wrap: anywhere;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 1;
+    }
+
+    .login-main {
+        padding: 0.5rem;
+    }
+
+    .login-panel {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+        gap: 0.5rem;
+        padding: 0.5rem;
+        border-radius: 1.25rem;
+    }
+
+    .login-intro,
+    .login-card {
+        padding: 1.125rem;
+        border-radius: 1rem;
+    }
+
+    .login-intro > p:first-child {
+        margin-bottom: 0.5rem;
+    }
+
+    .login-intro > h1 {
+        font-size: 1.5rem;
+        line-height: 1.12;
+    }
+
+    .login-intro > h1 + p {
+        margin-top: 0.375rem;
+        font-size: 0.6875rem;
+    }
+
+    .login-features,
+    .login-highlights {
+        display: none;
+    }
+
+    .login-card {
+        justify-content: center;
+    }
+
+    .login-form {
+        margin-top: 1.25rem;
+        row-gap: 0.875rem;
+    }
+
+    .login-form label > span:first-child {
+        margin-bottom: 0.375rem;
+        font-size: 0.75rem;
+    }
+
+    .login-form label > span:last-child {
+        padding-top: 0.625rem;
+        padding-bottom: 0.625rem;
+    }
+}
+
+@media (max-width: 639px) and (max-height: 740px) {
+    .login-panel {
+        display: block;
+    }
+
+    .login-intro {
+        display: none;
+    }
+
+    .login-card {
+        height: 100%;
+    }
+}
+
+.report-filter-grid > button {
+    width: 100%;
+    min-width: 0;
+    white-space: nowrap;
+}
+
+@media (max-width: 639px) {
+    .calendar-month-cell {
+        min-height: 4.75rem;
+        padding: 0.375rem;
+        text-align: center;
+    }
+
+    .calendar-month-cell > span:first-child {
+        justify-content: center;
+    }
+
+    .calendar-month-cell .calendar-weather-icon {
+        position: absolute;
+        right: 0.25rem;
+        top: 0.375rem;
+        font-size: 0.6875rem;
+    }
+
+    .calendar-month-cell .calendar-record-detail {
+        margin-top: auto;
+        width: 100%;
+    }
+
+    .calendar-month-cell .calendar-record-detail > div {
+        display: block;
+    }
+
+    .calendar-month-cell .calendar-record-detail dt,
+    .calendar-month-cell .calendar-record-detail > div:last-child {
+        display: none;
+    }
+
+    .calendar-month-cell .calendar-record-detail dd {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 0.5625rem;
+    }
+
+    .calendar-month-cell .calendar-generation-unit {
+        display: none;
+    }
+
+    .bms-analysis-nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        overflow: visible;
+        padding-inline: 0.5rem;
+    }
+
+    .bms-analysis-nav .bms-analysis-tab {
+        width: 100%;
+        min-height: 2.75rem;
+        padding: 0.625rem 0.25rem;
+        font-size: 0.75rem;
+        white-space: normal;
+    }
+
+    .bms-rack-row {
+        grid-template-columns: 2.75rem minmax(0, 1fr);
+        gap: 0.5rem;
+    }
+
+    .bms-module-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .bms-module-grid button {
+        min-height: 2.75rem;
     }
 }
