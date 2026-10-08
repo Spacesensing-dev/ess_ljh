@@ -26,7 +26,7 @@
                 <span th:replace="~{components/common/badge :: statusBadge(label='10초 주기 수집', status='success', size='md', icon=true)}"></span>
             </header>
 
-            <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4 2xl:grid-cols-8" aria-label="전력량계 핵심 지표" th:aria-label="'전력량계 핵심 지표'">
+            <section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-8" aria-label="전력량계 핵심 지표" th:aria-label="'전력량계 핵심 지표'">
                 <article th:replace="~{components/common/metric-card :: metricCard('총 전력량계 수', '12', '대', 'fa-solid fa-calculator', 'bg-blue-50 text-brand', '정상 11 · 알람 1')}"></article>
                 <article th:replace="~{components/common/metric-card :: metricCard('현재 유효전력', '3,258.7', 'kW', 'fa-solid fa-bolt', 'bg-emerald-50 text-emerald-600', '실시간 합산 출력')}"></article>
                 <article th:replace="~{components/common/metric-card :: metricCard('누적 전력량', '18,732.6', 'MWh', 'fa-solid fa-plug', 'bg-indigo-50 text-indigo-600', '전체 계측기 누적')}"></article>

@@ -29,7 +29,7 @@
                 </div>
             </header>
 
-            <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4 2xl:grid-cols-8" aria-label="PV 스트링 요약" th:aria-label="'PV 스트링 요약'">
+            <section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-8" aria-label="PV 스트링 요약" th:aria-label="'PV 스트링 요약'">
                 <article th:replace="~{components/common/metric-card :: metricCard('총 스트링 수', '256', '개', 'fa-solid fa-table-cells-large', 'bg-blue-50 text-brand', '전일 대비 -')} "></article>
                 <article th:replace="~{components/common/metric-card :: metricCard('정상 스트링', '238', '개', 'fa-solid fa-circle-check', 'bg-emerald-50 text-emerald-600', '비율 93.0%')} "></article>
                 <article th:replace="~{components/common/metric-card :: metricCard('주의·이상 스트링', '18', '개', 'fa-solid fa-triangle-exclamation', 'bg-amber-50 text-amber-600', '비율 7.0%')} "></article>
