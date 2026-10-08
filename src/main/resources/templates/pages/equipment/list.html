@@ -31,7 +31,7 @@
                 </div>
             </header>
 
-            <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6" aria-label="전체 설비 요약" th:aria-label="'전체 설비 요약'">
+            <section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6" aria-label="전체 설비 요약" th:aria-label="'전체 설비 요약'">
                 <article th:replace="~{components/common/metric-card :: metricCard('총 설비 수', '186', '대', 'fa-solid fa-server', 'bg-blue-50 text-brand', '전체 등록 설비')}"></article>
                 <article th:replace="~{components/common/metric-card :: metricCard('정상', '152', '대', 'fa-solid fa-check', 'bg-emerald-50 text-emerald-600', '전체의 81.7%')}"></article>
                 <article th:replace="~{components/common/metric-card :: metricCard('점검 필요', '14', '대', 'fa-solid fa-triangle-exclamation', 'bg-amber-50 text-amber-600', '전체의 7.5%')}"></article>

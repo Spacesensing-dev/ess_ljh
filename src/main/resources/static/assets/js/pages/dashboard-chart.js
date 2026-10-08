@@ -3,8 +3,13 @@ function observeChartResize(chartElement, chart) {
         chartElement._echartsResizeObserver.disconnect();
     }
 
-    chartElement._echartsResizeObserver = new ResizeObserver(() => chart.resize());
-    chartElement._echartsResizeObserver.observe(chartElement);
+    chartElement._echartsResizeObserver = new ResizeObserver((entries) => {
+        const width = Math.floor(entries[0]?.contentRect.width ?? chartElement.clientWidth);
+        if (width > 0) {
+            chart.resize({ width });
+        }
+    });
+    chartElement._echartsResizeObserver.observe(chartElement.parentElement || chartElement);
 }
 
 function drawSocChart() {

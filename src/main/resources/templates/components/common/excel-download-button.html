@@ -2,7 +2,7 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <body>
 <button th:fragment="excelDownloadButton(label)"
-        class="excel-download-button inline-flex h-10 w-fit items-center justify-center gap-2 rounded-lg border border-transparent px-3.5 text-sm font-semibold shadow-sm transition focus-visible:outline-none"
+        class="excel-download-button inline-flex h-10 w-fit shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-transparent px-3.5 text-sm font-semibold shadow-sm transition focus-visible:outline-none"
         type="button" th:aria-label="${label}">
     <i class="fa-solid fa-file-excel" aria-hidden="true"></i>
     <span th:text="${label}">엑셀 다운로드</span>

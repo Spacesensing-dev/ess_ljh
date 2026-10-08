@@ -27,7 +27,7 @@
                 <span th:replace="~{components/common/badge :: statusBadge(label='10초 주기 수집', status='success', size='md', icon=true)}"></span>
             </header>
 
-            <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-9" aria-label="환경 핵심 지표" th:aria-label="'환경 핵심 지표'">
+            <section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-9" aria-label="환경 핵심 지표" th:aria-label="'환경 핵심 지표'">
                 <article th:replace="~{components/common/metric-card :: metricCard('총 센서 수', '18', '개', 'fa-solid fa-location-dot', 'bg-slate-100 text-slate-600', '정상 17 · 알람 1')}"></article>
                 <article th:replace="~{components/common/metric-card :: metricCard('일사량', '642', 'W/m²', 'fa-solid fa-sun', 'bg-amber-50 text-amber-500', '평균 · 14:20 기준')}"></article>
                 <article th:replace="~{components/common/metric-card :: metricCard('외기온도', '23.6', '°C', 'fa-solid fa-temperature-half', 'bg-rose-50 text-rose-500', '평균 · 14:20 기준')}"></article>

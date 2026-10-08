@@ -28,7 +28,7 @@
                 <span th:replace="~{components/common/badge :: statusBadge(label='10초 주기 수집', status='success', size='md', icon=true)}"></span>
             </header>
 
-            <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4 2xl:grid-cols-8" aria-label="접속반 핵심 지표" th:aria-label="'접속반 핵심 지표'">
+            <section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-8" aria-label="접속반 핵심 지표" th:aria-label="'접속반 핵심 지표'">
                 <article th:replace="~{components/common/metric-card :: metricCard('총 접속반 수', '48', '대', 'fa-solid fa-table-cells-large', 'bg-blue-50 text-brand', '전체 등록 설비')}"></article>
                 <article th:replace="~{components/common/metric-card :: metricCard('정상', '42', '대', 'fa-solid fa-circle-check', 'bg-emerald-50 text-emerald-600', '전체의 87.5%')}"></article>
                 <article th:replace="~{components/common/metric-card :: metricCard('주의', '4', '대', 'fa-solid fa-triangle-exclamation', 'bg-amber-50 text-amber-600', '전체의 8.3%')}"></article>

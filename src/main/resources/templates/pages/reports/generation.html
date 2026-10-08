@@ -27,7 +27,7 @@
             </header>
 
             <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" aria-label="발전량 보고서 조회 조건" th:aria-label="'발전량 보고서 검색 조건'">
-                <div class="grid items-end gap-3 md:grid-cols-2 xl:grid-cols-[minmax(260px,1.4fr)_minmax(130px,.7fr)_minmax(120px,.65fr)_minmax(145px,.75fr)_minmax(180px,1fr)_auto_auto_auto]">
+                <div class="report-filter-grid grid items-end gap-3 md:grid-cols-2 xl:grid-cols-4">
                     <div th:replace="~{components/common/form-control :: dateRangeField(label='조회 기간', startName='generationStartDate', startValue='2026-05-01', endName='generationEndDate', endValue='2026-05-31')}"></div>
                     <div th:replace="~{components/common/form-control :: selectField(label='발전소', name='generationPlant', options=${generationPlantOptions}, selected='전체 발전소')}"></div>
                     <div th:replace="~{components/common/form-control :: selectField(label='집계 주기', name='generationPeriod', options=${generationPeriodOptions}, selected='월간')}"></div>

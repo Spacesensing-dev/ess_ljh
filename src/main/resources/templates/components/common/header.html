@@ -33,7 +33,26 @@
             </div>
 
             <div class="flex items-center gap-1 text-slate-900 sm:gap-2">
-                <button class="theme-toggle grid size-10 place-items-center rounded-full transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40" type="button"
+                <div th:if="${authenticated}"
+                     class="relative xl:hidden"
+                     x-data="{ statusOpen: false, currentTime: '', timer: null, updateTime() { this.currentTime = new Intl.DateTimeFormat('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()).replace(/\. /g, '-').replace('.', '') }, init() { this.updateTime(); this.timer = setInterval(() => this.updateTime(), 1000) }, destroy() { clearInterval(this.timer) } }"
+                     @click.outside="statusOpen = false">
+                    <button class="theme-toggle grid size-11 place-items-center rounded-full transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                            type="button" aria-label="시스템 상태 정보" aria-controls="compact-status-menu" :aria-expanded="statusOpen" @click="statusOpen = !statusOpen">
+                        <i class="fa-solid fa-gauge-high text-lg text-brand" aria-hidden="true"></i>
+                    </button>
+                    <section id="compact-status-menu" class="header-compact-menu absolute right-0 top-full z-50 mt-2 rounded-2xl border border-slate-200 bg-white p-4 text-slate-800 shadow-xl max-sm:fixed max-sm:left-auto max-sm:right-4 max-sm:top-[4.5rem] max-sm:mt-0"
+                             x-cloak x-show="statusOpen" x-transition.origin.top.right>
+                        <h2 class="text-sm font-bold">시스템 상태</h2>
+                        <dl class="mt-3 grid grid-cols-2 gap-2 text-xs">
+                            <div class="theme-status-card rounded-xl bg-slate-50 p-3"><dt class="text-slate-500"><i class="fa-solid fa-clock mr-1 text-sky-400" aria-hidden="true"></i>현재 시간</dt><dd class="mt-1 font-mono font-semibold" x-text="currentTime"></dd></div>
+                            <div class="theme-status-card rounded-xl bg-slate-50 p-3"><dt class="text-slate-500"><i class="fa-solid fa-rotate mr-1 text-orange-400" aria-hidden="true"></i>마지막 수집</dt><dd class="mt-1 font-semibold">미연결</dd></div>
+                            <div class="theme-status-card rounded-xl bg-slate-50 p-3"><dt class="text-slate-500"><i class="fa-solid fa-sun mr-1 text-rose-400" aria-hidden="true"></i>오늘의 날씨</dt><dd class="mt-1 font-semibold">맑음(임시)</dd></div>
+                            <div class="theme-status-card rounded-xl bg-slate-50 p-3"><dt class="text-slate-500"><i class="fa-solid fa-gear mr-1 text-emerald-400" aria-hidden="true"></i>시스템 가동률</dt><dd class="mt-1 font-semibold">분석데이터 미연결</dd></div>
+                        </dl>
+                    </section>
+                </div>
+                <button class="theme-toggle grid size-11 place-items-center rounded-full transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40" type="button"
                         aria-label="다크 모드로 전환" aria-pressed="false" title="다크 모드로 전환" data-theme-toggle
                         th:attr="aria-label='다크 모드로 전환',title='다크 모드로 전환',data-theme-dark-label='다크 모드로 전환',data-theme-light-label='라이트 모드로 전환'">
                     <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" data-theme-icon-light>
@@ -41,12 +60,12 @@
                     </svg>
                     <i class="fa-solid fa-sun text-lg" aria-hidden="true" data-theme-icon-dark hidden></i>
                 </button>
-                <div th:if="${authenticated}" class="relative hidden sm:block" x-data="{ profileOpen: false }" @click.outside="profileOpen = false">
-                    <button class="theme-header-auth-action flex items-center gap-2 rounded-full bg-brand py-1.5 pl-2 pr-3 text-sm font-bold text-white shadow-sm transition hover:bg-brand-hover"
+                <div th:if="${authenticated}" class="relative" x-data="{ profileOpen: false }" @click.outside="profileOpen = false">
+                    <button class="theme-header-auth-action flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-brand p-1.5 text-sm font-bold text-white shadow-sm transition hover:bg-brand-hover sm:justify-start sm:py-1.5 sm:pl-2 sm:pr-3"
                             type="button" :aria-expanded="profileOpen" aria-controls="profile-menu" @click="profileOpen = !profileOpen">
                         <span class="grid size-8 place-items-center rounded-full bg-white/20"><i class="fa-solid fa-user" aria-hidden="true"></i></span>
-                        <span>Noah</span>
-                        <i class="fa-solid fa-chevron-down text-xs transition-transform" :class="profileOpen && 'rotate-180'" aria-hidden="true"></i>
+                        <span class="hidden sm:inline">Noah</span>
+                        <i class="fa-solid fa-chevron-down hidden text-xs transition-transform sm:block" :class="profileOpen && 'rotate-180'" aria-hidden="true"></i>
                     </button>
                     <section id="profile-menu" class="absolute right-0 top-full z-50 mt-2 w-56 rounded-2xl border border-white/30 bg-white/95 p-4 text-slate-800 shadow-lg transition-all"
                              x-cloak x-show="profileOpen" x-transition.origin.top.right>

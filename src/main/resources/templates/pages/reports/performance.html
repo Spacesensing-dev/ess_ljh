@@ -27,7 +27,7 @@
             </header>
 
             <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" aria-label="설비 성능 보고서 조회 조건" th:aria-label="'설비 성능 보고서 검색 조건'">
-                <div class="grid items-end gap-3 md:grid-cols-2 xl:grid-cols-[minmax(260px,1.35fr)_minmax(130px,.7fr)_minmax(130px,.7fr)_minmax(120px,.65fr)_minmax(200px,1fr)_auto_auto_auto]">
+                <div class="report-filter-grid grid items-end gap-3 md:grid-cols-2 xl:grid-cols-4">
                     <div th:replace="~{components/common/form-control :: dateRangeField(label='조회 기간', startName='performanceStartDate', startValue='2026-05-01', endName='performanceEndDate', endValue='2026-05-31')}"></div>
                     <div th:replace="~{components/common/form-control :: selectField(label='설비 유형', name='performanceEquipment', options=${performanceEquipmentOptions}, selected='전체 설비')}"></div>
                     <div th:replace="~{components/common/form-control :: selectField(label='발전소', name='performancePlant', options=${performancePlantOptions}, selected='전체 발전소')}"></div>

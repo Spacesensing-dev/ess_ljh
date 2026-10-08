@@ -2,7 +2,7 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <body>
 <div th:fragment="drawer(drawerId, titleId, eyebrow, title, descriptionId, description, bodyContent, footerContent)"
-     th:id="${drawerId}" class="pointer-events-none invisible fixed inset-0 z-[90]" aria-hidden="true" data-app-drawer>
+     th:id="${drawerId}" class="pointer-events-none invisible fixed inset-0 z-[90] overflow-hidden" aria-hidden="true" data-app-drawer>
     <button class="absolute inset-0 bg-slate-950/40 opacity-0 transition-opacity duration-300" type="button" tabindex="-1"
             th:aria-label="${(title) + ' 닫기'}" data-drawer-backdrop></button>
     <section class="theme-drawer-panel absolute inset-y-0 right-0 flex w-full max-w-md translate-x-full flex-col border-l border-slate-200 bg-white shadow-2xl transition-transform duration-300 ease-out"
@@ -21,7 +21,7 @@
     </section>
 </div>
 
-<div th:fragment="tableActionDrawer" id="tableActionDrawer" class="pointer-events-none invisible fixed inset-0 z-[90]" aria-hidden="true" data-app-drawer
+<div th:fragment="tableActionDrawer" id="tableActionDrawer" class="pointer-events-none invisible fixed inset-0 z-[90] overflow-hidden" aria-hidden="true" data-app-drawer
      th:attr="data-detail-suffix='상세',data-trend-suffix='추이',data-detail-eyebrow='선택 항목 상세',data-trend-eyebrow='설비 추이 분석',data-fallback-heading='상세',data-item-label='항목 {index}',data-selected-item='선택 항목'">
     <button class="absolute inset-0 bg-slate-950/40 opacity-0 transition-opacity duration-300" type="button" tabindex="-1" aria-label="데이터 상세 닫기" th:aria-label="'데이터 상세 닫기'" data-drawer-backdrop></button>
     <section class="theme-drawer-panel absolute inset-y-0 right-0 flex w-full max-w-md translate-x-full flex-col border-l border-slate-200 bg-white shadow-2xl transition-transform duration-300 ease-out"
