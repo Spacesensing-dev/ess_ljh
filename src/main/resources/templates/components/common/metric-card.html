@@ -1,8 +1,27 @@
 <!doctype html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <body>
+<section th:fragment="equipmentMetrics(label, columns, cards)" th:aria-label="${label}" class="equipment-metrics"
+         x-data="{ expanded: false }" :data-kpis-expanded="expanded ? 'true' : 'false'">
+    <div class="equipment-metrics-heading">
+        <span class="text-sm font-bold" th:text="${label}">핵심 지표</span>
+        <button type="button" class="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-bold focus-visible:outline-2 focus-visible:outline-offset-2"
+                aria-controls="equipment-metric-cards" :aria-expanded="expanded" @click="expanded = !expanded">
+            <span x-text="expanded ? '지표 접기' : '지표 더보기'">지표 더보기</span>
+            <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+        </button>
+    </div>
+    <div id="equipment-metric-cards" class="grid gap-3 sm:grid-cols-2" th:classappend="${columns}">
+        <th:block th:replace="${cards}"></th:block>
+    </div>
+</section>
+
+<th:block th:fragment="overviewCard(label, value, unit, icon, tone, detail)" th:with="overviewMetric=true">
+    <th:block th:replace="~{components/common/metric-card :: metricCard(${label}, ${value}, ${unit}, ${icon}, ${tone}, ${detail})}"></th:block>
+</th:block>
+
 <article th:fragment="metricCard(label, value, unit, icon, tone, detail)"
-         class="metric-card theme-card rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+         class="metric-card theme-card rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" th:attr="data-overview-metric=${overviewMetric}">
     <div class="flex items-center justify-between gap-3">
         <p class="text-sm font-semibold text-slate-500" th:text="${label}">지표</p>
         <span class="grid size-9 shrink-0 place-items-center rounded-xl" th:classappend="${tone}">

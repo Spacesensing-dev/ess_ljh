@@ -1367,6 +1367,80 @@ main :is(.grid, .flex) > :is(article, section, aside, div) {
     }
 }
 
+.equipment-metrics-heading {
+    display: none;
+}
+
+@media (width < 40rem) {
+    .equipment-metrics[data-kpis-expanded] .equipment-metrics-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-inline: .25rem;
+    }
+
+    .equipment-metrics-heading button {
+        color: var(--theme-primary);
+    }
+
+    .equipment-metrics[data-kpis-expanded="true"] .equipment-metrics-heading i {
+        transform: rotate(180deg);
+    }
+
+    .equipment-metrics[data-kpis-expanded="false"] #equipment-metric-cards {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: stretch;
+        gap: 0;
+        padding-block: .625rem;
+        border: 1px solid var(--theme-outline);
+        border-radius: 1rem;
+        background: var(--theme-surface);
+    }
+
+    .equipment-metrics[data-kpis-expanded="false"] .metric-card:not([data-overview-metric]),
+    .equipment-metrics[data-kpis-expanded="false"] .metric-card > div > span,
+    .equipment-metrics[data-kpis-expanded="false"] .metric-card > p:last-child {
+        display: none;
+    }
+
+    .equipment-metrics[data-kpis-expanded="false"] .metric-card[data-overview-metric] {
+        grid-column: auto;
+        min-height: 0;
+        padding: 0 .5rem;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .equipment-metrics[data-kpis-expanded="false"] [data-overview-metric] ~ [data-overview-metric] {
+        border-inline-start: 1px solid var(--theme-outline);
+    }
+
+    .equipment-metrics[data-kpis-expanded="false"] .metric-card > p:nth-child(2) {
+        display: block;
+        margin-top: .125rem;
+        font-size: clamp(.875rem, 4vw, 1.125rem);
+        white-space: normal;
+        overflow: visible;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .equipment-metrics-heading i {
+            transition: transform 150ms ease-out;
+        }
+
+        .equipment-metrics[data-kpis-expanded="true"] #equipment-metric-cards {
+            animation: equipment-metrics-appear 150ms ease-out;
+        }
+
+        @keyframes equipment-metrics-appear {
+            from { opacity: .4; transform: translateY(-3px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    }
+}
+
 @media (max-width: 639px) {
     main :is(section, div):has(> .metric-card) {
         grid-template-columns: repeat(2, minmax(0, 1fr));

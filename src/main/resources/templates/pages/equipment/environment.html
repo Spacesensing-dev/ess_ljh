@@ -27,16 +27,18 @@
                 <span th:replace="~{components/common/badge :: statusBadge(label='10초 주기 수집', status='success', size='md', icon=true)}"></span>
             </header>
 
-            <section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-9" aria-label="환경 핵심 지표" th:aria-label="'환경 핵심 지표'">
-                <article th:replace="~{components/common/metric-card :: metricCard('총 센서 수', '18', '개', 'fa-solid fa-location-dot', 'bg-slate-100 text-slate-600', '정상 17 · 알람 1')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('일사량', '642', 'W/m²', 'fa-solid fa-sun', 'bg-amber-50 text-amber-500', '평균 · 14:20 기준')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('외기온도', '23.6', '°C', 'fa-solid fa-temperature-half', 'bg-rose-50 text-rose-500', '평균 · 14:20 기준')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('모듈 온도', '34.1', '°C', 'fa-solid fa-solar-panel', 'bg-indigo-50 text-indigo-500', '평균 · 14:20 기준')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('습도', '48.2', '%RH', 'fa-solid fa-droplet', 'bg-blue-50 text-blue-500', '평균 · 14:20 기준')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('풍속', '2.8', 'm/s', 'fa-solid fa-wind', 'bg-teal-50 text-teal-500', '평균 · 14:20 기준')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('풍향', 'NW', '315°', 'fa-solid fa-compass', 'bg-slate-100 text-slate-600', '평균 · 14:20 기준')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('강우량', '0.0', 'mm', 'fa-solid fa-cloud-showers-heavy', 'bg-sky-50 text-sky-600', '오늘 누적')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('오늘 수집 데이터량', '2.48', 'GB', 'fa-solid fa-database', 'bg-cyan-50 text-cyan-600', '1,082,314건')}"></article>
+            <section th:replace="~{components/common/metric-card :: equipmentMetrics('환경 핵심 지표', 'lg:grid-cols-3 2xl:grid-cols-9', ~{:: #equipmentMetricCards})}">
+                <th:block id="equipmentMetricCards">
+                    <article th:replace="~{components/common/metric-card :: overviewCard('총 센서 수', '18', '개', 'fa-solid fa-location-dot', 'bg-slate-100 text-slate-600', '정상 17 · 알람 1')}"></article>
+                    <article th:replace="~{components/common/metric-card :: overviewCard('일사량', '642', 'W/m²', 'fa-solid fa-sun', 'bg-amber-50 text-amber-500', '평균 · 14:20 기준')}"></article>
+                    <article th:replace="~{components/common/metric-card :: metricCard('외기온도', '23.6', '°C', 'fa-solid fa-temperature-half', 'bg-rose-50 text-rose-500', '평균 · 14:20 기준')}"></article>
+                    <article th:replace="~{components/common/metric-card :: overviewCard('모듈 온도', '34.1', '°C', 'fa-solid fa-solar-panel', 'bg-indigo-50 text-indigo-500', '평균 · 14:20 기준')}"></article>
+                    <article th:replace="~{components/common/metric-card :: metricCard('습도', '48.2', '%RH', 'fa-solid fa-droplet', 'bg-blue-50 text-blue-500', '평균 · 14:20 기준')}"></article>
+                    <article th:replace="~{components/common/metric-card :: metricCard('풍속', '2.8', 'm/s', 'fa-solid fa-wind', 'bg-teal-50 text-teal-500', '평균 · 14:20 기준')}"></article>
+                    <article th:replace="~{components/common/metric-card :: metricCard('풍향', 'NW', '315°', 'fa-solid fa-compass', 'bg-slate-100 text-slate-600', '평균 · 14:20 기준')}"></article>
+                    <article th:replace="~{components/common/metric-card :: metricCard('강우량', '0.0', 'mm', 'fa-solid fa-cloud-showers-heavy', 'bg-sky-50 text-sky-600', '오늘 누적')}"></article>
+                    <article th:replace="~{components/common/metric-card :: metricCard('오늘 수집 데이터량', '2.48', 'GB', 'fa-solid fa-database', 'bg-cyan-50 text-cyan-600', '1,082,314건')}"></article>
+                </th:block>
             </section>
 
             <section class="mt-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">

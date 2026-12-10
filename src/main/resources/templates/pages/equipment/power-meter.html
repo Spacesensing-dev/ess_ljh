@@ -26,15 +26,17 @@
                 <span th:replace="~{components/common/badge :: statusBadge(label='10초 주기 수집', status='success', size='md', icon=true)}"></span>
             </header>
 
-            <section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-8" aria-label="전력량계 핵심 지표" th:aria-label="'전력량계 핵심 지표'">
-                <article th:replace="~{components/common/metric-card :: metricCard('총 전력량계 수', '12', '대', 'fa-solid fa-calculator', 'bg-blue-50 text-brand', '정상 11 · 알람 1')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('현재 유효전력', '3,258.7', 'kW', 'fa-solid fa-bolt', 'bg-emerald-50 text-emerald-600', '실시간 합산 출력')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('누적 전력량', '18,732.6', 'MWh', 'fa-solid fa-plug', 'bg-indigo-50 text-indigo-600', '전체 계측기 누적')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('역송 전력', '412.3', 'kW', 'fa-solid fa-arrow-trend-up', 'bg-orange-50 text-orange-600', '수전 전력 0.0 kW')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('주파수', '60.02', 'Hz', 'fa-solid fa-wave-square', 'bg-violet-50 text-violet-600', '기준 60.00 Hz')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('역률', '0.99', '', 'fa-solid fa-circle-half-stroke', 'bg-purple-50 text-purple-600', '목표 역률 0.95 이상')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('최대 수요전력', '3,842.1', 'kW', 'fa-solid fa-chart-line', 'bg-teal-50 text-teal-600', '오늘 13:45 기록')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('오늘 수집 데이터량', '248.6', 'MB', 'fa-solid fa-database', 'bg-cyan-50 text-cyan-600', '수집률 100%')}"></article>
+            <section th:replace="~{components/common/metric-card :: equipmentMetrics('전력량계 핵심 지표', 'lg:grid-cols-4 2xl:grid-cols-8', ~{:: #equipmentMetricCards})}">
+                <th:block id="equipmentMetricCards">
+                    <article th:replace="~{components/common/metric-card :: overviewCard('총 전력량계 수', '12', '대', 'fa-solid fa-calculator', 'bg-blue-50 text-brand', '정상 11 · 알람 1')}"></article>
+                    <article th:replace="~{components/common/metric-card :: overviewCard('현재 유효전력', '3,258.7', 'kW', 'fa-solid fa-bolt', 'bg-emerald-50 text-emerald-600', '실시간 합산 출력')}"></article>
+                    <article th:replace="~{components/common/metric-card :: metricCard('누적 전력량', '18,732.6', 'MWh', 'fa-solid fa-plug', 'bg-indigo-50 text-indigo-600', '전체 계측기 누적')}"></article>
+                    <article th:replace="~{components/common/metric-card :: metricCard('역송 전력', '412.3', 'kW', 'fa-solid fa-arrow-trend-up', 'bg-orange-50 text-orange-600', '수전 전력 0.0 kW')}"></article>
+                    <article th:replace="~{components/common/metric-card :: overviewCard('주파수', '60.02', 'Hz', 'fa-solid fa-wave-square', 'bg-violet-50 text-violet-600', '기준 60.00 Hz')}"></article>
+                    <article th:replace="~{components/common/metric-card :: metricCard('역률', '0.99', '', 'fa-solid fa-circle-half-stroke', 'bg-purple-50 text-purple-600', '목표 역률 0.95 이상')}"></article>
+                    <article th:replace="~{components/common/metric-card :: metricCard('최대 수요전력', '3,842.1', 'kW', 'fa-solid fa-chart-line', 'bg-teal-50 text-teal-600', '오늘 13:45 기록')}"></article>
+                    <article th:replace="~{components/common/metric-card :: metricCard('오늘 수집 데이터량', '248.6', 'MB', 'fa-solid fa-database', 'bg-cyan-50 text-cyan-600', '수집률 100%')}"></article>
+                </th:block>
             </section>
 
             <section class="mt-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">

@@ -27,15 +27,17 @@
                 <span th:replace="~{components/common/badge :: statusBadge(label='10초 주기 수집', status='success', size='md', icon=true)}"></span>
             </header>
 
-            <section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-8" aria-label="BMS 핵심 지표" th:aria-label="'BMS 핵심 지표'">
-                <article th:replace="~{components/common/metric-card :: metricCard('총 BMS 수', '12', '대', 'fa-solid fa-layer-group', 'bg-blue-50 text-brand', '정상 12 · 알람 0')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('평균 SOC', '82.6', '%', 'fa-solid fa-chart-pie', 'bg-cyan-50 text-cyan-600', '최고 98.7% · 최저 32.4%')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('평균 SOH', '95.3', '%', 'fa-solid fa-heart-pulse', 'bg-emerald-50 text-emerald-600', '최고 99.1% · 최저 90.2%')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('평균 팩 전압', '716.8', 'V', 'fa-solid fa-bolt', 'bg-indigo-50 text-indigo-600', '최고 732.1V · 최저 701.3V')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('평균 팩 전류', '18.6', 'A', 'fa-solid fa-arrows-rotate', 'bg-violet-50 text-violet-600', '현재 충전 운전 중')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('셀 전압 편차', '48', 'mV', 'fa-solid fa-wave-square', 'bg-sky-50 text-sky-600', '허용 기준 100mV 이하')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('셀 온도 편차', '3.2', '°C', 'fa-solid fa-temperature-half', 'bg-amber-50 text-amber-600', '허용 기준 5.0°C 이하')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('오늘 수집 데이터량', '256.8', 'GB', 'fa-solid fa-database', 'bg-slate-100 text-slate-600', '전일 242.3GB')}"></article>
+            <section th:replace="~{components/common/metric-card :: equipmentMetrics('BMS 핵심 지표', 'lg:grid-cols-4 2xl:grid-cols-8', ~{:: #equipmentMetricCards})}">
+                <th:block id="equipmentMetricCards">
+                    <article th:replace="~{components/common/metric-card :: overviewCard('총 BMS 수', '12', '대', 'fa-solid fa-layer-group', 'bg-blue-50 text-brand', '정상 12 · 알람 0')}"></article>
+                    <article th:replace="~{components/common/metric-card :: overviewCard('평균 SOC', '82.6', '%', 'fa-solid fa-chart-pie', 'bg-cyan-50 text-cyan-600', '최고 98.7% · 최저 32.4%')}"></article>
+                    <article th:replace="~{components/common/metric-card :: metricCard('평균 SOH', '95.3', '%', 'fa-solid fa-heart-pulse', 'bg-emerald-50 text-emerald-600', '최고 99.1% · 최저 90.2%')}"></article>
+                    <article th:replace="~{components/common/metric-card :: metricCard('평균 팩 전압', '716.8', 'V', 'fa-solid fa-bolt', 'bg-indigo-50 text-indigo-600', '최고 732.1V · 최저 701.3V')}"></article>
+                    <article th:replace="~{components/common/metric-card :: metricCard('평균 팩 전류', '18.6', 'A', 'fa-solid fa-arrows-rotate', 'bg-violet-50 text-violet-600', '현재 충전 운전 중')}"></article>
+                    <article th:replace="~{components/common/metric-card :: overviewCard('셀 전압 편차', '48', 'mV', 'fa-solid fa-wave-square', 'bg-sky-50 text-sky-600', '허용 기준 100mV 이하')}"></article>
+                    <article th:replace="~{components/common/metric-card :: metricCard('셀 온도 편차', '3.2', '°C', 'fa-solid fa-temperature-half', 'bg-amber-50 text-amber-600', '허용 기준 5.0°C 이하')}"></article>
+                    <article th:replace="~{components/common/metric-card :: metricCard('오늘 수집 데이터량', '256.8', 'GB', 'fa-solid fa-database', 'bg-slate-100 text-slate-600', '전일 242.3GB')}"></article>
+                </th:block>
             </section>
 
             <section class="mt-4 grid gap-4 2xl:grid-cols-[minmax(0,1fr)_320px]">

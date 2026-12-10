@@ -27,15 +27,17 @@
                 <span th:replace="~{components/common/badge :: statusBadge(label='10초 주기 수집', status='success', size='md', icon=true)}"></span>
             </header>
 
-            <section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-8" aria-label="PCS 요약" th:aria-label="'PCS 요약'">
-                <article th:replace="~{components/common/metric-card :: metricCard('총 PCS 수', '12', '대', 'fa-solid fa-server', 'bg-blue-50 text-brand', '전체 등록 장비')} "></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('정상', '10', '대', 'fa-solid fa-circle-check', 'bg-emerald-50 text-emerald-600', '전체의 83.3%')} "></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('주의', '1', '대', 'fa-solid fa-triangle-exclamation', 'bg-amber-50 text-amber-600', '전체의 8.3%')} "></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('고장', '1', '대', 'fa-solid fa-circle-xmark', 'bg-rose-50 text-rose-600', '전체의 8.3%')} "></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('충전 모드', '3', '대', 'fa-solid fa-battery-quarter', 'bg-sky-50 text-sky-600', '전체의 25.0%')} "></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('방전 모드', '7', '대', 'fa-solid fa-battery-three-quarters', 'bg-emerald-50 text-emerald-600', '전체의 58.3%')} "></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('평균 효율', '96.2', '%', 'fa-solid fa-gauge-high', 'bg-violet-50 text-violet-600', '목표 대비 +0.2%')} "></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('오늘 수집 데이터량', '2.48', 'GB', 'fa-solid fa-database', 'bg-indigo-50 text-indigo-600', '전일 대비 +0.52GB')} "></article>
+            <section th:replace="~{components/common/metric-card :: equipmentMetrics('PCS 요약', 'lg:grid-cols-4 2xl:grid-cols-8', ~{:: #equipmentMetricCards})}">
+                <th:block id="equipmentMetricCards">
+                    <article th:replace="~{components/common/metric-card :: overviewCard('총 PCS 수', '12', '대', 'fa-solid fa-server', 'bg-blue-50 text-brand', '전체 등록 장비')} "></article>
+                    <article th:replace="~{components/common/metric-card :: metricCard('정상', '10', '대', 'fa-solid fa-circle-check', 'bg-emerald-50 text-emerald-600', '전체의 83.3%')} "></article>
+                    <article th:replace="~{components/common/metric-card :: overviewCard('주의', '1', '대', 'fa-solid fa-triangle-exclamation', 'bg-amber-50 text-amber-600', '전체의 8.3%')} "></article>
+                    <article th:replace="~{components/common/metric-card :: overviewCard('고장', '1', '대', 'fa-solid fa-circle-xmark', 'bg-rose-50 text-rose-600', '전체의 8.3%')} "></article>
+                    <article th:replace="~{components/common/metric-card :: metricCard('충전 모드', '3', '대', 'fa-solid fa-battery-quarter', 'bg-sky-50 text-sky-600', '전체의 25.0%')} "></article>
+                    <article th:replace="~{components/common/metric-card :: metricCard('방전 모드', '7', '대', 'fa-solid fa-battery-three-quarters', 'bg-emerald-50 text-emerald-600', '전체의 58.3%')} "></article>
+                    <article th:replace="~{components/common/metric-card :: metricCard('평균 효율', '96.2', '%', 'fa-solid fa-gauge-high', 'bg-violet-50 text-violet-600', '목표 대비 +0.2%')} "></article>
+                    <article th:replace="~{components/common/metric-card :: metricCard('오늘 수집 데이터량', '2.48', 'GB', 'fa-solid fa-database', 'bg-indigo-50 text-indigo-600', '전일 대비 +0.52GB')} "></article>
+                </th:block>
             </section>
 
             <section class="mt-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">

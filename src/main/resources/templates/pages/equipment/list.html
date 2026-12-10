@@ -31,13 +31,15 @@
                 </div>
             </header>
 
-            <section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6" aria-label="전체 설비 요약" th:aria-label="'전체 설비 요약'">
-                <article th:replace="~{components/common/metric-card :: metricCard('총 설비 수', '186', '대', 'fa-solid fa-server', 'bg-blue-50 text-brand', '전체 등록 설비')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('정상', '152', '대', 'fa-solid fa-check', 'bg-emerald-50 text-emerald-600', '전체의 81.7%')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('점검 필요', '14', '대', 'fa-solid fa-triangle-exclamation', 'bg-amber-50 text-amber-600', '전체의 7.5%')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('장애', '6', '대', 'fa-solid fa-xmark', 'bg-rose-50 text-rose-600', '전체의 3.2%')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('유지보수 중', '14', '대', 'fa-solid fa-screwdriver-wrench', 'bg-violet-50 text-violet-600', '전체의 7.5%')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('수집 데이터 포인트', '2,814,762', '건', 'fa-solid fa-database', 'bg-sky-50 text-sky-600', '실시간 수집 중')}"></article>
+            <section th:replace="~{components/common/metric-card :: equipmentMetrics('전체 설비 요약', 'lg:grid-cols-3 2xl:grid-cols-6', ~{:: #equipmentMetricCards})}">
+                <th:block id="equipmentMetricCards">
+                    <article th:replace="~{components/common/metric-card :: overviewCard('총 설비 수', '186', '대', 'fa-solid fa-server', 'bg-blue-50 text-brand', '전체 등록 설비')}"></article>
+                    <article th:replace="~{components/common/metric-card :: metricCard('정상', '152', '대', 'fa-solid fa-check', 'bg-emerald-50 text-emerald-600', '전체의 81.7%')}"></article>
+                    <article th:replace="~{components/common/metric-card :: overviewCard('점검 필요', '14', '대', 'fa-solid fa-triangle-exclamation', 'bg-amber-50 text-amber-600', '전체의 7.5%')}"></article>
+                    <article th:replace="~{components/common/metric-card :: overviewCard('장애', '6', '대', 'fa-solid fa-xmark', 'bg-rose-50 text-rose-600', '전체의 3.2%')}"></article>
+                    <article th:replace="~{components/common/metric-card :: metricCard('유지보수 중', '14', '대', 'fa-solid fa-screwdriver-wrench', 'bg-violet-50 text-violet-600', '전체의 7.5%')}"></article>
+                    <article th:replace="~{components/common/metric-card :: metricCard('수집 데이터 포인트', '2,814,762', '건', 'fa-solid fa-database', 'bg-sky-50 text-sky-600', '실시간 수집 중')}"></article>
+                </th:block>
             </section>
 
             <section class="mt-4 grid items-stretch gap-4 2xl:grid-cols-[minmax(0,1fr)_350px]">

@@ -28,15 +28,17 @@
                 <span th:replace="~{components/common/badge :: statusBadge(label='10초 주기 수집', status='success', size='md', icon=true)}"></span>
             </header>
 
-            <section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-8" aria-label="접속반 핵심 지표" th:aria-label="'접속반 핵심 지표'">
-                <article th:replace="~{components/common/metric-card :: metricCard('총 접속반 수', '48', '대', 'fa-solid fa-table-cells-large', 'bg-blue-50 text-brand', '전체 등록 설비')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('정상', '42', '대', 'fa-solid fa-circle-check', 'bg-emerald-50 text-emerald-600', '전체의 87.5%')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('주의', '4', '대', 'fa-solid fa-triangle-exclamation', 'bg-amber-50 text-amber-600', '전체의 8.3%')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('고장', '2', '대', 'fa-solid fa-circle-exclamation', 'bg-rose-50 text-rose-600', '전체의 4.2%')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('평균 내부 온도', '31.7', '°C', 'fa-solid fa-temperature-half', 'bg-slate-100 text-slate-600', '정상 범위')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('SPD 이상', '1', '대', 'fa-solid fa-shield-halved', 'bg-indigo-50 text-indigo-600', '전체의 2.1%')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('스트링 전류 불균형', '3', '대', 'fa-solid fa-scale-balanced', 'bg-orange-50 text-orange-600', '전체의 6.3%')}"></article>
-                <article th:replace="~{components/common/metric-card :: metricCard('오늘 수집 데이터량', '3.24', 'GB', 'fa-solid fa-server', 'bg-sky-50 text-sky-600', '수집률 99.8%')}"></article>
+            <section th:replace="~{components/common/metric-card :: equipmentMetrics('접속반 핵심 지표', 'lg:grid-cols-4 2xl:grid-cols-8', ~{:: #equipmentMetricCards})}">
+                <th:block id="equipmentMetricCards">
+                    <article th:replace="~{components/common/metric-card :: overviewCard('총 접속반 수', '48', '대', 'fa-solid fa-table-cells-large', 'bg-blue-50 text-brand', '전체 등록 설비')}"></article>
+                    <article th:replace="~{components/common/metric-card :: metricCard('정상', '42', '대', 'fa-solid fa-circle-check', 'bg-emerald-50 text-emerald-600', '전체의 87.5%')}"></article>
+                    <article th:replace="~{components/common/metric-card :: overviewCard('주의', '4', '대', 'fa-solid fa-triangle-exclamation', 'bg-amber-50 text-amber-600', '전체의 8.3%')}"></article>
+                    <article th:replace="~{components/common/metric-card :: overviewCard('고장', '2', '대', 'fa-solid fa-circle-exclamation', 'bg-rose-50 text-rose-600', '전체의 4.2%')}"></article>
+                    <article th:replace="~{components/common/metric-card :: metricCard('평균 내부 온도', '31.7', '°C', 'fa-solid fa-temperature-half', 'bg-slate-100 text-slate-600', '정상 범위')}"></article>
+                    <article th:replace="~{components/common/metric-card :: metricCard('SPD 이상', '1', '대', 'fa-solid fa-shield-halved', 'bg-indigo-50 text-indigo-600', '전체의 2.1%')}"></article>
+                    <article th:replace="~{components/common/metric-card :: metricCard('스트링 전류 불균형', '3', '대', 'fa-solid fa-scale-balanced', 'bg-orange-50 text-orange-600', '전체의 6.3%')}"></article>
+                    <article th:replace="~{components/common/metric-card :: metricCard('오늘 수집 데이터량', '3.24', 'GB', 'fa-solid fa-server', 'bg-sky-50 text-sky-600', '수집률 99.8%')}"></article>
+                </th:block>
             </section>
 
             <section class="mt-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
