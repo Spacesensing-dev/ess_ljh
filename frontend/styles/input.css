@@ -1585,3 +1585,45 @@ main :is(.grid, .flex) > :is(article, section, aside, div) {
         min-height: 2.75rem;
     }
 }
+
+@media (max-width: 1279px) {
+    .data-table th[data-compact-column],
+    .data-table td[data-table-field] {
+        padding-inline: 0.25rem;
+    }
+
+    .data-table th[data-compact-column="select"] { width: 2rem; }
+    .data-table th[data-compact-column="id"] { width: clamp(4.75rem, 20vw, 6.5rem); }
+    .data-table th[data-compact-column="status"] { width: 3.625rem; }
+    .data-table th[data-compact-column="metric"] { width: clamp(5rem, 22vw, 7rem); }
+    .data-table th[data-compact-column="time"] { width: 4.75rem; }
+
+    .data-table :is(th[data-compact-column="metric"], td[data-table-field="metric"], td[data-table-field="time"]) {
+        white-space: normal;
+        line-height: 1.2;
+    }
+
+    .data-table :is(th[data-compact-column="select"], td[data-table-field="select"]) {
+        position: static;
+        box-shadow: none;
+    }
+
+    .data-table :is(th[data-compact-column="id"], td[data-table-field="id"]) {
+        position: sticky;
+        left: 0;
+        z-index: 2;
+        box-shadow: 1px 0 0 var(--theme-outline);
+        background-color: var(--theme-surface);
+    }
+
+    .data-table th[data-compact-column="id"] {
+        background-color: var(--theme-table-header);
+    }
+}
+
+@media (max-width: 374px) {
+    .data-table th[data-compact-column="id"] { width: 4rem; }
+    .data-table th[data-compact-column="status"] { width: 3rem; }
+    .data-table th[data-compact-column="metric"] { width: 4.25rem; }
+    .data-table th[data-compact-column="time"] { width: 4rem; }
+}

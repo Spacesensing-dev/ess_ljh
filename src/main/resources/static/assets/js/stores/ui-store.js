@@ -239,6 +239,46 @@ function getActiveMenu(pathname) {
     return null;
 }
 
+const compactTableViewport = window.matchMedia('(max-width: 1279px)');
+const tableColumnLayouts = new WeakMap();
+const compactColumnOrder = ['select', 'id', 'status', 'metric', 'time'];
+
+function updateEquipmentTableColumns() {
+    document.querySelectorAll('table:has(th[data-compact-column])').forEach(table => {
+        let layout = tableColumnLayouts.get(table);
+        if (!layout) {
+            const header = table.tHead.rows[0];
+            // A grouped phase header in the power meter list spans three individual data cells.
+            const fields = Array.from(header.cells).flatMap(cell =>
+                Array(cell.colSpan).fill(cell.dataset.compactColumn || cell.dataset.tableField));
+            const rows = [];
+            for (const row of table.rows) {
+                const original = Array.from(row.cells);
+                if (row !== header && original.length !== fields.length) continue;
+                const priority = new Map();
+                original.forEach((cell, index) => {
+                    const field = row === header ? cell.dataset.compactColumn : fields[index];
+                    if (!field) return;
+                    if (row !== header) cell.dataset.tableField = field;
+                    if (compactColumnOrder.includes(field)) priority.set(field, cell);
+                });
+                const first = compactColumnOrder.filter(field => priority.has(field)).map(field => priority.get(field));
+                rows.push({row, original, compact: first.concat(original.filter(cell => !first.includes(cell)))});
+            }
+            layout = {rows, compact: false};
+            tableColumnLayouts.set(table, layout);
+        }
+        if (layout.compact === compactTableViewport.matches) return;
+        layout.compact = compactTableViewport.matches;
+        const focus = table.contains(document.activeElement) ? document.activeElement : null;
+        layout.rows.forEach(({row, original, compact}) => row.append(...(layout.compact ? compact : original)));
+        if (focus) focus.focus({preventScroll: true});
+    });
+}
+
+compactTableViewport.addEventListener('change', updateEquipmentTableColumns);
+updateEquipmentTableColumns();
+
 function configureSidebarNavigation() {
     const navigation = document.querySelector('nav[aria-label]');
 
@@ -366,6 +406,7 @@ async function navigateWithinApplication(url, replaceHistory = false) {
         window.destroyAppDrawers?.();
         window.destroyEmergencyStopPage?.();
         currentMain.replaceWith(nextMain);
+        updateEquipmentTableColumns();
         nextMain.scrollTop = 0;
         document.title = documentFragment.title;
         if (!replaceHistory) {
