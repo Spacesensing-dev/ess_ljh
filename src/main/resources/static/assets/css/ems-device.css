@@ -1,0 +1,24 @@
+.device-page .hero-copy { max-width: 80%; }
+.device-topic { display: block; overflow-wrap: anywhere; font: .8rem/1.5 ui-monospace, Consolas, monospace; color: #d5caff; }
+.device-page .status[data-state="delayed"]::before,
+.device-page .status[data-state="error"]::before { background: #f3b68a; }
+.device-readings {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px),1fr));
+    gap: 12px 24px;
+    margin-top: 16px;
+}
+.device-readings dt, .device-panel .chart-kind { color: var(--muted); font-size: .83rem; }
+.device-readings dd { margin-top: 3px; overflow-wrap: anywhere; font-weight: 650; font-variant-numeric: tabular-nums; }
+.device-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+.device-panel header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; }
+.device-panel .chart { height: 265px; overflow: hidden; }
+.device-panel[data-kind="state"] .chart { height: 175px; }
+.device-panel p[data-empty] { top: 51%; }
+.device-panel:last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media (max-width: 760px) {
+    .device-page .toolbar { flex-wrap: wrap; }
+    .device-grid { grid-template-columns: minmax(0,1fr); }
+    .device-panel .chart { height: 240px; }
+    .device-page .energy-art { opacity: .48; }
+}

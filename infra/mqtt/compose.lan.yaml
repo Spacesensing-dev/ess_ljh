@@ -1,0 +1,6 @@
+# Apply only after scripts/prepare-mqtt-lan.ps1 configures the firewall.
+# Base compose retains loopback access. This adds only the reserved office IPv4.
+services:
+  broker:
+    ports:
+      - "192.168.0.97:1883:1883"

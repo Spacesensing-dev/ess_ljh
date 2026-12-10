@@ -125,15 +125,11 @@
         var statusColor = data.status === 'alarm' ? 'text-rose-600' : (data.status === 'warning' ? 'text-amber-600' : 'text-emerald-600');
         root.querySelectorAll('[data-bms-selection-label]').forEach(function (element) { element.textContent = label; });
         root.querySelectorAll('[data-bms-selection-path]').forEach(function (element) { element.textContent = label.replace(' · ', ' > '); });
-        Array.from(root.querySelectorAll('table')).forEach(function (table) {
-            var caption = table.querySelector('caption');
-            if (!caption || caption.textContent.trim() !== root.dataset.cellTable) return;
-            table.querySelectorAll('tbody tr').forEach(function (row) {
-                if (row.cells.length > 1) {
-                    row.cells[0].textContent = 'Rack ' + pad(data.rack);
-                    row.cells[1].textContent = 'Module ' + pad(data.module);
-                }
-            });
+        root.querySelectorAll('td[data-table-field="rack"]').forEach(function (cell) {
+            cell.textContent = 'Rack ' + pad(data.rack);
+        });
+        root.querySelectorAll('td[data-table-field="module"]').forEach(function (cell) {
+            cell.textContent = 'Module ' + pad(data.module);
         });
         root.querySelectorAll('[data-bms-module]').forEach(function (button) {
             var selected = Number(button.dataset.rack) === data.rack && Number(button.dataset.module) === data.module;

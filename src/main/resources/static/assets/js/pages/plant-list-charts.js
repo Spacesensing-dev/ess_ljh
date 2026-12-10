@@ -1,6 +1,27 @@
 (function () {
     var resizeObserver = null;
 
+    function showSelectedPlant() {
+        const summary = document.getElementById('plantSummary');
+        if (!summary) return;
+        const plants = Array.from(document.querySelectorAll('tr[data-plant]'));
+        const requested = new URLSearchParams(window.location.search).get('plant');
+        const selected = plants.find(row => row.dataset.plant === requested) || plants[0];
+        if (!selected) return;
+        for (const row of plants) {
+            row.classList.toggle('bg-brand/10', row === selected);
+            const link = row.querySelector('[data-plant-shortcut]');
+            if (row === selected) link.setAttribute('aria-current', 'true');
+            else link.removeAttribute('aria-current');
+        }
+        summary.querySelector('[data-plant-name]').textContent = selected.dataset.plant;
+        const fields = {location: 1, capacity: 2, power: 3, generation: 4, status: 7, time: 8};
+        for (const [name, column] of Object.entries(fields)) {
+            summary.querySelector('[data-plant-' + name + ']').textContent = selected.cells[column].textContent.trim();
+        }
+        summary.querySelector('[data-plant-badge]').replaceChildren(selected.querySelector('[data-theme-status]').cloneNode(true));
+    }
+
     function drawGoalAchievementChart() {
         var element = document.getElementById('plantGoalAchievementChart');
         if (!element || typeof window.echarts === 'undefined') return;
@@ -65,6 +86,9 @@
         resizeObserver.observe(element);
     }
 
-    window.initializePlantListCharts = drawGoalAchievementChart;
-    document.addEventListener('DOMContentLoaded', drawGoalAchievementChart);
+    window.initializePlantListCharts = function () {
+        showSelectedPlant();
+        drawGoalAchievementChart();
+    };
+    document.addEventListener('DOMContentLoaded', window.initializePlantListCharts);
 }());

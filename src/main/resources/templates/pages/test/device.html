@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="|${deviceType} · 사내 EMS|">사내 EMS 장비</title>
+  <th:block th:replace="~{components/test/receiver-shell :: styles}"></th:block>
+  <link rel="stylesheet" href="/assets/css/ems-device.css">
+</head>
+<body>
+<a class="skip-link" href="#overview">본문으로 이동</a>
+<div class="workspace">
+  <aside th:replace="~{components/test/receiver-shell :: sidebar(${device})}"></aside>
+  <main id="overview" class="device-page" th:attr="data-device=${device},data-topic=${topic}">
+    <div class="toolbar">
+      <span class="location">사내 EMS <i class="fa-solid fa-chevron-right" aria-hidden="true"></i> <strong th:text="${deviceType}"></strong></span>
+      <label class="source-control" for="device-source">데이터 소스
+        <select id="device-source"><option value="live">실시간 MQTT</option><option value="example">시뮬레이션 예시</option></select>
+      </label>
+    </div>
+    <header class="hero">
+      <div th:replace="~{components/test/receiver-shell :: art('fa-chart-line')}"></div>
+      <div class="hero-copy">
+        <code class="device-topic" th:text="${topic}"></code>
+        <h1><span th:text="${deviceType}"></span> <span id="device-name"></span></h1>
+        <p class="status" id="device-status" role="status">수신 상태 확인 중…</p>
+      </div>
+    </header>
+    <dl class="panel device-readings" id="device-readings" aria-label="장비 최근 측정값"></dl>
+    <section aria-labelledby="device-charts-title">
+      <div class="section-heading">
+        <h2 id="device-charts-title">장비별 분석</h2>
+        <span>최근 10분 관측값 · KST</span>
+      </div>
+      <div class="device-grid" id="device-charts"></div>
+    </section>
+  </main>
+</div>
+<script src="/assets/vendor/echarts/echarts.min.js"></script>
+<script type="module" src="/assets/js/ems-device.js"></script>
+</body>
+</html>

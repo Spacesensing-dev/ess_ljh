@@ -104,11 +104,15 @@
         dialog.showModal();
     }
 
+    function fieldText(row, field) {
+        return row?.querySelector('[data-table-field="' + field + '"]')?.textContent.trim() || '';
+    }
+
     function showEnvironmentLocationDrawer(trigger) {
         const root = document.getElementById('environmentLocationDrawer');
         const page = document.getElementById('environmentPage');
         if (!root || !page || !window.AppDrawer) return;
-        const selectedId = document.querySelector('input[name="environmentSelection"]:checked')?.closest('tr')?.cells[1]?.textContent.trim()
+        const selectedId = fieldText(document.querySelector('input[name="environmentSelection"]:checked')?.closest('tr'), 'id')
             || page.querySelector('[data-environment-detail-header] strong')?.textContent.trim()
             || 'ENV-001';
         const suffix = Number(selectedId.match(/\d+/)?.[0] || 1);
@@ -149,7 +153,7 @@
 
         document.querySelectorAll('button').forEach(button => {
             const label = button.textContent.trim();
-            if (button.dataset.secondaryActionBound || button.dataset.anomalyOpen || button.dataset.drawerTarget) return;
+            if (button.hasAttribute('@click') || button.dataset.secondaryActionBound || button.dataset.anomalyOpen || button.dataset.drawerTarget) return;
             if (!/더보기|전체 보기|자세히 보기|위치 보기|갤러리 보기|View More|View All|View Details|View Location|View Gallery/i.test(label) && !button.dataset.environmentLocationOpen) return;
             button.dataset.secondaryActionBound = 'true';
             button.classList.add('focus-visible:outline-none', 'focus-visible:ring-2', 'focus-visible:ring-brand/40');
@@ -235,11 +239,11 @@
         const rows = Array.from(table?.querySelectorAll('tbody > tr') || []);
         const detailHeader = page?.querySelector('[data-combiner-detail-title]')?.parentElement;
         rows.forEach((row, index) => {
-            const cell = row.cells[0];
+            const cell = row.querySelector('[data-table-field="select"]');
             if (!cell) return;
             let radio = cell.querySelector('input[type="radio"]');
             if (!radio) {
-                const name = row.cells[2].textContent.trim();
+                const name = fieldText(row, 'name');
                 const ariaLabel = (page?.dataset.selectCombiner || 'Select {name}').replace('{name}', name);
                 cell.innerHTML = `<label class="grid place-items-center"><input class="size-4 accent-[#346FB2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40" type="radio" name="combinerSelection" aria-label="${ariaLabel}" ${index === 0 ? 'checked' : ''}></label>`;
                 radio = cell.querySelector('input');
@@ -251,8 +255,8 @@
                 row.classList.add('bg-brand/[0.045]');
                 if (detailHeader) {
                     const values = detailHeader.querySelectorAll('strong, span.font-semibold');
-                    if (values[0]) values[0].textContent = row.cells[1].textContent.trim();
-                    if (values[1]) values[1].textContent = `(${row.cells[2].textContent.trim()})`;
+                    if (values[0]) values[0].textContent = fieldText(row, 'id');
+                    if (values[1]) values[1].textContent = `(${fieldText(row, 'name')})`;
                 }
             });
         });
@@ -273,10 +277,10 @@
             const statusPriority = {[page.dataset.failure]: 0, [page.dataset.warning]: 1, [page.dataset.normal]: 2};
             const locale = document.documentElement.lang || 'en';
             const options = [
-                { label: page.dataset.sortStatus, compare: (a, b) => (statusPriority[a.cells[13]?.textContent.trim()] ?? 3) - (statusPriority[b.cells[13]?.textContent.trim()] ?? 3) },
-                { label: page.dataset.sortId, compare: (a, b) => a.cells[1].textContent.localeCompare(b.cells[1].textContent, locale, { numeric: true }) },
-                { label: page.dataset.sortDeviation, compare: (a, b) => parseFloat(b.cells[8]?.textContent) - parseFloat(a.cells[8]?.textContent) },
-                { label: page.dataset.sortRecent, compare: (a, b) => b.cells[12]?.textContent.localeCompare(a.cells[12]?.textContent) }
+                { label: page.dataset.sortStatus, compare: (a, b) => (statusPriority[fieldText(a, 'status')] ?? 3) - (statusPriority[fieldText(b, 'status')] ?? 3) },
+                { label: page.dataset.sortId, compare: (a, b) => fieldText(a, 'id').localeCompare(fieldText(b, 'id'), locale, { numeric: true }) },
+                { label: page.dataset.sortDeviation, compare: (a, b) => parseFloat(fieldText(b, 'deviation')) - parseFloat(fieldText(a, 'deviation')) },
+                { label: page.dataset.sortRecent, compare: (a, b) => fieldText(b, 'time').localeCompare(fieldText(a, 'time')) }
             ];
             options.forEach(option => {
                 const item = document.createElement('button');
@@ -314,11 +318,11 @@
         const rows = Array.from(table?.querySelectorAll('tbody > tr:not([data-pagination-spacer])') || []);
         const detailHeader = page?.querySelector('[data-environment-detail-header]');
         rows.forEach((row, index) => {
-            const cell = row.cells[0];
+            const cell = row.querySelector('[data-table-field="select"]');
             if (!cell) return;
             let radio = cell.querySelector('input[type="radio"]');
             if (!radio) {
-                const sensorId = row.cells[1]?.textContent.trim() || `ENV-${String(index + 1).padStart(3, '0')}`;
+                const sensorId = fieldText(row, 'id') || `ENV-${String(index + 1).padStart(3, '0')}`;
                 const ariaLabel = (page?.dataset.selectSensor || 'Select {id}').replace('{id}', sensorId);
                 cell.innerHTML = `<label class="grid place-items-center"><input class="size-4 accent-[#346FB2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40" type="radio" name="environmentSelection" aria-label="${ariaLabel}" ${index === 0 ? 'checked' : ''}></label>`;
                 radio = cell.querySelector('input');
@@ -335,8 +339,8 @@
                 if (!detailHeader) return;
                 const id = detailHeader.querySelector('strong');
                 const time = detailHeader.querySelector('time');
-                if (id) id.textContent = row.cells[1]?.textContent.trim();
-                if (time) time.textContent = (page?.dataset.asOf || '{time} as of').replace('{time}', row.cells[11]?.textContent.trim());
+                if (id) id.textContent = fieldText(row, 'id');
+                if (time) time.textContent = (page?.dataset.asOf || '{time} as of').replace('{time}', fieldText(row, 'time'));
             });
         });
         initializeTableRadioRows(table);
