@@ -4,9 +4,13 @@
 <div th:fragment="sidebar(activeMenu)" class="contents"
      th:attr="data-active-menu=${activeMenu},data-expand-label='사이드바 펼치기',data-collapse-label='사이드바 접기'"
      @sidebar:navigate.window="setActiveMenu($event.detail.activeMenu)"
+     @sidebar:leave.window="mobileOpen = false"
+     @keydown.escape.window="if (mobileOpen) closeMobileMenu()"
+     @resize.window="updateViewport()"
      x-data="{
         collapsed: false,
         mobileOpen: false,
+        compact: !window.matchMedia('(min-width: 64rem)').matches,
         openMenus: [],
         companyOpen: false,
         plantOpen: false,
@@ -24,6 +28,34 @@
         },
         isMenuOpen(menu) {
             return this.openMenus.includes(menu);
+        },
+        updateViewport() {
+            const compact = !window.matchMedia('(min-width: 64rem)').matches;
+            if (this.compact === compact) return;
+            this.compact = compact;
+            this.mobileOpen = false;
+            if (compact) this.collapsed = false;
+        },
+        openMobileMenu() {
+            this.mobileOpen = true;
+            this.$nextTick(() => this.$refs.mobileClose.focus());
+        },
+        closeMobileMenu() {
+            this.mobileOpen = false;
+            this.$refs.mobileTrigger.focus();
+        },
+        containMobileFocus(event) {
+            if (!this.mobileOpen) return;
+            const controls = Array.from(this.$refs.sidebar.querySelectorAll('button:not(:disabled), a[href]'))
+                .filter(control => control.getClientRects().length);
+            const first = controls[0], last = controls[controls.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
         },
         setActiveMenu(menu) {
             if (['plant', 'equipment', 'inverter', 'event', 'report'].includes(menu) && !this.isMenuOpen(menu)) {
@@ -103,14 +135,16 @@
         }
      }">
     <button class="fixed left-4 top-20 z-50 grid size-11 place-items-center rounded-full bg-brand text-white shadow-lg lg:hidden"
-            type="button" aria-label="사이드바 열기" th:aria-label="'사이드바 열기'" @click="mobileOpen = true">
+            x-ref="mobileTrigger" type="button" aria-label="사이드바 열기" th:aria-label="'사이드바 열기'"
+            aria-controls="main-sidebar" :aria-expanded="mobileOpen" @click="openMobileMenu()">
         <i class="fa-solid fa-bars" aria-hidden="true"></i>
     </button>
 
     <div class="fixed inset-0 z-40 bg-slate-950/45 lg:hidden" x-cloak x-show="mobileOpen"
-         x-transition.opacity @click="mobileOpen = false" aria-hidden="true"></div>
+         x-transition.opacity @click="closeMobileMenu()" aria-hidden="true"></div>
 
-    <aside x-ref="sidebar" class="theme-sidebar sidebar-motion sidebar-scroll fixed inset-y-0 left-0 z-50 flex w-[260px] shrink-0 flex-col overflow-x-hidden overflow-y-auto bg-brand px-4 py-6 text-white shadow-xl lg:relative lg:z-auto lg:min-h-0 lg:translate-x-0"
+    <aside id="main-sidebar" x-ref="sidebar" class="theme-sidebar sidebar-motion sidebar-scroll fixed inset-y-0 left-0 z-50 flex w-[260px] shrink-0 flex-col overflow-x-hidden overflow-y-auto bg-brand px-4 py-6 text-white shadow-xl lg:relative lg:z-auto lg:min-h-0 lg:translate-x-0"
+           :inert="compact && !mobileOpen ? true : null" @keydown.tab="containMobileFocus($event)"
            :class="[mobileOpen ? 'translate-x-0' : '-translate-x-full', collapsed && 'sidebar-is-collapsed']"
            :style="collapsed ? 'width: 80px; padding-left: 12px; padding-right: 12px' : ''"
            aria-label="주요 메뉴" th:aria-label="'주요 메뉴'">
@@ -121,7 +155,7 @@
             <i class="fa-solid text-xs" :class="collapsed ? 'fa-chevron-right' : 'fa-chevron-left'" aria-hidden="true"></i>
         </button>
         <button class="absolute right-4 top-4 z-10 grid size-10 place-items-center rounded-full border border-white/30 bg-white/10 lg:hidden"
-                type="button" aria-label="사이드바 닫기" th:aria-label="'사이드바 닫기'" @click="mobileOpen = false">
+                x-ref="mobileClose" type="button" aria-label="사이드바 닫기" th:aria-label="'사이드바 닫기'" @click="closeMobileMenu()">
             <i class="fa-solid fa-xmark" aria-hidden="true"></i>
         </button>
 
@@ -163,7 +197,7 @@
 
         <nav class="mt-5 space-y-1" :class="collapsed && 'sidebar-nav-collapsed'" aria-label="사이드바 메뉴" th:aria-label="'주요 메뉴'">
             <a class="sidebar-link" th:classappend="${activeMenu == 'dashboard'} ? ' sidebar-link-active'"
-               th:href="@{/dashboard}" href="/dashboard" title="메인 대시보드" th:title="'메인 대시보드'" @click="mobileOpen = false">
+               th:href="@{/dashboard}" href="/dashboard" title="메인 대시보드" th:title="'메인 대시보드'">
                 <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>
                 <span class="sidebar-label" :class="collapsed && 'sidebar-label-hidden'" th:text="'메인 대시보드'">메인 대시보드</span>
             </a>

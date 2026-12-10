@@ -9,7 +9,8 @@ const submenuPaths = [
 
 const directPaths = ['/dashboard', '/calendar', '/maintenance', '/emergency', '/settings'];
 const applicationPaths = new Set([...submenuPaths, ...directPaths]);
-let navigationInProgress = false;
+let pendingNavigation;
+const loadingPageScripts = new Map();
 
 window.getThemePalette = function () {
     const styles = window.getComputedStyle(document.documentElement);
@@ -35,6 +36,9 @@ function cloneChartOption(value) {
 
 window.applyThemeToChartOption = function (sourceOption) {
     const option = cloneChartOption(sourceOption || {});
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        option.animation = false;
+    }
     const palette = window.getThemePalette();
     const axes = ['xAxis', 'yAxis', 'radiusAxis', 'angleAxis', 'singleAxis'];
     const asList = value => Array.isArray(value) ? value : value ? [value] : [];
@@ -242,23 +246,13 @@ function configureSidebarNavigation() {
         return;
     }
 
-    const submenuLinks = navigation.querySelectorAll('.sidebar-submenu-link');
-    submenuLinks.forEach((link, index) => {
-        const path = submenuPaths[index];
-        if (!path) return;
-
-        link.setAttribute('href', path);
-        link.classList.toggle('sidebar-submenu-link-active', path === window.location.pathname);
-    });
-
-    const directLinks = navigation.querySelectorAll(':scope > .sidebar-link');
-    const directLinkPaths = ['/dashboard', '/calendar', '/maintenance', '/settings', '/emergency'];
-    directLinks.forEach((link, index) => {
-        const path = directLinkPaths[index];
-        if (!path) return;
-
-        link.setAttribute('href', path);
-        link.classList.toggle('sidebar-link-active', path === window.location.pathname);
+    navigation.querySelectorAll('a[href]').forEach(link => {
+        const current = link.pathname === window.location.pathname;
+        const activeClass = link.classList.contains('sidebar-submenu-link')
+            ? 'sidebar-submenu-link-active' : 'sidebar-link-active';
+        link.classList.toggle(activeClass, current);
+        if (current) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
     });
 
     navigation.querySelectorAll('.sidebar-menu-group > .sidebar-link').forEach((link) => {
@@ -302,6 +296,10 @@ async function loadPageScripts(documentFragment) {
             && (url.pathname.startsWith('/assets/js/pages/') || url.pathname.startsWith('/assets/vendor/echarts/') || url.pathname.startsWith('/assets/vendor/leaflet/')));
 
     for (const scriptUrl of pageScripts) {
+        if (loadingPageScripts.has(scriptUrl.href)) {
+            await loadingPageScripts.get(scriptUrl.href);
+            continue;
+        }
         const isLoaded = [...document.scripts].some((script) => {
             if (!script.src) return false;
             return new URL(script.src, window.location.origin).pathname === scriptUrl.pathname;
@@ -309,28 +307,41 @@ async function loadPageScripts(documentFragment) {
 
         if (isLoaded) continue;
 
-        await new Promise((resolve, reject) => {
+        const loading = new Promise((resolve, reject) => {
             const script = document.createElement('script');
             script.src = scriptUrl.href;
             script.onload = resolve;
-            script.onerror = () => reject(new Error('Page script could not be loaded'));
+            script.onerror = () => {
+                script.remove();
+                reject(new Error('Page script could not be loaded'));
+            };
             document.head.appendChild(script);
         });
+        loadingPageScripts.set(scriptUrl.href, loading);
+        try {
+            await loading;
+        } finally {
+            loadingPageScripts.delete(scriptUrl.href);
+        }
     }
 }
 
 async function navigateWithinApplication(url, replaceHistory = false) {
     const target = new URL(url, window.location.origin);
 
-    if (!applicationPaths.has(target.pathname) || navigationInProgress) {
+    if (!applicationPaths.has(target.pathname)) {
         return;
     }
 
-    navigationInProgress = true;
+    pendingNavigation?.abort();
+    const request = new AbortController();
+    pendingNavigation = request;
+    window.dispatchEvent(new Event('sidebar:leave'));
 
     try {
         const response = await fetch(target.href, {
-            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            signal: request.signal
         });
 
         if (!response.ok) {
@@ -346,6 +357,7 @@ async function navigateWithinApplication(url, replaceHistory = false) {
         }
 
         await loadPageScripts(documentFragment);
+        if (request.signal.aborted) return;
         window.cleanupRegionalLeafletMap?.();
         window.destroyPlantComparison?.();
         window.destroyCombinerAnomalyDrawer?.();
@@ -356,7 +368,6 @@ async function navigateWithinApplication(url, replaceHistory = false) {
         currentMain.replaceWith(nextMain);
         nextMain.scrollTop = 0;
         document.title = documentFragment.title;
-
         if (!replaceHistory) {
             history.pushState({}, '', target.href);
         }
@@ -397,10 +408,15 @@ async function navigateWithinApplication(url, replaceHistory = false) {
         window.initializeSecondaryUiInteractions?.();
         window.initializeRegionalStatusInteractions?.();
         window.initializeCombinerSelection?.();
+        const anchor = target.hash && document.getElementById(target.hash.slice(1));
+        const destination = anchor || nextMain.querySelector('h1') || nextMain;
+        destination.tabIndex = -1;
+        destination.focus({preventScroll: true});
+        if (anchor) anchor.scrollIntoView({block: 'start'});
     } catch (error) {
-        window.location.assign(target.href);
+        if (!request.signal.aborted) window.location.assign(target.href);
     } finally {
-        navigationInProgress = false;
+        if (pendingNavigation === request) pendingNavigation = null;
     }
 }
 

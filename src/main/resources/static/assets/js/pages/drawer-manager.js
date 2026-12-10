@@ -61,7 +61,7 @@
         state.timer = window.setTimeout(function () {
             root.classList.add('invisible', 'pointer-events-none');
             if (restoreFocus && trigger?.isConnected) trigger.focus();
-        }, immediate ? 0 : 300);
+        }, immediate || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 300);
         state.trigger = null;
         if (activeDrawer === root) activeDrawer = null;
         root.dispatchEvent(new CustomEvent('appdrawer:closed'));

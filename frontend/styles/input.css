@@ -132,6 +132,36 @@ main :is(.grid, .flex) > :is(article, section, aside, div) {
     min-width: 0;
 }
 
+@keyframes page-arrival {
+    from { opacity: 0.55; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    body:has(.site-header) main {
+        animation: page-arrival 160ms ease-out;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        transition-delay: 0s !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+@media (width < 64rem) {
+    .theme-sidebar:not(.translate-x-0):not(.-translate-x-full) {
+        visibility: hidden;
+    }
+    :is(#pcsDetail, #plantSummary) {
+        scroll-margin-block-start: 4.25rem;
+    }
+}
+
 .sidebar-submenu-active-initial[x-cloak] {
     display: grid !important;
 }
@@ -141,7 +171,6 @@ main :is(.grid, .flex) > :is(article, section, aside, div) {
     .site-header,
     .site-footer,
     .theme-card,
-    .theme-drawer-panel,
     .theme-field,
     .theme-toggle-control,
     main,
@@ -1003,11 +1032,10 @@ main :is(.grid, .flex) > :is(article, section, aside, div) {
     }
 
     .sidebar-motion {
-        will-change: width, padding, transform;
         transition:
             width 300ms cubic-bezier(0.4, 0, 0.2, 1),
             padding 300ms cubic-bezier(0.4, 0, 0.2, 1),
-            transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
+            translate 180ms ease-out;
     }
 
     /* Monitoring pages favor information density while preserving readable controls. */

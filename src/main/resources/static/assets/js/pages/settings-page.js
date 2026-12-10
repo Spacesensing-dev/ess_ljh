@@ -39,6 +39,9 @@
                 status.textContent = checkbox.checked ? labels.enabled : labels.disabled;
                 status.classList.toggle('text-brand', checkbox.checked);
                 status.classList.toggle('text-slate-400', !checkbox.checked);
+                if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    status.animate([{opacity: 0.5}, {opacity: 1}], {duration: 140, easing: 'ease-out'});
+                }
             });
         });
 
