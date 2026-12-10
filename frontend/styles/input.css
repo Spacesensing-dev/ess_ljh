@@ -1371,6 +1371,38 @@ main :is(.grid, .flex) > :is(article, section, aside, div) {
     display: none;
 }
 
+.pcs-filter-disclosure {
+    display: none;
+}
+
+@media (max-width: 639px) {
+    .pcs-filters[data-filters-expanded] {
+        padding-block: 0.25rem;
+    }
+    .pcs-filters[data-filters-expanded] .pcs-filter-disclosure {
+        display: flex;
+        min-height: 2.75rem;
+    }
+    .pcs-filters[data-filters-expanded="false"] #pcs-filter-fields {
+        display: none;
+    }
+    .pcs-filters[data-filters-expanded="true"] #pcs-filter-fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding-block: 0.5rem 0.75rem;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .pcs-filters[data-filters-expanded="true"] #pcs-filter-fields {
+            animation: page-arrival 140ms ease-out;
+        }
+    }
+    #pcs-filter-fields > :nth-last-child(-n + 2) {
+        margin-top: 0;
+    }
+    #pcs-filter-fields .excel-download-button {
+        width: 100%;
+    }
+}
+
 @media (width < 40rem) {
     .equipment-metrics[data-kpis-expanded] .equipment-metrics-heading {
         display: flex;

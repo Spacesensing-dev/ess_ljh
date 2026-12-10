@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+<table><tbody>
+    <tr th:fragment="equipment(number, plant, mode, power, voltage, current, frequency, factor, efficiency, status, time)"
+        th:with="id=|PCS-${#numbers.formatInteger(number, 2)}|, tone=${status == '고장' ? 'danger' : (status == '주의' ? 'warning' : 'success')}"
+        th:attr="data-pcs-id=${id},data-number=${number}" class="cursor-pointer">
+        <td class="px-4 py-3 font-mono font-bold text-brand">
+            <button type="button" class="rounded px-1.5 py-1 font-bold underline-offset-4 hover:underline focus-visible:outline-brand"
+                    aria-controls="pcsDetail" th:attr="aria-pressed=${number == 1},aria-label=|${id} 상세 보기|" th:text="${id}">PCS-01</button>
+        </td>
+        <td data-pcs-field="name" class="font-semibold" th:text="|PCS #${number}|">PCS #1</td>
+        <td data-pcs-field="plant" class="text-slate-500" th:text="${plant}">Plant A</td>
+        <td data-pcs-field="mode" class="font-semibold" th:classappend="${mode == '방전' ? 'text-emerald-600' : (mode == '충전' ? 'text-blue-600' : 'text-slate-500')}" th:text="${mode}">방전</td>
+        <td data-pcs-field="power" class="font-semibold" th:text="${power}">500.0</td>
+        <td data-pcs-field="voltage" th:text="${voltage}">750.2</td>
+        <td data-pcs-field="current" th:text="${current}">668.1</td>
+        <td data-pcs-field="frequency" th:text="${frequency}">60.01</td>
+        <td th:text="${factor}">0.99</td>
+        <td data-pcs-field="efficiency" th:text="${efficiency}">97.1</td>
+        <td data-pcs-field="status"><span th:replace="~{components/common/badge :: statusBadge(${status}, ${tone}, 'sm', false)}"></span></td>
+        <td data-pcs-field="time" class="px-4 text-slate-500" th:text="${time}">14:32:06</td>
+    </tr>
+</tbody></table>
+</body>
+</html>
