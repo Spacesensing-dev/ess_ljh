@@ -1,0 +1,9 @@
+topic readwrite /SMEMS/DTS/DAT/+/PCS
+topic readwrite /SMEMS/DTS/DAT/+/EDGE
+topic readwrite /SMEMS/DTS/DAT/+/METER
+topic readwrite /SMEMS/DTS/EVT/+/EDGE
+topic readwrite /SMEMS/DTS/CHK/+/PLANT
+topic readwrite /SMEMS/STD/CHK/+/PLANT
+topic readwrite /SMEMS/DTS/REG/+/PLANT
+topic readwrite /SMEMS/STD/REG/+/PLANT
+

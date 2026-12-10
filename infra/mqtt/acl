@@ -1,0 +1,4 @@
+# Path-independent MQTT reception; network source restrictions remain in Windows Firewall.
+topic readwrite #
+topic read $SYS/#
+

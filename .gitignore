@@ -43,3 +43,6 @@ out/
 
 ### AGENTS.md ###
 AGENTS.md
+
+# Local MQTT credentials and test evidence
+infra/mqtt/local/
