@@ -28,6 +28,9 @@ public class TestController {
     @GetMapping("/test/spems")
     public String speMsPage() { return "pages/test/spems"; }
 
+    @GetMapping("/test/page")
+    public String monitorPage() { return "pages/test/monitor"; }
+
     @GetMapping("/api/test/spems")
     @ResponseBody
     public SpeMsReceiver.Snapshot speMsStatus() { return speMs.snapshot(); }

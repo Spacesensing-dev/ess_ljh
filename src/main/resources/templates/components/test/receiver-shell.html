@@ -9,11 +9,12 @@
 </head>
 <body>
   <aside class="sidebar" th:fragment="sidebar(active)">
-    <a class="brand" href="/test" aria-label="ESS Monitor 수신 홈">
+    <a class="brand" href="/test/page" aria-label="ESS Monitor 모니터링 홈">
       <span class="brand-mark" aria-hidden="true"><i class="fa-solid fa-layer-group"></i></span>
       ESS Monitor
     </a>
     <nav aria-label="수신 화면">
+      <a href="/test/page" th:attr="aria-current=${active == 'monitor' ? 'page' : null}"><i class="fa-solid fa-gauge-high" aria-hidden="true"></i>사내 모니터링</a>
       <a href="/test/spems" th:attr="aria-current=${active == 'spems' ? 'page' : null}"><i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i>사내 EMS 수신</a>
       <a href="/test" th:attr="aria-current=${active == 'tredio' ? 'page' : null}"><i class="fa-solid fa-plug" aria-hidden="true"></i>트레디오 수신</a>
     </nav>

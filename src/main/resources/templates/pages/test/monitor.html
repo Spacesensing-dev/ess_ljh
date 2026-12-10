@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TEST001 · 사내 EMS 모니터링</title>
+  <th:block th:replace="~{components/test/receiver-shell :: styles}"></th:block>
+</head>
+<body>
+<a class="skip-link" href="#overview">본문으로 이동</a>
+<div class="workspace">
+  <aside th:replace="~{components/test/receiver-shell :: sidebar('monitor')}"></aside>
+  <main id="overview">
+    <div class="toolbar">
+      <span class="location">사내 EMS <i class="fa-solid fa-chevron-right" aria-hidden="true"></i> <strong>모니터링</strong></span>
+      <label class="source-control" for="source">데이터 소스
+        <select id="source"><option value="live">실시간 MQTT</option><option value="example">PDF 정상 예시</option></select>
+      </label>
+    </div>
+    <header class="hero">
+      <div th:replace="~{components/test/receiver-shell :: art('fa-bolt')}"></div>
+      <div class="hero-copy">
+        <span class="plant-code">발전소 <b>TEST001</b></span>
+        <h1>사내 EMS 모니터링</h1>
+        <span class="status" id="connection" role="status">수신 상태 확인 중…</span>
+      </div>
+    </header>
+    <section class="metrics" aria-label="주요 측정값">
+      <article class="metric solar"><span class="metric-icon"><i class="fa-solid fa-solar-panel" aria-hidden="true"></i></span><h2>태양광 출력</h2><p><strong data-reading="pv_active_power">—</strong> kW</p></article>
+      <article class="metric pcs"><span class="metric-icon"><i class="fa-solid fa-wave-square" aria-hidden="true"></i></span><h2>PCS 실측 출력</h2><p><strong data-reading="pcs_active_power">—</strong> kW</p></article>
+      <article class="metric load"><span class="metric-icon"><i class="fa-solid fa-bolt" aria-hidden="true"></i></span><h2>부하 전력</h2><p><strong data-reading="load_power">—</strong> kW</p></article>
+      <article class="metric soc"><span class="metric-icon"><i class="fa-solid fa-battery-half" aria-hidden="true"></i></span><h2>배터리 충전율</h2><p><strong data-reading="soc">—</strong> %</p></article>
+    </section>
+    <section id="trends" aria-labelledby="trends-title">
+      <div class="section-heading"><h2 id="trends-title">추이 그래프</h2><span>측정 시각 기준 · KST</span></div>
+      <div class="trend-grid">
+        <article class="panel"><h3>발전소 전력 흐름</h3><p>PCS는 방전(+), 충전(−) · 계통은 수입(+), 수출(−)</p>
+          <div class="chart-frame">
+            <div class="chart" id="power-chart" role="img" aria-label="측정 시각별 전력(kW)"></div>
+            <p class="chart-empty" id="power-chart-hint" hidden></p>
+          </div>
+          <p class="chart-summary" id="balance"></p>
+        </article>
+        <article class="panel"><h3>배터리 상태</h3><p>충전율(SOC)과 건강 상태(SOH)</p>
+          <div class="chart-frame">
+            <div class="chart" id="battery-chart" role="img" aria-label="측정 시각별 배터리 상태(%)"></div>
+            <p class="chart-empty" id="battery-chart-hint" hidden></p>
+          </div>
+          <p class="chart-summary" id="edge"></p>
+        </article>
+      </div>
+    </section>
+    <section id="devices" aria-labelledby="devices-title">
+      <div class="section-heading"><h2 id="devices-title">설비별 분석</h2></div>
+      <div class="equipment-grid" id="equipment"></div>
+    </section>
+    <section id="readings" aria-labelledby="readings-title">
+      <div class="section-heading"><h2 id="readings-title">최근 측정값</h2></div>
+      <div class="panel readings">
+        <p>실시간 모드의 그래프에는 이 탭에서 관측한 최근 10분의 측정값이 표시됩니다.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="최근 측정값 표">
+          <table><thead><tr><th>토픽</th><th>JSON 필드</th><th>값</th><th>측정 시각 (KST)</th><th>수신 시각 (KST)</th></tr></thead><tbody id="values"></tbody></table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="/assets/vendor/echarts/echarts.min.js"></script>
+<script src="/assets/vendor/chartjs/dist/chart.umd.min.js"></script>
+<script type="module" src="/assets/js/ems-monitor.js"></script>
+</body>
+</html>

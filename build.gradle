@@ -118,6 +118,14 @@ tasks.register('echartsResources', Copy) {
 	into 'src/main/resources/static/assets/vendor/echarts'
 }
 
+tasks.register('chartjsResources', Copy) {
+	dependsOn tasks.npmInstall
+	from("$projectDir/frontend/node_modules/chart.js") {
+		include 'dist/chart.umd.min.js', 'LICENSE.md'
+	}
+	into 'src/main/resources/static/assets/vendor/chartjs'
+}
+
 tasks.register('leafletResources', Copy) {
 	dependsOn tasks.npmInstall
 	from("$projectDir/frontend/node_modules/leaflet/dist") {
@@ -134,5 +142,6 @@ tasks.named('bootRun') {
 }
 
 tasks.named('processResources') {
+	dependsOn tasks.named('chartjsResources')
 	dependsOn tasks.named('tailwindBuild'), tasks.named('fontAwesomeResources'), tasks.named('echartsResources'), tasks.named('leafletResources')
 }
