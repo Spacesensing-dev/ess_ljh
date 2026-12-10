@@ -18,6 +18,15 @@
       <a href="/test/spems" th:attr="aria-current=${active == 'spems' ? 'page' : null}"><i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i>사내 EMS 수신</a>
       <a href="/test" th:attr="aria-current=${active == 'tredio' ? 'page' : null}"><i class="fa-solid fa-plug" aria-hidden="true"></i>트레디오 수신</a>
     </nav>
+    <nav class="device-navigation" aria-labelledby="device-nav-label">
+      <h2 id="device-nav-label">사내 EMS 장비</h2>
+      <a href="/test/page/pcs" th:attr="aria-current=${active == 'pcs' ? 'page' : null}"><i class="fa-solid fa-wave-square" aria-hidden="true"></i>PCS</a>
+      <a href="/test/page/bms" th:attr="aria-current=${active == 'bms' ? 'page' : null}"><i class="fa-solid fa-battery-half" aria-hidden="true"></i>BMS</a>
+      <a href="/test/page/pv" th:attr="aria-current=${active == 'pv' ? 'page' : null}"><i class="fa-solid fa-solar-panel" aria-hidden="true"></i>PV</a>
+      <a href="/test/page/meter" th:attr="aria-current=${active == 'meter' ? 'page' : null}"><i class="fa-solid fa-gauge-high" aria-hidden="true"></i>METER</a>
+      <a href="/test/page/plant" th:attr="aria-current=${active == 'plant' ? 'page' : null}"><i class="fa-solid fa-industry" aria-hidden="true"></i>PLANT</a>
+      <a href="/test/page/edge" th:attr="aria-current=${active == 'edge' ? 'page' : null}"><i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i>EDGE</a>
+    </nav>
   </aside>
   <div class="energy-art" aria-hidden="true" th:fragment="art(icon)">
     <div class="orbit"></div>

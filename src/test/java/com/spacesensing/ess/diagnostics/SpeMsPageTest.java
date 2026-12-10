@@ -5,6 +5,8 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Locale;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +29,19 @@ class SpeMsPageTest {
         var result = http.send(request.build(), HttpResponse.BodyHandlers.ofString());
         assertThat(result.statusCode()).isEqualTo(200);
         return result.body();
+    }
+
+    @Test
+    void routesEachDeviceToItsOwnTopicAndNavigationItem() throws Exception {
+        for (String device : List.of("pcs", "bms", "pv", "meter", "plant", "edge")) {
+            String path = "/test/page/" + device;
+            assertThat(call(path, null))
+                    .contains("href=\"" + path + "\" aria-current=\"page\"",
+                            "data-topic=\"/SSEMS/DTS/DAT/TEST001/" + device.toUpperCase(Locale.ROOT) + "\"");
+        }
+        var unknown = http.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/test/page/unknown")).build(),
+                HttpResponse.BodyHandlers.discarding());
+        assertThat(unknown.statusCode()).isEqualTo(404);
     }
 
     @Test

@@ -2,7 +2,10 @@ package com.spacesensing.ess.diagnostics;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.ui.Model;
+import java.util.Locale;
 import java.util.Map;
 import com.spacesensing.ess.storage.MeasurementStorage;
 import jakarta.servlet.http.HttpServletRequest;
@@ -30,6 +33,15 @@ public class TestController {
 
     @GetMapping("/test/page")
     public String monitorPage() { return "pages/test/monitor"; }
+
+    @GetMapping("/test/page/{device:pcs|bms|pv|meter|plant|edge}")
+    public String devicePage(@PathVariable("device") String device, Model model) {
+        String type = device.toUpperCase(Locale.ROOT);
+        model.addAttribute("device", device);
+        model.addAttribute("deviceType", type);
+        model.addAttribute("topic", SpeMsReceiver.FILTER.substring(0, SpeMsReceiver.FILTER.length() - 1) + type);
+        return "pages/test/device";
+    }
 
     @GetMapping("/api/test/spems")
     @ResponseBody
