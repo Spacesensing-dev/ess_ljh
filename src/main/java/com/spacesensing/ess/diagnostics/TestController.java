@@ -15,13 +15,22 @@ import org.springframework.web.server.ResponseStatusException;
 @Controller
 public class TestController {
     private final MqttReceiver receiver;
+    private final SpeMsReceiver speMs;
     private final MeasurementStorage storage;
 
     // Spring이 이미 관리 중인 MqttReceiver 인스턴스를 전달한다(요청마다 새 연결을 만들지 않는다).
-    public TestController(MqttReceiver receiver, MeasurementStorage storage) {
+    public TestController(MqttReceiver receiver, SpeMsReceiver speMs, MeasurementStorage storage) {
         this.receiver = receiver;
+        this.speMs = speMs;
         this.storage = storage;
     }
+
+    @GetMapping("/test/spems")
+    public String speMsPage() { return "pages/test/spems"; }
+
+    @GetMapping("/api/test/spems")
+    @ResponseBody
+    public SpeMsReceiver.Snapshot speMsStatus() { return speMs.snapshot(); }
 
     public record StorageSetting(Boolean enabled) { }
 

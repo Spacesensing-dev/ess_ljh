@@ -14,6 +14,7 @@
       ESS Monitor
     </a>
     <nav aria-label="수신 화면">
+      <a href="/test/spems" th:attr="aria-current=${active == 'spems' ? 'page' : null}"><i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i>사내 EMS 수신</a>
       <a href="/test" th:attr="aria-current=${active == 'tredio' ? 'page' : null}"><i class="fa-solid fa-plug" aria-hidden="true"></i>트레디오 수신</a>
     </nav>
   </aside>

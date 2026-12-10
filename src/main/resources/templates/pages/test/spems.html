@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>사내 EMS 수신 확인 · ESS Monitor</title>
+  <th:block th:replace="~{components/test/receiver-shell :: styles}"></th:block>
+  <link rel="stylesheet" href="/assets/css/receiver-navigation.css">
+</head>
+<body class="receiver spems">
+<a class="skip-link" href="#overview">본문으로 이동</a>
+<div class="workspace">
+  <aside th:replace="~{components/test/receiver-shell :: sidebar('spems')}"></aside>
+  <main id="overview">
+    <div class="toolbar"><span class="location">사내 EMS <i class="fa-solid fa-chevron-right" aria-hidden="true"></i> <strong>수신 확인</strong></span></div>
+    <header class="hero">
+      <div th:replace="~{components/test/receiver-shell :: art('fa-tower-broadcast')}"></div>
+      <div class="hero-copy">
+        <h1>사내 EMS 수신 확인</h1>
+        <p class="status" id="status" role="status">브로커 상태 확인 중…</p>
+      </div>
+    </header>
+    <section aria-labelledby="messages-title">
+      <div class="section-heading topic-heading">
+        <h2 id="messages-title">토픽별 최신 수신</h2>
+        <div class="filter-label">구독 필터 <code id="filter">—</code></div>
+      </div>
+      <div class="panel empty-panel" id="empty">
+        <i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i>
+        <p>아직 수신한 메시지가 없습니다.</p>
+      </div>
+      <div class="topic-grid" id="topics"></div>
+    </section>
+  </main>
+</div>
+<script type="module" src="/assets/js/spems.js"></script>
+</body>
+</html>

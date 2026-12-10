@@ -59,6 +59,7 @@ tasks.named('test') {
 	useJUnitPlatform()
 	// 테스트 실행 중 실제 브로커 구독 및 DB 적재가 시작되지 않도록 한다.
 	systemProperty 'ess.mqtt.enabled', 'false'
+	systemProperty 'ess.spems.broker-uri', ''
 	systemProperty 'ess.mqtt.storage.enabled', 'false'
 	systemProperty 'ess.storage.integration', System.getProperty('ess.storage.integration', 'false')
 }
